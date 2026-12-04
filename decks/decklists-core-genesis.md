@@ -95,32 +95,32 @@ Trash τα πάντα: 3 δωρεάν credits κάθε γύρο για να πε
 ## NBN
 
 ### NBN: Making News – 45 κάρτες, 21 πόντοι, 10/15 influence
-- **Agendas (11):** 2 AstroScript Pilot Program, 2 Breaking News, 3 Project Beale, 3 Restructured Datapool, 1 Priority Requisition
-- **Ice (18):** 3 Enigma, 3 Wall of Static, 3 Data Raven, 2 Hunter, 2 Tollbooth, 2 Pop-up Window, 2 Ice Wall ●, 1 TMI
+- **Agendas (10):** 2 AstroScript Pilot Program, 2 Breaking News, 3 Project Beale, 2 Restructured Datapool, 1 Priority Requisition
+- **Ice (19):** 3 Enigma, 3 Wall of Static, 3 Data Raven, 2 Hunter, 2 Tollbooth, 2 Pop-up Window, 2 Ice Wall ●, 1 TMI, 1 Matrix Analyzer
 - **Operations (10):** 3 Hedge Fund, 2 SEA Source, 2 Scorched Earth ●●●●, 2 Anonymous Tip, 1 Psychographics
 - **Assets (6):** 3 PAD Campaign, 3 Ghost Branch
 
 ### NBN: Making News (Tag & Kill) – 45 κάρτες, 21 πόντοι, 8/15 influence
 Δεύτερη εκδοχή του Making News (αντί για το promo ID The World is Yours*). Tags & τιμωρία: tracer ice (με τα 2 credits του ID για traces), SEA Source, Midseason Replacements → Restructured Datapool ή Scorched Earth.
-- **Agendas (11):** 2 AstroScript Pilot Program, 3 Project Beale, 3 Restructured Datapool, 2 Breaking News, 1 Priority Requisition
+- **Agendas (10):** 2 AstroScript Pilot Program, 3 Project Beale, 3 Restructured Datapool, 2 Breaking News
 - **Ice (17):** 3 Data Raven, 3 Pop-up Window, 3 TMI, 2 Tollbooth, 2 Flare, 2 Data Hound, 2 Enigma
-- **Operations (11):** 3 Hedge Fund, 2 SEA Source, 1 Closed Accounts, 2 Midseason Replacements, 2 Scorched Earth ●●●●, 1 Big Brother
+- **Operations (12):** 3 Hedge Fund, 2 SEA Source, 2 Closed Accounts, 2 Midseason Replacements, 2 Scorched Earth ●●●●, 1 Big Brother
 - **Assets (3):** 3 Marked Accounts
 - **Upgrades (3):** 2 ChiLo City Grid, 1 Bernice Mai
 
 ## Weyland
 
 ### Weyland: Building a Better World – 45 κάρτες, 20 πόντοι, 4/15 influence
-- **Agendas (12):** 3 Hostile Takeover, 3 Project Atlas, 3 Government Contracts, 2 Posted Bounty, 1 Priority Requisition
+- **Agendas (11):** 3 Hostile Takeover, 3 Project Atlas, 3 Government Contracts, 2 Posted Bounty
 - **Ice (17):** 3 Ice Wall, 3 Caduceus, 2 Hadrian's Wall, 2 Shadow, 2 Archer, 2 Woodcutter, 2 Enigma, 1 Tyrant
-- **Operations (11):** 3 Beanstalk Royalties, 3 Hedge Fund, 2 Scorched Earth, 2 SEA Source ●●, 1 Commercialization
+- **Operations (12):** 3 Beanstalk Royalties, 3 Hedge Fund, 2 Scorched Earth, 2 SEA Source ●●, 1 Commercialization, 1 Shipment from Kaguya
 - **Assets (5):** 2 Dedicated Response Team, 2 PAD Campaign, 1 Melange Mining Corp.
 
 ### Weyland: Because We Built It – 45 κάρτες, 20 πόντοι, 0/15 influence
 Advance το ice σου (με δωρεάν credit από το ID) → τεράστιο ice + Commercialization για λεφτά.
-- **Agendas (12):** 3 Hostile Takeover, 3 Project Atlas, 3 Government Contracts, 2 Posted Bounty, 1 Priority Requisition
+- **Agendas (11):** 3 Hostile Takeover, 3 Project Atlas, 3 Government Contracts, 2 Posted Bounty
 - **Ice (19):** 3 Ice Wall, 3 Woodcutter, 3 Tyrant, 3 Salvage, 2 Hadrian's Wall, 2 Shadow, 2 Archer, 1 Caduceus
-- **Operations (10):** 3 Beanstalk Royalties, 3 Hedge Fund, 3 Commercialization, 1 Oversight AI
+- **Operations (11):** 3 Beanstalk Royalties, 3 Hedge Fund, 3 Commercialization, 1 Oversight AI, 1 Shipment from Kaguya
 - **Assets (1):** 1 Melange Mining Corp.
 - **Upgrades (3):** 2 Simone Diego, 1 Amazon Industrial Zone
 
