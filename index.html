@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Netrunner Τραπέζι</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a game client, not a document — terse labels, the table does the talking.
+   IDEA: the Jinteki.net playmat: corp servers and runner rig facing each other, hand fanned at the bottom.
+   PICTURE: the board itself — real card-shaped tiles with faction colour, type glyph, rotated ice, tokens.
+   COLOUR and TYPE: gunmetal felt in both themes, faction colours carry meaning; Chakra Petch for names and numbers.
+   LAYOUT: left rail with players, counters and log; playfield right: opponent above, you below, hand fan pinned to the bottom. */
+:root{color-scheme:dark;--mat:#151b20;--mat2:#1c242b;--rail:#10151a;--ink:#e6ecef;--mut:#8f9ca5;--line:#2e3a43;--card:#f4f1ea;--cink:#1a1f23;--acc:#e5484d;--corp:#3a9bd1;--gold:#f0c24b;
+--an:#e8692e;--cr:#3b6fd8;--sh:#2f9e4b;--nr:#8a949b;--hb:#7b4fc9;--ji:#c0283d;--nb:#d9a520;--we:#2f7a6a;--nc:#8a949b;
+--cw:clamp(54px,6.8vw,100px);--ch:calc(var(--cw)*1.4)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--mat);color:var(--ink);font:15px/1.45 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Chakra Petch",system-ui,sans-serif}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--mat2);border-radius:8px;min-height:40px;padding:4px 12px}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,.card:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+select,input,textarea{background:var(--mat2);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:6px 10px;font-size:16px}
+a{color:#8fd0f5}
+.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.top{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 14px;background:var(--rail);border-bottom:1px solid var(--line)}
+.top h1{font-size:20px;margin:0;letter-spacing:.02em}
+.tabs{display:flex;gap:6px}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--rail)}
+.band{padding:14px max(3vw,12px) 40px;max-width:1240px;margin:0 auto}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.bar>select,.bar>input{flex:1 1 180px}
+.note{color:var(--mut);font-size:13px}
+/* deck builder */
+.read{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.rd{background:var(--mat2);border:1px solid var(--line);border-radius:10px;padding:6px 14px;min-width:110px}
+.rd b{display:block;font:700 26px/1.1 "Chakra Petch",sans-serif}.rd small{color:var(--mut)}.rd.bad b{color:var(--acc)}
+.ok{color:#5cc97a;font-weight:600}.err{color:#ff7b7f;margin:3px 0}
+.rows{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;gap:8px;align-items:center;background:var(--mat2);border:1px solid var(--line);border-left:5px solid var(--fc,var(--nr));border-radius:8px;padding:4px 6px 4px 10px}
+.row.in{box-shadow:inset 0 0 0 1px var(--fc)}
+.row a{color:inherit;font-weight:600;text-decoration:none}.row small{display:block;color:var(--mut);font-size:12px}
+.row .n{font:700 20px "Chakra Petch",sans-serif;width:26px;text-align:center}.row button{min-width:42px;padding:0}
+.own{color:var(--mut);font-size:12px;white-space:nowrap}
+.f-an{--fc:var(--an)}.f-cr{--fc:var(--cr)}.f-sh{--fc:var(--sh)}.f-nr{--fc:var(--nr)}.f-hb{--fc:var(--hb)}.f-ji{--fc:var(--ji)}.f-nb{--fc:var(--nb)}.f-we{--fc:var(--we)}.f-nc{--fc:var(--nc)}
+details{background:var(--mat2);border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:8px 0}
+summary{cursor:pointer;font-weight:600;min-height:30px}
+/* playmat */
+.mat{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:calc(100vh - 57px);user-select:none;-webkit-user-select:none}
+.rail{background:var(--rail);border-right:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:10px;overflow:auto;max-height:calc(100vh - 57px);position:sticky;top:0}
+.pl{background:var(--mat2);border:1px solid var(--line);border-radius:10px;padding:8px;border-top:4px solid var(--pc,var(--corp))}
+.pl.r{--pc:var(--acc)}.pl.c{--pc:var(--corp)}
+.pl h3{margin:0;font-size:16px;display:flex;justify-content:space-between;gap:6px}
+.pl .idn{font-size:12px;color:var(--mut);display:block;margin-bottom:6px}
+.ctr{display:grid;grid-template-columns:minmax(0,1fr) 34px 44px 34px;align-items:center;gap:4px;margin:3px 0}
+.ctr span{font-size:13px;color:var(--mut)}.ctr b{font:700 22px "Chakra Petch",sans-serif;text-align:center}
+.ctr button{min-height:34px;padding:0}
+.sv{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}.sv b{color:var(--ink);font:600 16px "Chakra Petch",sans-serif}
+.clk{display:flex;gap:5px;margin:4px 0}.clk i{width:16px;height:16px;border-radius:50%;border:2px solid var(--pc);display:block}.clk i.on{background:var(--pc)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:6px}.acts button{font-size:13px;min-height:38px;padding:2px 6px}
+.acts .w{grid-column:1/-1}
+.log{list-style:none;margin:0;padding:0;font-size:12px;color:var(--mut);display:grid;gap:3px}.log b{color:var(--ink)}
+.field{display:flex;flex-direction:column;padding:8px 10px 0;gap:6px;min-height:calc(100vh - 57px);background:radial-gradient(120% 80% at 50% 50%,var(--mat2),var(--mat));overflow:hidden}
+.area{flex:1 0 auto;display:flex;gap:10px;align-items:flex-start;padding:6px;border-radius:12px;overflow-x:auto;min-height:calc(var(--ch) + 24px)}
+.area.opp{flex-direction:row;align-items:flex-start;border:1px dashed transparent}
+.area.mine{align-items:flex-end}
+.mid{display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px}
+.mid .lbl{font-size:12px;color:var(--mut)}
+.zone{border:2px dashed transparent;border-radius:10px;transition:border-color .1s,background .1s}
+body.dragging .zone{border-color:rgba(240,194,75,.35)}
+body.dragging .zone.hot{border-color:var(--gold);background:rgba(240,194,75,.12)}
+.playz{flex:1;max-width:520px;text-align:center;padding:8px;font-size:13px;color:var(--mut)}
+body:not(.dragging) .playz{display:none}
+.srv{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:calc(var(--ch) + 10px)}
+.opp .srv{flex-direction:column-reverse}
+.srv .sn{font:600 12px "Chakra Petch",sans-serif;color:var(--mut);white-space:nowrap}
+.ices{display:flex;flex-direction:column;gap:4px;align-items:center;min-height:calc(var(--cw) + 8px);min-width:calc(var(--ch) + 8px);padding:3px}
+.opp .ices{flex-direction:column-reverse}
+.roots{display:flex;gap:4px;padding:3px;min-height:calc(var(--ch) + 8px);min-width:calc(var(--cw) + 8px);justify-content:center}
+.newsrv{flex:none;align-self:stretch;min-width:calc(var(--cw) + 20px);display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:var(--mut);padding:6px}
+.rig{display:flex;flex-wrap:wrap;gap:8px;flex:1;align-items:flex-end}
+.rigrow{display:flex;gap:6px;align-items:center;min-height:calc(var(--ch) + 8px);min-width:calc(var(--cw) + 40px);padding:3px 6px;background:rgba(255,255,255,.03);border-radius:10px}
+.rigrow .rl{writing-mode:vertical-rl;transform:rotate(180deg);font:600 11px "Chakra Petch",sans-serif;color:var(--mut)}
+.piles{display:flex;gap:8px;flex:none}
+.pile{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mut)}
+.handbar{position:sticky;bottom:0;display:flex;justify-content:center;padding:10px 10px 12px;min-height:calc(var(--ch) * 1.15 + 20px);background:linear-gradient(transparent,rgba(0,0,0,.45) 35%)}
+.hand{display:flex;align-items:flex-end;justify-content:center;width:100%;max-width:1000px}
+.hand .card{transform-origin:50% 120%}
+.hand .card:hover{transform:translateY(-14px) scale(1.06);z-index:5}
+.opphand{display:flex;gap:2px;align-items:center}
+/* cards */
+.card{position:relative;flex:none;width:var(--cw);height:calc(var(--cw)*1.4);border-radius:calc(var(--cw)*.07);background:var(--card);color:var(--cink);border:2px solid var(--fc,var(--nr));box-shadow:0 2px 6px rgba(0,0,0,.45);display:flex;flex-direction:column;overflow:hidden;cursor:pointer;touch-action:none;font-size:calc(var(--cw)*.11)}
+.card .cn{background:var(--fc);color:#fff;font:600 1em/1.1 "Chakra Petch",sans-serif;padding:.25em .3em;min-height:2.5em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.f-nb .cn{color:#231a00}
+.card .gl{flex:1;width:58%;margin:0 auto;fill:none;stroke:var(--fc);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;min-height:0}
+.card .tl{font-size:.85em;text-align:center;padding:0 .2em;color:#444}
+.card .ft{font:700 .95em "Chakra Petch",sans-serif;text-align:center;padding-bottom:.2em;color:var(--fc)}
+.card.ice{width:calc(var(--cw)*1.4);height:var(--cw);flex-direction:row}
+.card.ice .cn{writing-mode:horizontal-tb;width:62%;min-height:0;-webkit-line-clamp:3}
+.card.ice .gl{width:auto;height:70%;align-self:center;flex:1}
+.card.ice .tl,.card.ice .ft{display:none}
+.card .back{position:absolute;inset:0;background:repeating-linear-gradient(135deg,#232c33 0 6px,#1b2228 6px 12px);display:flex;align-items:center;justify-content:center;color:var(--bk,var(--corp));font:700 1.6em "Chakra Petch",sans-serif}
+.card.rs .back{--bk:var(--acc)}
+.card.down{border-color:#3a4650}
+.card .mini{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);color:#dfe6ea;font:500 .85em/1.1 "IBM Plex Sans",sans-serif;padding:.2em;min-height:0;-webkit-line-clamp:2}
+.card.rev{box-shadow:0 0 0 3px var(--gold),0 0 18px rgba(240,194,75,.6)}
+.tok{position:absolute;right:3px;bottom:3px;min-width:1.9em;height:1.9em;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 1.1em "Chakra Petch",sans-serif;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.6);z-index:2}
+.tok.adv{background:#2c7be5}.tok.cnt{background:#d9534f;right:auto;left:3px}
+.card.big{--cw:190px;font-size:20px;cursor:default}.card.big.img{--cw:240px}
+.card.img{background:#000}.card.img img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
+.card.ice.img img{position:absolute;width:var(--cw);height:calc(var(--cw)*1.4);left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg)}
+.pend{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}.pd{display:flex;flex-direction:column;gap:4px}.pd img{width:100%;max-height:180px;object-fit:contain;background:#000;border-radius:6px}.pd small{color:var(--mut);overflow-wrap:anywhere}
+.chat{display:flex;gap:6px;margin-top:6px}.chat input{flex:1;min-height:36px}.log li.ch{color:var(--ink)}
+.ghost{position:fixed;left:0;top:0;pointer-events:none;z-index:50;opacity:.92;transform-origin:0 0;box-shadow:0 12px 28px rgba(0,0,0,.6)}
+.lifted{opacity:.3}
+.empty{font-size:11px;color:var(--mut);padding:4px;text-align:center}
+.status{font-size:13px;padding:6px 10px;border-radius:8px;background:var(--mat2);border:1px solid var(--line)}
+#cover{position:fixed;inset:0;z-index:80;background:radial-gradient(circle at 50% 40%,#22303a,#0c1014);display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer}#cover[hidden]{display:none}#cover h2{font-size:clamp(28px,6vw,52px);margin:0 0 8px}#cover p{color:var(--mut)}
+/* sheet */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:60}
+.sheet[hidden]{display:none}
+.sheet-in{background:var(--rail);border:1px solid var(--line);width:min(620px,100%);max-height:90vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 16px 22px}
+.sheet-in h3{margin:0 0 4px;font-size:20px}
+.shw{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+#sh-b{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:12px}
+#sh-b button{text-align:left}
+textarea{width:100%;min-height:220px}
+.lst{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+@media(max-width:820px){.mat{grid-template-columns:1fr}.rail{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}:root{--cw:clamp(46px,11vw,72px)}}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) auto auto auto}.row .own{display:none}}
+@media(prefers-reduced-motion:no-preference){.hand .card{transition:transform .12s}}
+</style>
+</head>
+<body>
+<header class="top"><h1>Netrunner Τραπέζι</h1><nav class="tabs"><button data-act="imgs">Εικόνες</button><button data-act="tab" data-v="table" id="t-table">Τραπέζι</button><button data-act="tab" data-v="decks" id="t-decks">Decks</button></nav></header>
+<main>
+  <section id="v-decks" class="band" hidden></section>
+  <section id="v-table"></section>
+</main>
+<div id="cover" hidden><div><h2 id="cover-t"></h2><p>Πάτα οπουδήποτε για να δεις το χέρι σου</p></div></div>
+<div id="sheet" class="sheet" hidden><div class="sheet-in" role="dialog" aria-modal="true"><h3 id="sh-t"></h3><div id="sh-x"></div><div id="sh-b"></div></div></div>
+<script>
+{
+const RAW={
+'r:an':`1|0|I|Noise: Hacker Extraordinaire
+2|2|E|Déjà Vu
+3|2|E|Demolition Run
+3|1|E|Stimhack
+3|1|H|Cyberfeeder
+1|2|H|Grimoire
+2|2|P|Corroder
+2|1|P|Datasucker
+2|2|P|Djinn
+2|3|P|Medium
+2|1|P|Mimic
+3|2|P|Parasite
+2|1|P|Wyrm
+2|1|P|Yog.0
+1|3|R|Ice Carver
+2|3|R|Wyldside
+--
+3|0|I|Whizzard: Master Gamer
+3|2|E|Vamp
+3|1|E|Surge
+3|2|E|Retrieval Run
+3|2|H|Spinal Modem
+3|3|P|Imp
+3|4|P|Morning Star
+3|2|P|Nerve Agent
+3|1|P|Disrupter
+3|1|P|Force of Nature
+3|3|P|Darwin
+3|2|R|Liberated Account
+3|3|R|Joshua B.
+3|1|R|Scrubber
+3|2|R|Xanadu
+3|1|R|Data Leak Reversal`,
+'r:cr':`1|0|I|Gabriel Santiago: Consummate Professional
+2|4|E|Account Siphon
+3|1|E|Easy Mark
+3|1|E|Forged Activation Orders
+3|3|E|Inside Job
+3|1|E|Special Order
+2|1|H|Lemuria Codecracker
+1|3|H|Desperado
+2|1|P|Aurora
+2|1|P|Femme Fatale
+2|2|P|Ninja
+2|3|P|Sneakdoor Beta
+2|2|R|Bank Job
+2|2|R|Crash Space
+1|2|R|Data Dealer
+2|2|R|Decoy
+--
+3|0|I|Andromeda: Dispossessed Ristie
+3|3|E|Satellite Uplink
+3|2|E|Emergency Shutdown
+3|1|E|Networking
+3|2|H|Cortez Chip
+3|2|H|e3 Feedback Implants
+3|1|H|Muresh Bodysuit
+3|2|H|Doppelgänger
+3|2|H|HQ Interface
+3|2|P|Peacock
+3|2|P|Snitch
+3|1|P|Crescentus
+3|2|P|Pheromones
+3|3|P|Faerie
+3|1|R|Compromised Employee
+3|2|R|Mr. Li`,
+'r:sh':`1|0|I|Kate "Mac" McCaffrey: Digital Tinker
+3|2|E|Diesel
+2|2|E|Modded
+3|2|E|The Maker's Eye
+3|4|E|Tinkering
+2|1|H|Akamatsu Mem Chip
+2|1|H|Rabbit Hole
+2|2|H|The Personal Touch
+1|2|H|The Toolbox
+2|2|P|Battering Ram
+3|3|P|Gordian Blade
+2|2|P|Magnum Opus
+2|1|P|Net Shield
+2|1|P|Pipeline
+1|2|R|Aesop's Pawnshop
+2|2|R|Sacrificial Construct
+--
+3|0|I|Chaos Theory: Wünderkind
+3|1|E|Notoriety
+3|3|E|Test Run
+3|1|E|Quality Time
+3|3|E|Indexing
+3|2|H|Dinosaurus
+3|2|H|Replicator
+3|2|H|R&D Interface
+3|2|P|ZU.13 Key Master
+3|2|P|Snowball
+3|1|P|Deus X
+3|1|P|Creeper
+3|2|P|Deep Thought
+3|2|R|The Helpful AI
+3|4|R|Personal Workshop
+3|2|R|All-nighter`,
+'r:nr':`3|0|E|Sure Gamble
+3|0|E|Infiltration
+3|0|P|Crypsis
+3|0|R|Access to Globalsec
+3|0|R|Armitage Codebusting
+--
+3|0|E|Kraken
+3|0|H|Plascrete Carapace
+3|0|H|Dyson Mem Chip
+3|0|R|Public Sympathy
+3|0|R|Inside Man
+3|0|R|Underworld Contact
+3|0|R|Kati Jones
+3|0|R|New Angeles City Hall`,
+'c:hb':`1|0|I|Haas-Bioroid: Engineering the Future
+3|0|A|Accelerated Beta Test|2
+3|4|S|Adonis Campaign
+2|2|S|Aggressive Secretary
+2|2|O|Archived Memories
+3|4|O|Biotic Labor
+2|1|O|Shipment from MirrorMorph
+2|3|C|Heimdall 1.0
+3|2|C|Ichi 1.0
+2|2|C|Viktor 1.0
+2|2|C|Rototurret
+1|1|U|Corporate Troubleshooter
+2|2|U|Experiential Data
+--
+3|0|I|Haas-Bioroid: Stronger Together
+3|0|A|Mandatory Upgrades|2
+3|0|A|Project Vitruvius|2
+3|1|S|Encryption Protocol
+3|3|S|Eve Campaign
+3|3|C|Janus 1.0
+3|2|C|Sherlock 1.0
+3|1|C|Viper
+3|2|C|Hourglass
+3|1|C|Eli 1.0
+3|1|O|Green Level Clearance
+3|1|O|Rework
+3|2|U|Ash 2X3ZB9CY
+3|3|U|Ruhr Valley`,
+'c:ji':`1|0|I|Jinteki: Personal Evolution
+3|0|A|Nisei MK II|2
+3|1|S|Project Junebug
+3|2|S|Snare!
+1|1|S|Zaibatsu Loyalty
+2|2|O|Neural EMP
+2|3|O|Precognition
+2|2|C|Cell Portal
+2|1|C|Chum
+2|2|C|Data Mine
+3|2|C|Neural Katana
+3|1|C|Wall of Thorns
+1|2|U|Akitaro Watanabe
+--
+3|0|I|Jinteki: Replicating Perfection
+3|0|A|Braintrust|2
+3|0|A|Fetal AI|2
+3|2|S|Edge of World
+3|2|S|Dedicated Server
+3|4|S|Ronin
+3|2|C|Snowflake
+3|1|C|Sensei
+3|2|C|Bullfrog
+3|2|C|Whirlpool
+3|3|O|Trick of Light
+3|1|O|Sunset
+3|2|U|Hokusai Grid
+3|3|U|Midori`,
+'c:nb':`1|0|I|NBN: Making News
+2|0|A|AstroScript Pilot Program|2
+2|0|A|Breaking News|1
+3|0|S|Ghost Branch
+3|2|C|Data Raven
+3|2|C|Matrix Analyzer
+3|2|C|Tollbooth
+2|1|O|Closed Accounts
+2|3|O|Psychographics
+2|2|O|SEA Source
+2|1|O|Anonymous Tip
+2|1|U|Red Herrings
+1|3|U|SanSan City Grid
+--
+3|0|A|Restructured Datapool|2
+3|0|A|Project Beale|2
+3|1|S|Marked Accounts
+3|2|S|Net Police
+3|1|C|TMI
+3|1|C|Pop-up Window
+3|2|C|Uroboros
+3|1|C|Data Hound
+3|3|C|Flare
+3|1|O|Big Brother
+3|4|O|Midseason Replacements
+3|2|U|ChiLo City Grid
+3|2|U|Bernice Mai`,
+'c:we':`1|0|I|Weyland Consortium: Building a Better World
+3|0|A|Hostile Takeover|1
+2|0|A|Posted Bounty|1
+1|1|S|Security Subcontract
+2|3|O|Aggressive Negotiation
+3|1|O|Beanstalk Royalties
+2|4|O|Scorched Earth
+2|1|O|Shipment from Kaguya
+2|2|C|Archer
+2|2|C|Hadrian's Wall
+3|1|C|Ice Wall
+3|1|C|Shadow
+2|2|U|Research Station
+--
+3|0|I|Weyland Consortium: Because We Built It
+3|0|A|Project Atlas|2
+3|0|A|Government Contracts|2
+3|3|S|Dedicated Response Team
+3|2|C|Caduceus
+3|3|C|Woodcutter
+3|2|C|Tyrant
+3|2|C|Salvage
+3|1|C|Burke Bugs
+3|1|O|Power Grid Overload
+3|1|O|Commercialization
+3|2|O|Oversight AI
+3|1|U|Amazon Industrial Zone
+3|2|U|Simone Diego`,
+'c:nc':`3|0|O|Hedge Fund
+3|0|S|PAD Campaign
+3|0|A|Priority Requisition|3
+3|0|A|Private Security Force|2
+2|0|S|Melange Mining Corp.
+3|0|C|Enigma
+2|0|C|Hunter
+3|0|C|Wall of Static
+--
+3|0|A|Executive Retreat|1
+3|0|A|False Lead|1
+3|0|A|Corporate War|2
+3|0|S|Private Contracts
+3|0|C|Dracō
+3|0|C|Chimera
+3|0|O|Freelancer
+3|0|O|Foxfire`};
+const CARDS=[],BY={},BYL={};
+for(const k in RAW){const[s,f]=k.split(':');let set='c';for(const ln of RAW[k].split('\n')){const l=ln.trim();if(!l)continue;if(l==='--'){set='g';continue}const[q,i,t,n,p]=l.split('|');const c={x:CARDS.length,n,s,f,t,i:+i,q:+q,p:+(p||0),set};CARDS.push(c);BY[n]=c;BYL[n.toLowerCase()]=c}}
+const FN={an:'Anarch',cr:'Criminal',sh:'Shaper',nr:'Neutral',hb:'Haas-Bioroid',ji:'Jinteki',nb:'NBN',we:'Weyland',nc:'Neutral'};
+const TN={I:'Ταυτότητα',E:'Event',H:'Hardware',P:'Program',R:'Resource',A:'Agenda',S:'Asset',C:'Ice',O:'Operation',U:'Upgrade'};
+const TORD='AECOSUHPR';
+const neutral=f=>f==='nr'||f==='nc';
+const esc=v=>String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const nrdb=n=>'https://netrunnerdb.com/find/?q='+encodeURIComponent(n);
+const $=id=>document.getElementById(id);
+const ls={get(k,d){try{const v=localStorage.getItem('nrt.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('nrt.'+k,JSON.stringify(v))}catch(e){}}};
+
+const PRESETS=[
+['Andromeda (Criminal)','Andromeda: Dispossessed Ristie','3 Sure Gamble;3 Easy Mark;3 Inside Job;2 Account Siphon;2 Special Order;2 Emergency Shutdown;1 Desperado;2 Dyson Mem Chip;1 HQ Interface;1 Plascrete Carapace;3 Kati Jones;3 Armitage Codebusting;2 Underworld Contact;2 Inside Man;1 Mr. Li;2 Corroder;1 Aurora;2 Peacock;2 Faerie;1 Femme Fatale;1 Ninja;1 Crypsis;2 Datasucker;1 Imp;1 Sneakdoor Beta'],
+['Gabriel Santiago (Criminal)','Gabriel Santiago: Consummate Professional','3 Sure Gamble;3 Easy Mark;3 Inside Job;2 Account Siphon;2 Forged Activation Orders;2 Special Order;1 Emergency Shutdown;1 Desperado;2 HQ Interface;1 Doppelgänger;1 Dyson Mem Chip;3 Kati Jones;2 Armitage Codebusting;2 Bank Job;2 Compromised Employee;1 Mr. Li;2 Aurora;2 Peacock;2 Faerie;2 Ninja;1 Femme Fatale;1 Crypsis;2 Sneakdoor Beta;2 Pheromones'],
+['Noise (Anarch)','Noise: Hacker Extraordinaire','3 Sure Gamble;3 Stimhack;2 Déjà Vu;2 Demolition Run;1 Surge;3 Cyberfeeder;2 Dyson Mem Chip;1 Grimoire;1 Spinal Modem;3 Liberated Account;3 Armitage Codebusting;2 Kati Jones;1 Wyldside;3 Parasite;2 Imp;2 Medium;2 Nerve Agent;2 Datasucker;1 Darwin;2 Corroder;1 Mimic;1 Yog.0;1 Djinn;1 Crypsis'],
+['Whizzard (Anarch)','Whizzard: Master Gamer','3 Sure Gamble;3 Demolition Run;2 Vamp;2 Stimhack;1 Déjà Vu;1 Retrieval Run;2 Spinal Modem;2 Cyberfeeder;1 Dyson Mem Chip;1 Plascrete Carapace;3 Scrubber;3 Liberated Account;2 Xanadu;2 Armitage Codebusting;3 Imp;2 Parasite;2 Datasucker;2 Corroder;2 Mimic;1 Yog.0;1 Force of Nature;1 Djinn;1 Crypsis;2 Account Siphon'],
+['Kate (Shaper)','Kate "Mac" McCaffrey: Digital Tinker',"3 Sure Gamble;3 Diesel;3 Quality Time;2 Modded;2 The Maker's Eye;2 Indexing;1 Tinkering;1 Test Run;1 Akamatsu Mem Chip;2 Dinosaurus;1 R&D Interface;1 The Personal Touch;1 The Toolbox;3 Kati Jones;2 Armitage Codebusting;1 Personal Workshop;1 The Helpful AI;2 Magnum Opus;3 Gordian Blade;2 Battering Ram;2 Femme Fatale;2 Datasucker;1 Crypsis;1 Deep Thought;1 Net Shield;1 Snowball"],
+['Chaos Theory (Shaper)','Chaos Theory: Wünderkind',"3 Sure Gamble;3 Diesel;2 Quality Time;2 The Maker's Eye;2 Indexing;2 Modded;1 Test Run;1 Tinkering;2 Dinosaurus;1 R&D Interface;1 The Personal Touch;1 Plascrete Carapace;3 Kati Jones;2 Armitage Codebusting;2 Magnum Opus;3 Gordian Blade;2 Corroder;2 Mimic;2 Datasucker;1 Crypsis;1 Deep Thought;1 Net Shield"],
+['HB Stronger Together','Haas-Bioroid: Stronger Together','3 Accelerated Beta Test;3 Project Vitruvius;2 Priority Requisition;1 Mandatory Upgrades;3 Eli 1.0;2 Janus 1.0;2 Heimdall 1.0;2 Ichi 1.0;2 Viktor 1.0;2 Sherlock 1.0;2 Viper;2 Enigma;1 Wall of Static;3 Hedge Fund;3 Green Level Clearance;2 Biotic Labor;1 Archived Memories;2 Adonis Campaign;2 Eve Campaign;1 Aggressive Secretary;1 PAD Campaign;2 Ash 2X3ZB9CY;1 Ruhr Valley'],
+['HB Engineering the Future','Haas-Bioroid: Engineering the Future','3 Accelerated Beta Test;3 Project Vitruvius;2 Priority Requisition;1 Mandatory Upgrades;3 Eli 1.0;3 Viper;2 Heimdall 1.0;2 Ichi 1.0;2 Viktor 1.0;2 Hourglass;2 Rototurret;2 Wall of Static;3 Hedge Fund;3 Green Level Clearance;3 Biotic Labor;3 Adonis Campaign;2 Eve Campaign;1 Shipment from MirrorMorph;2 Ash 2X3ZB9CY;1 Corporate Troubleshooter'],
+['Jinteki Personal Evolution','Jinteki: Personal Evolution','3 Nisei MK II;3 Fetal AI;3 Braintrust;1 Private Security Force;3 Neural Katana;3 Snowflake;2 Chum;2 Data Mine;2 Bullfrog;2 Enigma;2 Wall of Static;1 Sensei;3 Hedge Fund;2 Neural EMP;1 Trick of Light;3 Snare!;3 PAD Campaign;2 Edge of World;1 Project Junebug;1 Ronin;1 Akitaro Watanabe;1 Hokusai Grid'],
+['Jinteki Replicating Perfection','Jinteki: Replicating Perfection','3 Nisei MK II;3 Braintrust;2 Fetal AI;1 Priority Requisition;1 Private Security Force;3 Snowflake;3 Sensei;3 Whirlpool;3 Neural Katana;2 Chum;2 Bullfrog;2 Data Mine;3 Hedge Fund;2 Trick of Light;2 Neural EMP;1 Sunset;3 Snare!;1 Dedicated Server;2 Hokusai Grid;2 Midori;1 Akitaro Watanabe'],
+['NBN Making News – Fast','NBN: Making News','2 AstroScript Pilot Program;2 Breaking News;3 Project Beale;3 Restructured Datapool;1 Priority Requisition;3 Enigma;3 Wall of Static;3 Data Raven;2 Hunter;2 Tollbooth;2 Pop-up Window;2 Ice Wall;1 TMI;3 Hedge Fund;2 SEA Source;2 Scorched Earth;2 Anonymous Tip;1 Psychographics;3 PAD Campaign;3 Ghost Branch'],
+['NBN Making News – Tag & Kill','NBN: Making News','2 AstroScript Pilot Program;3 Project Beale;3 Restructured Datapool;2 Breaking News;1 Priority Requisition;3 Data Raven;3 Pop-up Window;3 TMI;2 Tollbooth;2 Flare;2 Data Hound;2 Enigma;3 Hedge Fund;2 SEA Source;1 Closed Accounts;2 Midseason Replacements;2 Scorched Earth;1 Big Brother;3 Marked Accounts;2 ChiLo City Grid;1 Bernice Mai'],
+['Weyland Building a Better World','Weyland Consortium: Building a Better World',"3 Hostile Takeover;3 Project Atlas;3 Government Contracts;2 Posted Bounty;1 Priority Requisition;3 Ice Wall;3 Caduceus;2 Hadrian's Wall;2 Shadow;2 Archer;2 Woodcutter;2 Enigma;1 Tyrant;3 Beanstalk Royalties;3 Hedge Fund;2 Scorched Earth;2 SEA Source;1 Commercialization;2 Dedicated Response Team;2 PAD Campaign;1 Melange Mining Corp."],
+['Weyland Because We Built It','Weyland Consortium: Because We Built It',"3 Hostile Takeover;3 Project Atlas;3 Government Contracts;2 Posted Bounty;1 Priority Requisition;3 Ice Wall;3 Woodcutter;3 Tyrant;3 Salvage;2 Hadrian's Wall;2 Shadow;2 Archer;1 Caduceus;3 Beanstalk Royalties;3 Hedge Fund;3 Commercialization;1 Oversight AI;1 Melange Mining Corp.;2 Simone Diego;1 Amazon Industrial Zone"]];
+
+function parseList(txt){const o={};let idn=null;for(const part of txt.split(/[;\n]/)){const s=part.replace(/[●•]/g,'').replace(/\(.*?\)/g,'').trim();const m=s.match(/^(\d+)\s*x?\s+(.+)$/i);const c=m?BYL[m[2].trim().toLowerCase()]:BYL[s.toLowerCase()];if(!c)continue;if(c.t==='I'){idn=c.n;continue}if(m)o[c.n]=(o[c.n]||0)+ +m[1]}return{cards:o,idn}}
+
+let COLL=ls.get('coll',{cores:1,packs:1});
+let MY=ls.get('decks',[]);
+const PRE=PRESETS.map((p,k)=>({id:'p'+k,name:p[0],idn:p[1],cards:parseList(p[2]).cards,pre:true}));
+let cur=ls.get('cur','p0');
+const all=()=>PRE.concat(MY);
+const getDeck=id=>all().find(d=>d.id===id)||PRE[0];
+const owned=c=>c.q*(c.set==='c'?COLL.cores:COLL.packs);
+const idMin=n=>n==='Chaos Theory: Wünderkind'?40:45;
+function stats(d){const id=BY[d.idn]||CARDS[0];let tot=0,inf=0,pts=0;const err=[];
+ for(const n in d.cards){const k=d.cards[n],c=BY[n];if(!c||!k)continue;tot+=k;
+  if(c.s!==id.s)err.push(n+': κάρτα της άλλης πλευράς');
+  if(k>3)err.push(n+': πάνω από 3 αντίτυπα');
+  else if(k>owned(c))err.push(n+': έχεις μόνο '+owned(c));
+  if(!neutral(c.f)&&c.f!==id.f){if(c.t==='A')err.push(n+': agenda άλλης εταιρείας');else inf+=c.i*k}
+  if(c.t==='A')pts+=c.p*k}
+ const min=idMin(id.n);if(tot<min)err.push('Χρειάζεσαι τουλάχιστον '+min+' κάρτες');
+ if(inf>15)err.push('Το influence ξεπερνά το 15');
+ let need=0;if(id.s==='c'){need=2*Math.floor(Math.max(tot,min)/5)+2;if(pts<need||pts>need+1)err.push('Οι πόντοι agenda πρέπει να είναι '+need+' ή '+(need+1))}
+ return{id,tot,inf,pts,need,min,err}}
+
+/* ---------- storage (db when available, else this browser) ---------- */
+let DB=null,uid=null,ROOM=null,G=null,conn=false,opp=null,oppNick='';
+const W={};
+function dbWrite(key,body){if(!DB||!uid)return;const w=W[key]||(W[key]={t:null,busy:false,again:false,body:null});w.body=body;clearTimeout(w.t);w.t=setTimeout(()=>flush(key),1200)}
+async function flush(key){const w=W[key];if(w.busy){w.again=true;return}w.busy=true;try{await DB.doc('data/users/'+uid+'/'+key).set(w.body)}catch(e){}w.busy=false;if(w.again){w.again=false;flush(key)}}
+function saveDecks(){ls.set('decks',MY);ls.set('cur',cur);dbWrite('decks',{list:MY})}
+
+/* ---------- decks view ---------- */
+let fq='',ft='',fin=false;
+function renderDecks(){const d=getDeck(cur),st=stats(d),ro=!!d.pre,id=st.id;
+ const o=x=>`<option value="${esc(x.id)}"${x.id===d.id?' selected':''}>${esc(x.name)}</option>`;
+ const ids=CARDS.filter(c=>c.t==='I');
+ const idOpts=['r','c'].map(s=>`<optgroup label="${s==='r'?'Runner':'Corp'}">`+ids.filter(c=>c.s===s).map(c=>`<option value="${esc(c.n)}"${c.n===d.idn?' selected':''}>${esc(c.n)}</option>`).join('')+'</optgroup>').join('');
+ let pool=CARDS.filter(c=>c.t!=='I'&&c.s===id.s&&(neutral(c.f)||c.f===id.f||c.t!=='A'));
+ if(fq)pool=pool.filter(c=>c.n.toLowerCase().includes(fq.toLowerCase()));
+ if(ft)pool=pool.filter(c=>c.t===ft);
+ if(fin)pool=pool.filter(c=>d.cards[c.n]);
+ const rank=c=>c.f===id.f?0:neutral(c.f)?1:2;
+ pool.sort((a,b)=>rank(a)-rank(b)||a.f.localeCompare(b.f)||TORD.indexOf(a.t)-TORD.indexOf(b.t)||a.n.localeCompare(b.n));
+ const types=[...TORD].filter(t=>id.s==='c'?'ACOSU'.includes(t):'EHPR'.includes(t));
+ $('v-decks').innerHTML=`
+ <div class="bar"><select data-act="pick" aria-label="Deck"><optgroup label="Έτοιμα decks">${PRE.map(o).join('')}</optgroup>${MY.length?`<optgroup label="Τα δικά μου">${MY.map(o).join('')}</optgroup>`:''}</select>
+ <button data-act="new">Νέο</button><button data-act="copy">Αντιγραφή</button>${ro?'':'<button data-act="del">Διαγραφή</button>'}<button data-act="text">Ως κείμενο</button></div>
+ ${ro?'<p class="note">Έτοιμο deck. Για να το αλλάξεις, πάτα «Αντιγραφή».</p>':`<div class="bar"><input data-act="rename" value="${esc(d.name)}" aria-label="Όνομα deck"><select data-act="idn" aria-label="Ταυτότητα">${idOpts}</select></div>`}
+ <div class="hh"><h2><a href="${nrdb(id.n)}" target="_blank" rel="noopener">${esc(id.n)}</a></h2><span class="note">${FN[id.f]} · ${id.s==='c'?'Corp':'Runner'}</span></div>
+ <div class="read"><div class="rd${st.tot<st.min?' bad':''}"><b>${st.tot}/${st.min}</b><small>κάρτες</small></div><div class="rd${st.inf>15?' bad':''}"><b>${st.inf}/15</b><small>influence</small></div>${id.s==='c'?`<div class="rd${st.pts<st.need||st.pts>st.need+1?' bad':''}"><b>${st.pts}</b><small>πόντοι (θέλει ${st.need}–${st.need+1})</small></div>`:''}</div>
+ ${st.err.length?`<ul>${st.err.map(e=>`<li class="err">${esc(e)}</li>`).join('')}</ul>`:'<p class="ok">Το deck είναι έτοιμο για παιχνίδι.</p>'}
+ <details><summary>Η συλλογή μου</summary><div class="bar"><label>Core sets <select data-act="coll" data-k="cores">${[1,2,3].map(n=>`<option${COLL.cores==n?' selected':''}>${n}</option>`).join('')}</select></label><label>Genesis πακέτα (από το καθένα) <select data-act="coll" data-k="packs">${[1,2].map(n=>`<option${COLL.packs==n?' selected':''}>${n}</option>`).join('')}</select></label></div><p class="note">Τα αντίτυπα του Core είναι ελεγμένα από το PDF του ProxyNexus που ανέβασες. Για το κείμενο μιας κάρτας, πάτα το όνομά της (ανοίγει το NetrunnerDB).</p></details>
+ <div class="bar"><input data-act="q" placeholder="Αναζήτηση κάρτας" value="${esc(fq)}" aria-label="Αναζήτηση"><select data-act="ft" aria-label="Τύπος"><option value="">Όλοι οι τύποι</option>${types.map(t=>`<option value="${t}"${ft===t?' selected':''}>${TN[t]}</option>`).join('')}</select><label><input type="checkbox" data-act="fin"${fin?' checked':''} style="min-height:auto"> μόνο στο deck</label></div>
+ <div class="rows">${pool.map(c=>{const k=d.cards[c.n]||0;const off=!neutral(c.f)&&c.f!==id.f;return `<div class="row f-${c.f}${k?' in':''}"><div><a href="${nrdb(c.n)}" target="_blank" rel="noopener">${esc(c.n)}</a><small>${TN[c.t]}${c.t==='A'?' · '+c.p+' π.':''} · ${FN[c.f]}${off?' · '+'●'.repeat(c.i):''}</small></div><span class="own">έχεις ${owned(c)}</span>${ro?'':`<button data-act="sub" data-n="${esc(c.n)}" aria-label="Αφαίρεση">−</button>`}<span class="n">${k||''}</span>${ro?'':`<button data-act="add" data-n="${esc(c.n)}" aria-label="Προσθήκη">+</button>`}</div>`}).join('')||'<p class="note">Καμία κάρτα.</p>'}</div>`;}
+
+function deckText(d){const id=BY[d.idn];const g={};for(const n in d.cards){const c=BY[n];if(!c||!d.cards[n])continue;(g[c.t]=g[c.t]||[]).push(d.cards[n]+' '+n)}return d.name+'\n'+id.n+'\n\n'+[...TORD].filter(t=>g[t]).map(t=>TN[t]+'\n'+g[t].sort().join('\n')).join('\n\n')}
+
+/* ---------- sheet ---------- */
+let SH=[];
+function sheet(title,items,extra){SH=items;$('sh-t').textContent=title;$('sh-x').innerHTML=extra||'';$('sh-b').innerHTML=items.map((it,k)=>`<button data-act="sh" data-k="${k}"${it[2]?` class="${it[2]}"`:''}>${esc(it[0])}</button>`).join('')+'<button data-act="shx">Κλείσιμο</button>';$('sheet').hidden=false}
+function close(){$('sheet').hidden=true;SH=[]}
+
+/* ---------- cards ---------- */
+const GL={A:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',
+S:'<path d="M5 20V7l7-3 7 3v13M9 9.5h1M14 9.5h1M9 13h1M14 13h1M10 20v-3.5h4V20M3 20h18"/>',
+C:'<path d="M3 6h18v12H3zM3 10h18M3 14h18M9 6v4M15 10v4M9 14v4"/>',
+O:'<path d="M13 2L5 13h6l-1 9 8-11h-6z"/>',
+U:'<path d="M6 13l6-6 6 6M6 19l6-6 6 6"/>',
+E:'<path d="M12 3c3 4 6 6 6 10a6 6 0 01-12 0c0-2 1-4 3-5 0 2 1 3 2 3 0-3-1-5 1-8z"/>',
+H:'<path d="M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>',
+P:'<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>',
+R:'<circle cx="12" cy="12" r="8"/><path d="M12 6.5v11M14.6 9.4c-.3-.9-1.3-1.4-2.6-1.4-1.6 0-2.6.8-2.6 1.8 0 2.6 5.4 1.4 5.4 4.2 0 1.1-1.1 1.9-2.8 1.9-1.4 0-2.4-.6-2.7-1.5"/>',
+I:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>'};
+const N=v=>Number.isFinite(+v)?Math.max(-99,Math.min(999,Math.round(+v))):0;
+const CI=i=>{i=N(i);return i>=0&&i<CARDS.length?i:-1};
+/* ---------- local card images (stay on this device) ---------- */
+const IMG={};let idb=null,PEND=[],imgMsg='';
+function idbOpen(){return new Promise(r=>{try{const q=indexedDB.open('nrt-img',1);q.onupgradeneeded=()=>q.result.createObjectStore('img');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
+function idbAll(db){return new Promise(r=>{const out={};try{const q=db.transaction('img').objectStore('img').openCursor();q.onsuccess=()=>{const c=q.result;if(c){out[c.key]=c.value;c.continue()}else r(out)};q.onerror=()=>r(out)}catch(e){r(out)}})}
+function idbDo(db,f){return new Promise(r=>{try{const t=db.transaction('img','readwrite');f(t.objectStore('img'));t.oncomplete=()=>r(true);t.onerror=()=>r(false)}catch(e){r(false)}})}
+async function loadImgs(){idb=await idbOpen();if(!idb)return;const all=await idbAll(idb);let n=0;for(const k in all)if(BY[k]&&all[k] instanceof Blob){IMG[k]=URL.createObjectURL(all[k]);n++}if(n)rerender()}
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\.(jpe?g|png|webp|gif|heic|bmp)$/,'').replace(/[^a-z0-9]+/g,' ').trim();
+const NAMES=CARDS.map(c=>[norm(c.n),c.n]).sort((a,b)=>b[0].length-a[0].length);
+function matchName(fn){const f=' '+norm(fn)+' ';for(const[k,n]of NAMES)if(f.includes(' '+k+' '))return n;return null}
+async function shrink(file){try{const bm=await createImageBitmap(file);const sc=Math.min(1,600/Math.max(bm.width,bm.height));const cv=document.createElement('canvas');cv.width=Math.round(bm.width*sc);cv.height=Math.round(bm.height*sc);cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);return await new Promise(r=>cv.toBlob(b=>r(b||file),'image/jpeg',.86))}catch(e){return file}}
+async function setImg(name,blob){if(!BY[name])return;if(IMG[name])URL.revokeObjectURL(IMG[name]);IMG[name]=URL.createObjectURL(blob);if(idb)await idbDo(idb,s=>s.put(blob,name))}
+async function importFiles(files){let ok=0;const un=[];imgMsg='Φορτώνω '+files.length+' εικόνες…';imgSheet();
+ for(const f of files){if(f.type&&!/^image\//.test(f.type))continue;const b=await shrink(f);const n=matchName(f.name);if(n){await setImg(n,b);ok++}else un.push({fn:f.name,b,url:URL.createObjectURL(b)})}
+ PEND=PEND.concat(un);imgMsg='Ταίριαξαν αυτόματα από το όνομα '+ok+' εικόνες.'+(un.length?' '+un.length+' θέλουν αντιστοίχιση.':'');imgSheet();rerender();if(un.length&&canRead())readCards()}
+/* reading card titles with Claude (only for images the filename did not match) */
+let SMP=null,SLIM=null,reading=false;
+async function initSample(){try{SMP=await window.claude.use('sample');if(SMP)SLIM=await SMP.limits().catch(()=>null)}catch(e){SMP=null}}
+const canRead=()=>!!(SMP&&SLIM&&SLIM.images);
+function smpErr(e){const c=e&&e.code;return c==='not_granted'||c==='sampling_disabled'?'Η ανάγνωση με Claude δεν επιτράπηκε. Αντιστοίχισε τις κάρτες από τη λίστα.':c==='rate_limited'?'Πολλές αιτήσεις στην Claude. Δοκίμασε ξανά σε λίγο με το κουμπί.':c==='image_rejected'?'Κάποια εικόνα δεν έγινε δεκτή (τύπος ή μέγεθος).':'Η ανάγνωση σταμάτησε. Δοκίμασε ξανά με το κουμπί.'}
+async function readCards(){if(!canRead()||reading)return;const todo=PEND.filter(p=>!p.tried);if(!todo.length)return;reading=true;
+ const per=Math.max(1,Math.min(SLIM.images.maxCount||1,8));const list=CARDS.map(c=>c.n).join('\n');let ok=0,miss=0,err=null;
+ for(let k=0;k<todo.length;k+=per){const b=todo.slice(k,k+per);imgMsg='Η Claude διαβάζει τις κάρτες… '+Math.min(k+per,todo.length)+' / '+todo.length;imgSheet();
+  let ans;try{ans=await SMP.json('These '+b.length+' images are photos or scans of Android: Netrunner cards, given in order. For each image, read the card title printed on it and return the exact matching name from the list below, or null if the card is not in the list or the title is unreadable. Reply with only a JSON array of exactly '+b.length+' items (strings or null), in the same order as the images.\n\nCard names:\n'+list,{images:b.map(p=>p.b),modelTier:'quick'})}catch(e){err=e;break}
+  for(let j=0;j<b.length;j++){const p=b[j];p.tried=1;const n=Array.isArray(ans)&&typeof ans[j]==='string'?ans[j]:'';const c=n&&(BY[n]||BYL[n.toLowerCase()]);
+   if(c){await setImg(c.n,p.b);URL.revokeObjectURL(p.url);PEND=PEND.filter(x=>x!==p);ok++}else miss++}
+  rerender()}
+ reading=false;imgMsg=err?smpErr(err)+(ok?' (Διαβάστηκαν '+ok+'.)':''):'Η Claude διάβασε '+ok+' κάρτες.'+(miss?' '+miss+' δεν αναγνωρίστηκαν: διάλεξέ τες από τη λίστα.':'');imgSheet()}
+function imgSheet(){const have=Object.keys(IMG).length;const opts='<option value="">Ποια κάρτα είναι;</option>'+[...CARDS].sort((a,b)=>a.n.localeCompare(b.n)).map(c=>`<option>${esc(c.n)}</option>`).join('');
+ sheet('Εικόνες καρτών',have?[['Σβήσε όλες τις εικόνες',()=>{for(const k in IMG){URL.revokeObjectURL(IMG[k]);delete IMG[k]}if(idb)idbDo(idb,s=>s.clear());imgMsg='Οι εικόνες σβήστηκαν.';imgSheet();rerender()}]]:[],
+ `<p class="note">Διάλεξε φωτογραφίες ή scans των καρτών σου. Μένουν αποθηκευμένες μόνο σε αυτή τη συσκευή. Η σελίδα τις ταιριάζει πρώτα από το όνομα του αρχείου (π.χ. «Sure Gamble.jpg»). ${canRead()?'Όσες δεν ταιριάξουν, τις στέλνει στην Claude για να διαβάσει τον τίτλο της κάρτας (θα σου ζητηθεί άδεια την πρώτη φορά). Ό,τι μείνει, το διαλέγεις εσύ από τη λίστα.':'Όσες δεν ταιριάξουν, τις διαλέγεις εσύ από τη λίστα.'} Όσες κάρτες δεν έχουν εικόνα δείχνουν το απλό σχέδιο.</p>
+ <p><b class="num" style="font-size:22px">${have}</b> από ${CARDS.length} κάρτες έχουν εικόνα.${idb?'':' <span class="err">Αυτός ο browser δεν κρατάει εικόνες μόνιμα, θα χαθούν όταν κλείσεις τη σελίδα.</span>'}</p>
+ <input type="file" accept="image/*" multiple data-act="imgin" style="width:100%">${imgMsg?`<p class="status">${esc(imgMsg)}</p>`:''}
+ ${PEND.length&&canRead()&&!reading?`<div class="bar"><button class="pri" data-act="readc">Διάβασε τις κάρτες με Claude</button></div>`:''}${PEND.length?`<h3 style="margin-top:12px">Χωρίς αντιστοίχιση (${PEND.length})</h3><div class="pend">${PEND.slice(0,24).map((p,k)=>`<div class="pd"><img src="${p.url}" alt=""><small>${esc(p.fn)}</small><select data-act="assign" data-k="${k}">${opts}</select><button data-act="skip" data-k="${k}">Παράλειψη</button></div>`).join('')}</div>`:''}`)}
+function rerender(){renderTable();renderDecks()}
+function face(i,o){o=o||{};const c=CARDS[i];const side=o.side||(c?c.s:'c');const hid=!c||o.down;
+ const im=!hid&&IMG[c.n];const cls='card'+(c?' f-'+c.f:'')+(im?' img':'')+(o.ice?' ice':'')+(hid?' down':'')+(o.rev?' rev':'')+(side==='r'?' rs':'')+(o.big?' big':'');
+ const at=(o.u?` data-u="${esc(o.u)}"`:'')+(o.peek?` data-act="peek" data-i="${c&&!hid?i:-1}"`:'')+(o.drop?` data-drop="${o.drop}"`:'');
+ let h;
+ if(hid)h='<div class="back">NR</div>'+(c&&o.own?`<div class="cn mini">${esc(c.n)}</div>`:'');
+ else if(im)h=`<img src="${im}" alt="" draggable="false">`;
+ else h=`<div class="cn">${esc(c.n)}</div><svg class="gl" viewBox="0 0 24 24" aria-hidden="true">${GL[c.t]}</svg><div class="tl">${TN[c.t]}</div><div class="ft">${c.t==='A'?c.p+' π.':(c.i&&!neutral(c.f)?'●'.repeat(c.i):'')}</div>`;
+ if(o.a)h+=`<span class="tok adv">${N(o.a)}</span>`;if(o.c)h+=`<span class="tok cnt">${N(o.c)}</span>`;
+ return `<div class="${cls}"${at} role="button" tabindex="0" aria-label="${c&&!hid?esc(c.n):'Κλειστή κάρτα'}">${h}</div>`}
+
+/* ---------- game state ---------- */
+const OFF=!(window.claude&&window.claude.use);let MODE=OFF?'hs':ls.get('mode','online');let HS=ls.get('hs',null);let hsD=ls.get('hsd',['p0','p6']);let hsN=ls.get('hsn',['Παίκτης 1','Παίκτης 2']);
+let S=MODE==='hs'?null:ls.get('game',null);let nick=ls.get('nick','');let code=ls.get('code','');let gdeck=ls.get('gdeck','p0');let msg='';
+let CH=[];let U=0;const mk=i=>({u:Date.now().toString(36)+'-'+(U++),i});
+const shuffle=a=>{for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+function log(t){S.log.push([t.slice(0,80),Date.now()]);S.log=S.log.slice(-8)}
+const cn=c=>CARDS[c.i]?CARDS[c.i].n:'?';
+function draw(n){let k=0;for(;k<n&&S.stack.length;k++)S.hand.push(S.stack.shift());return k}
+function mkState(d){const id=BY[d.idn];const stack=[];for(const n in d.cards)for(let k=0;k<d.cards[n];k++)stack.push(mk(BY[n].x));shuffle(stack);
+ return{side:id.s,idn:id.x,deck:d.name,cr:5,cl:0,tg:0,bd:0,bp:0,sc:0,stack,hand:stack.splice(0,5),disc:[],scored:[],rev:[],log:[['Νέα παρτίδα: '+id.n,Date.now()]],rn:0,rig:[],servers:id.s==='c'?[{n:'HQ',ice:[],root:[]},{n:'R&D',ice:[],root:[]},{n:'Archives',ice:[],root:[]}]:[]}}
+function newGame(d){S=mkState(d);changed()}
+function hsSync(){if(MODE!=='hs'||!HS){S=null;opp=null;return}S=HS.players[HS.active];nick=HS.names[HS.active];opp=pubObj(HS.players[1-HS.active],HS.names[1-HS.active])}
+function hsNew(){const a=mkState(getDeck(hsD[0])),b=mkState(getDeck(hsD[1]));HS={players:[a,b],names:hsN.map((n,k)=>String(n||'Παίκτης '+(k+1)).slice(0,20)),active:b.side==='c'&&a.side!=='c'?1:0};ls.set('hs',HS);hsSync();cover();renderTable()}
+function cover(){$('cover-t').textContent='Σειρά: '+HS.names[HS.active];$('cover').hidden=false}
+function lists(){const L=[['hand',S.hand],['disc',S.disc],['scored',S.scored],['rig',S.rig],['stack',S.stack]];for(const s of S.servers)L.push(['srv',s.ice],['srv',s.root]);return L}
+function find(u){for(const[,a]of lists()){const c=a.find(c=>c.u===u);if(c)return c}return null}
+function where(u){for(const[w,a]of lists())if(a.some(c=>c.u===u))return w;return null}
+function take(u){for(const[,a]of lists()){const k=a.findIndex(c=>c.u===u);if(k>=0)return a.splice(k,1)[0]}return null}
+const reset=c=>{c.r=false;c.a=0;c.c=0;c.v=false};
+function changed(){if(MODE==='hs'){if(HS){ls.set('hs',HS);hsSync()}renderTable();return}ls.set('game',S);dbWrite('game',{s:S});pub();renderTable()}
+function pubObj(st,nk){st=st||S;nk=nk==null?nick:nk;const pc=c=>[(c.r||c.v)?c.i:-1,c.a||0,c.c||0,c.r?1:0];
+ return{nick:String(nk).slice(0,20),side:st.side,idn:st.idn,cr:st.cr,cl:st.cl,tg:st.tg,bd:st.bd,bp:st.bp,sc:st.sc,h:st.hand.length,d:st.stack.length,
+ sv:st.side==='c'?st.servers.map(s=>[s.n.slice(0,14),s.ice.map(pc),s.root.map(pc)]):[],rig:st.rig.map(c=>[c.i,c.c||0]),
+ disc:st.disc.slice(-30).map(c=>(st.side==='r'||c.f)?c.i:-1),dn:st.disc.length,scd:st.scored.map(c=>c.i),rev:st.rev.slice(-3),log:st.log.slice(-5),chat:st===S?CH.slice(-4):[]}}
+function pub(){if(!G||!S)return;try{G.presence({g:pubObj()}).catch(()=>{})}catch(e){}}
+
+/* ---------- drops ---------- */
+function doDrop(u,t){const c=find(u);if(!c||!t)return;const k=CARDS[c.i],from=where(u),corp=S.side==='c';
+ if(from==='hand'&&(k.t==='O'||k.t==='E')&&t!=='disc'&&t!=='deck'&&t!=='hand')t='play';
+ if(t==='hand'){if(from==='hand')return;take(u);reset(c);S.hand.push(c);log('Μια κάρτα πίσω στο χέρι')}
+ else if(t==='play'){if(from!=='hand')return;take(u);reset(c);c.f=1;S.disc.push(c);log('Παίζει: '+k.n)}
+ else if(t==='disc'){if(from==='disc')return;const open=!corp||c.r||from==='scored';take(u);reset(c);c.f=open?1:0;S.disc.push(c);log(open?'Στα πεταμένα: '+k.n:'Μια κλειστή κάρτα στα Archives')}
+ else if(t==='deck'){take(u);reset(c);S.stack.unshift(c);log('Μια κάρτα πάνω στη στοίβα')}
+ else if(t==='score'){if(k.t!=='A'||from==='scored')return;take(u);reset(c);S.scored.push(c);S.sc+=k.p;log((corp?'Σκοράρει: ':'Κλέβει: ')+k.n)}
+ else if(t==='rig'){if(corp||from==='rig')return;take(u);reset(c);S.rig.push(c);log('Εγκαθιστά: '+k.n)}
+ else if(corp&&(t==='new'||/^(ice|root):\d+$/.test(t))){let s,asIce;
+  if(t==='new'){S.rn++;s={n:'Remote '+S.rn,ice:[],root:[]};S.servers.push(s);asIce=k.t==='C'}else{const p=t.split(':');s=S.servers[+p[1]];asIce=p[0]==='ice'}
+  if(!s)return;take(u);if(from!=='srv')reset(c);(asIce?s.ice:s.root).push(c);log((from==='srv'?'Μετακινεί κάρτα σε ':'Εγκαθιστά σε ')+s.n)}
+ else return;
+ changed()}
+
+/* ---------- tap menus ---------- */
+const act=(t,f,cls)=>[t,()=>{f();close();changed()},cls];
+function peek(i,items,title){const c=CARDS[i];sheet(title||(c?c.n:'Κλειστή κάρτα'),items||[],`<div class="shw">${face(c?i:-1,{big:1})}<div>${c?`<p class="note">${TN[c.t]} · ${FN[c.f]}${c.t==='A'?' · '+c.p+' πόντοι':''}${c.i&&!neutral(c.f)?' · influence '+c.i:''}</p><p><a href="${nrdb(c.n)}" target="_blank" rel="noopener">Δες την κανονική κάρτα στο NetrunnerDB</a></p><label class="note">${IMG[c.n]?'Άλλαξε':'Βάλε'} εικόνα για αυτή την κάρτα<br><input type="file" accept="image/*" data-act="imgone" data-n="${esc(c.n)}" style="max-width:100%"></label>`:'<p class="note">Ο αντίπαλος δεν την έχει αποκαλύψει.</p>'}</div></div>`)}
+function tapCard(u){const c=find(u);if(!c)return;const w=where(u),k=CARDS[c.i],corp=S.side==='c',it=[];
+ const show=act('Δείξε στον αντίπαλο',()=>{S.rev=S.rev.concat(c.i).slice(-3);log('Δείχνει: '+k.n)});
+ if(w==='hand'){
+  if(corp){if(k.t==='O')it.push(act('Παίξε',()=>doDrop(u,'play'),'pri'));if(k.t!=='O')it.push(['Εγκατάσταση…',()=>pickServer(c),'pri'])}
+  else{if(k.t==='E')it.push(act('Παίξε',()=>doDrop(u,'play'),'pri'));else it.push(act('Εγκατάσταση',()=>doDrop(u,'rig'),'pri'))}
+  if(corp&&k.t==='A')it.push(act('Ο runner την έκλεψε',()=>{take(u);log('Ο runner έκλεψε: '+k.n+' ('+k.p+' π.)')}));
+  it.push(show,act(corp?'Στα Archives':'Πέτα στο heap',()=>doDrop(u,'disc')),act('Πάνω στη στοίβα',()=>doDrop(u,'deck')))}
+ else if(w==='srv'||w==='rig'){
+  if(corp){it.push(act(c.r?'Derez':'Rez',()=>{c.r=!c.r;log((c.r?'Rez: ':'Derez: ')+k.n)},'pri'),act('Advance +1',()=>{c.a=(c.a||0)+1;log('Advance σε κάρτα ('+c.a+')')}),act('Advance −1',()=>{c.a=Math.max(0,(c.a||0)-1)}));
+   if(k.t==='A')it.push(act('Σκόρα την',()=>doDrop(u,'score'),'pri'),act('Ο runner την έκλεψε',()=>{take(u);log('Ο runner έκλεψε: '+k.n+' ('+k.p+' π.)')}));
+   it.push(act(c.v?'Κρύψε από τον αντίπαλο':'Δείξε στον αντίπαλο',()=>{c.v=!c.v;if(c.v)log('Δείχνει: '+k.n)}))}
+  it.push(act('Μετρητής +1',()=>{c.c=(c.c||0)+1}),act('Μετρητής −1',()=>{c.c=Math.max(0,(c.c||0)-1)}));
+  if(corp)it.push(act('Στα Archives (ανοιχτή)',()=>{take(u);reset(c);c.f=1;S.disc.push(c);log('Στα Archives: '+k.n)}),act('Στα Archives (κλειστή)',()=>{take(u);reset(c);c.f=0;S.disc.push(c);log('Μια κλειστή κάρτα στα Archives')}));
+  else it.push(act('Πέτα στο heap',()=>doDrop(u,'disc')));
+  it.push(act('Πίσω στο χέρι',()=>doDrop(u,'hand')))}
+ else if(w==='disc'){it.push(act('Πίσω στο χέρι',()=>doDrop(u,'hand')));if(corp)it.push(act(c.f?'Γύρνα την κλειστή':'Γύρνα την ανοιχτή',()=>{c.f=c.f?0:1}));if(k.t==='A')it.push(act('Στο σκορ',()=>doDrop(u,'score')))}
+ else if(w==='scored')it.push(act('Βγάλ’ την από το σκορ',()=>{take(u);S.sc=Math.max(0,S.sc-k.p);S.disc.push(c);c.f=1}));
+ else if(w==='stack')it.push(act('Στο χέρι',()=>doDrop(u,'hand')),act(corp?'Στα Archives':'Στο heap',()=>{take(u);c.f=1;S.disc.push(c);log('Στα πεταμένα: '+k.n)}));
+ peek(c.i,it)}
+function pickServer(c){const k=CARDS[c.i],ice=k.t==='C';const items=S.servers.map((s,j)=>({s,j})).filter(x=>ice||x.j>2||k.t==='U').map(x=>act(x.s.n,()=>doDrop(c.u,(ice?'ice:':'root:')+x.j)));items.push(act('Νέος remote',()=>doDrop(c.u,'new'),'pri'));sheet(ice?'Σε ποιον server μπαίνει το ice;':'Σε ποιον server;',items)}
+function accessSheet(c,wh){const k=CARDS[c.i];const it=[act('Δείξε στον runner',()=>{S.rev=S.rev.concat(c.i).slice(-3);log(wh+': δείχνει '+k.n)},'pri')];
+ if(k.t==='A')it.push(act('Ο runner την έκλεψε',()=>{take(c.u);log('Ο runner έκλεψε: '+k.n+' ('+k.p+' π.)')}));
+ it.push(act('Στα Archives (ανοιχτή)',()=>{take(c.u);c.f=1;S.disc.push(c);log('Στα Archives: '+k.n)}));peek(c.i,it,wh+': '+k.n)}
+function listSheet(title,arr){sheet(title,[],`<p class="note">Πάτα μια κάρτα για επιλογές.</p><div class="lst">${arr.map(c=>`<span data-act="lc" data-u="${esc(c.u)}">${face(c.i,{down:S.side==='c'&&arr===S.disc&&!c.f,own:1})}</span>`).join('')||'<span class="empty">Άδειο</span>'}</div>`)}
+function oppList(title,arr){sheet(title,[],`<div class="lst">${arr.map(i=>`<span data-act="peek" data-i="${CI(i)}">${face(CI(i))}</span>`).join('')||'<span class="empty">Άδειο</span>'}</div>`)}
+
+/* ---------- table render ---------- */
+function ctr(l,k){return `<div class="ctr"><span>${l}</span><button data-act="inc" data-k="${k}" data-v="-1" aria-label="${l} μείον">−</button><b>${S[k]}</b><button data-act="inc" data-k="${k}" data-v="1" aria-label="${l} συν">+</button></div>`}
+const pips=(n,max)=>`<div class="clk">${Array.from({length:Math.max(max,n)},(_,k)=>`<i class="${k<n?'on':''}"></i>`).join('')}</div>`;
+function hsHTML(){const opt=sel=>`<optgroup label="Έτοιμα">${PRE.map(x=>`<option value="${esc(x.id)}"${x.id===sel?' selected':''}>${esc(x.name)}</option>`).join('')}</optgroup>${MY.length?`<optgroup label="Δικά μου">${MY.map(x=>`<option value="${esc(x.id)}"${x.id===sel?' selected':''}>${esc(x.name)}</option>`).join('')}</optgroup>`:''}`;
+ return `<details${S?'':' open'}><summary>Παιχνίδι στο ίδιο τάμπλετ</summary>${[0,1].map(k=>`<div class="note" style="margin-top:6px">Παίκτης ${k+1}</div><input data-act="hsn" data-k="${k}" value="${esc(hsN[k])}" maxlength="20" style="width:100%"><select data-act="hsd" data-k="${k}" style="width:100%;margin-top:4px">${opt(hsD[k])}</select>`).join('')}
+ <div class="bar"><button class="pri" data-act="hsnew">Νέα παρτίδα για δύο</button></div>
+ <p class="note">Παίζετε στην ίδια συσκευή: όταν τελειώνεις τον γύρο σου, πατάς «Σειρά του…» και δίνεις το τάμπλετ. Το χέρι σου κρύβεται μέχρι να πατήσει ο άλλος.</p>${OFF?'<p class="note">Online παιχνίδι και ανάγνωση καρτών με Claude υπάρχουν μόνο όταν ανοίγεις τη σελίδα από το claude.ai.</p>':'<div class="bar"><button data-act="mode" data-v="online">Online παιχνίδι</button></div>'}</details>`}
+function railHTML(){const o=x=>`<option value="${esc(x.id)}"${x.id===gdeck?' selected':''}>${esc(x.name)}</option>`;
+ const online=G?(conn?'συνδεδεμένος':'σύνδεση…'):'εκτός τραπεζιού';
+ let h=MODE==='hs'?hsHTML():`<details${S?'':' open'}><summary>Τραπέζι ${esc(G?G.name.replace(/^nr-/,''):'')} · ${online}</summary>
+ <div class="note">Το όνομά σου</div><input data-act="nick" value="${esc(nick)}" maxlength="20" style="width:100%">
+ <div class="note" style="margin-top:6px">Κωδικός (ίδιος και για τους δύο)</div><div class="bar" style="margin:2px 0"><input data-act="code" value="${esc(code)}" maxlength="30" placeholder="π.χ. niko-42"><button data-act="rcode">Τυχαίος</button></div>
+ <div class="bar"><button class="pri" data-act="join">Μπες</button>${G?'<button data-act="leave">Φύγε</button>':''}</div>
+ <div class="note">Deck για νέα παρτίδα</div><select data-act="gdeck" style="width:100%"><optgroup label="Έτοιμα">${PRE.map(o).join('')}</optgroup>${MY.length?`<optgroup label="Δικά μου">${MY.map(o).join('')}</optgroup>`:''}</select>
+ <div class="bar"><button data-act="start">Νέα παρτίδα</button></div>${msg?`<p class="status">${esc(msg)}</p>`:''}
+ <p class="note">Μοιράσου τη σελίδα με τον φίλο σου, γράψτε τον ίδιο κωδικό και πατήστε «Μπες». Σέρνεις τις κάρτες στο τραπέζι ή τις πατάς για επιλογές. Οι κανόνες δεν ελέγχονται αυτόματα.</p><div class="bar"><button data-act="mode" data-v="hs">Παιχνίδι στο ίδιο τάμπλετ</button></div></details>`;
+ if(opp){const g=opp,id=CARDS[CI(g.idn)],c=g.side==='c';h+=`<div class="pl ${c?'c':'r'}"><h3><span>${esc(String(g.nick||'Αντίπαλος').slice(0,20))}</span><span class="num">${N(g.sc)} π.</span></h3><span class="idn">${id?esc(id.n):''}</span>
+  <div class="sv"><span>Credits</span><b>${N(g.cr)}</b></div><div class="sv"><span>Clicks</span><b>${N(g.cl)}</b></div>${pips(N(g.cl),c?3:4)}
+  <div class="sv"><span>Χέρι</span><b>${N(g.h)}</b></div><div class="sv"><span>${c?'R&D':'Στοίβα'}</span><b>${N(g.d)}</b></div>
+  ${c?`<div class="sv"><span>Bad publicity</span><b>${N(g.bp)}</b></div>`:`<div class="sv"><span>Tags</span><b>${N(g.tg)}</b></div><div class="sv"><span>Brain damage</span><b>${N(g.bd)}</b></div>`}</div>`}
+ else if(S)h+=`<div class="pl"><h3>Αντίπαλος</h3><p class="note">${G?'Περιμένω να μπει με τον ίδιο κωδικό…':'Μπες σε τραπέζι για να παίξεις με φίλο.'}</p></div>`;
+ if(S){const me=MODE==='hs'?nick:'Εσύ';const a=S.log.map(e=>[me,e[0],e[1],0]).concat(CH.map(e=>[me,e[0],e[1],1]));const on=String(opp&&opp.nick||'Αντίπαλος').slice(0,20);
+  if(opp){for(const [k,f] of [['log',0],['chat',1]])if(Array.isArray(opp[k]))for(const e of opp[k].slice(0,8))if(Array.isArray(e))a.push([on,String(e[0]).slice(0,120),N(e[1]),f])}
+  a.sort((x,y)=>y[2]-x[2]);
+  h+=`<div class="pl"><h3>Τι έγινε</h3><ul class="log">${a.slice(0,12).map(e=>`<li${e[3]?' class="ch"':''}><b>${esc(e[0])}:</b> ${e[3]?'«'+esc(e[1])+'»':esc(e[1])}</li>`).join('')}</ul>${MODE==='hs'?'':`<form class="chat" data-act="chatf"><input data-act="chatin" maxlength="120" placeholder="Γράψε στον αντίπαλο" aria-label="Μήνυμα"><button>Στείλε</button></form>`}</div>`;
+  const id=CARDS[S.idn],c=S.side==='c';
+  h+=`<div class="pl ${c?'c':'r'}"><h3><span>${esc(nick||'Εσύ')}</span><span class="num">${S.sc} π.</span></h3><span class="idn">${esc(id.n)}</span>
+  ${ctr('Credits','cr')}<div class="ctr"><span>Clicks</span><button data-act="inc" data-k="cl" data-v="-1" aria-label="Clicks μείον">−</button><b>${S.cl}</b><button data-act="inc" data-k="cl" data-v="1" aria-label="Clicks συν">+</button></div>${pips(S.cl,c?3:4)}
+  ${ctr('Πόντοι','sc')}${c?ctr('Bad pub.','bp'):ctr('Tags','tg')+ctr('Brain','bd')}
+  <div class="acts">${MODE==='hs'&&HS?`<button class="w" data-act="pass" style="background:var(--gold);color:#1a1400;border-color:var(--gold);font-weight:600">Σειρά του ${esc(HS.names[1-HS.active])} →</button>`:''}<button class="pri w" data-act="turn">Αρχή γύρου</button><button data-act="draw">Τράβηξε</button><button data-act="cash">+1 credit</button>${c?'<button data-act="rd">R&D access</button><button data-act="hq">HQ access</button>':'<button data-act="rnd" class="w">Τυχαία απόρριψη (damage)</button>'}<button data-act="more" class="w">Περισσότερα</button></div></div>`}
+ return h}
+function oppArea(){if(!opp)return `<div class="area opp"><div class="empty" style="margin:auto">Ο αντίπαλος θα εμφανιστεί εδώ.</div></div>`;
+ const g=opp,c=g.side==='c',L=a=>Array.isArray(a)?a.slice(0,60):[];const id=CI(g.idn);const disc=L(g.disc);
+ const piles=`<div class="piles"><div class="pile" data-act="peek" data-i="${id}">${face(id)}<span>Ταυτότητα</span></div><div class="pile">${face(-1,{side:g.side})}<span>${c?'R&D':'Στοίβα'} ${N(g.d)}</span></div><div class="pile" data-act="olist" data-v="disc">${disc.length?face(CI(disc[disc.length-1])):face(-1,{side:g.side})}<span>${c?'Archives':'Heap'} ${N(g.dn)}</span></div><div class="pile" data-act="olist" data-v="scd">${L(g.scd).length?face(CI(L(g.scd)[0])):'<div class="card down"><div class="back">0</div></div>'}<span>Σκορ ${N(g.sc)}</span></div></div>`;
+ let b='';
+ if(c)b=L(g.sv).map(s=>{const ice=L(s&&s[1]),root=L(s&&s[2]);const cd=(x,isIce)=>{const i=CI(x[0]);return `<span data-act="peek" data-i="${i}">${face(i,{ice:isIce,a:x[1],c:x[2],rev:i>=0&&!x[3],side:'c'})}</span>`};return `<div class="srv"><span class="sn">${esc(String(s&&s[0]||'').slice(0,14))}</span><div class="ices">${[...ice].reverse().map(x=>cd(x,1)).join('')}</div><div class="roots">${root.map(x=>cd(x,0)).join('')}</div></div>`}).join('');
+ else{const rig=L(g.rig);b=`<div class="rig">${['P','H','R'].map(t=>`<div class="rigrow"><span class="rl">${TN[t]}</span>${rig.filter(x=>{const i=CI(x[0]);return i>=0&&CARDS[i].t===t}).map(x=>`<span data-act="peek" data-i="${CI(x[0])}">${face(CI(x[0]),{c:x[1]})}</span>`).join('')}</div>`).join('')}</div>`}
+ return `<div class="area opp">${piles}${b}</div>`}
+function myArea(){const c=S.side==='c';const top=S.disc[S.disc.length-1];
+ const discT=`<div class="pile zone" data-drop="disc" data-act="list" data-v="disc">${top?face(top.i,{down:c&&!top.f,own:1}):`<div class="card down"><div class="back">—</div></div>`}<span>${c?'Archives':'Heap'} ${S.disc.length}</span></div>`;
+ const deckT=`<div class="pile zone" data-drop="deck" data-act="${c?'rdm':'draw'}">${face(-1,{side:S.side})}<span>${c?'R&D':'Στοίβα'} ${S.stack.length}</span></div>`;
+ const scoreT=`<div class="pile zone" data-drop="score" data-act="list" data-v="scored">${S.scored.length?face(S.scored[S.scored.length-1].i):'<div class="card down"><div class="back">0</div></div>'}<span>Σκορ ${S.sc}</span></div>`;
+ const idT=`<div class="pile" data-act="${c?'hq':'peek'}" data-i="${S.idn}">${face(S.idn)}<span>${c?'HQ · '+S.hand.length:'Ταυτότητα'}</span></div>`;
+ const cd=(x,isIce)=>face(x.i,{u:x.u,ice:isIce,down:c&&!x.r,own:1,a:x.a,c:x.c,rev:x.v});
+ let b;
+ if(c){b=S.servers.map((s,j)=>{const central=j===0?idT:j===1?deckT:j===2?discT:'';return `<div class="srv"><div class="ices zone" data-drop="ice:${j}">${[...s.ice].reverse().map(x=>cd(x,1)).join('')}</div><div class="roots zone" data-drop="root:${j}">${central}${s.root.map(x=>cd(x,0)).join('')}</div><span class="sn">${esc(s.n)}${j>2&&!s.ice.length&&!s.root.length?` <button data-act="rmsrv" data-k="${j}" style="min-height:24px;padding:0 6px">×</button>`:''}</span></div>`}).join('')+`<div class="newsrv zone" data-drop="new">Σύρε εδώ για νέο remote</div><div class="piles">${scoreT}</div>`}
+ else b=`<div class="piles" style="flex-direction:column">${idT}</div><div class="piles">${deckT}${discT}${scoreT}</div><div class="rig">${['P','H','R'].map(t=>`<div class="rigrow zone" data-drop="rig"><span class="rl">${TN[t]}</span>${S.rig.filter(x=>CARDS[x.i].t===t).map(x=>cd(x,0)).join('')}</div>`).join('')}</div>`;
+ return `<div class="area mine">${b}</div>`}
+function renderTable(){
+ let f;
+ if(!S)f=`<div class="field"><div class="empty" style="margin:auto;font-size:15px">Διάλεξε deck αριστερά και πάτα «Νέα παρτίδα».</div></div>`;
+ else{const rv=opp&&Array.isArray(opp.rev)?opp.rev.slice(0,3):[];
+  f=`<div class="field">${oppArea()}<div class="mid">${rv.length?`<span class="lbl">Σου δείχνει:</span>${rv.map(i=>`<span data-act="peek" data-i="${CI(i)}">${face(CI(i),{rev:1})}</span>`).join('')}`:''}<div class="playz zone" data-drop="play">Άφησε εδώ για να παίξεις event / operation</div></div>${myArea()}
+  <div class="handbar zone mine" data-drop="hand"><div class="hand">${S.hand.map(x=>face(x.i,{u:x.u,own:1,rev:S.rev.includes(x.i)})).join('')||'<span class="empty">Άδειο χέρι</span>'}</div></div></div>`}
+ const ae=document.activeElement,fk=ae&&ae.dataset&&ae.dataset.act&&ae.matches('input')?[ae.dataset.act,ae.value,ae.selectionStart]:null;const rs=document.querySelector('.rail');const rsc=rs?rs.scrollTop:0;
+ $('v-table').innerHTML=`<div class="mat"><aside class="rail">${railHTML()}</aside>${f}</div>`;const r2=document.querySelector('.rail');if(r2)r2.scrollTop=rsc;if(fk){const n=document.querySelector(`#v-table input[data-act="${fk[0]}"]`);if(n){n.value=fk[1];n.focus();try{n.setSelectionRange(fk[2],fk[2])}catch(e){}}}fitHand()}
+function fitHand(){const h=document.querySelector('.hand');if(!h)return;const cs=[...h.querySelectorAll('.card')];const n=cs.length;if(!n)return;const W=h.clientWidth,cw=cs[0].offsetWidth;let ml=n>1?(W-cw)/(n-1)-cw:0;ml=Math.min(6,ml);const mid=(n-1)/2;
+ cs.forEach((c,k)=>{c.style.marginLeft=k?ml+'px':'0';c.style.rotate=((k-mid)*Math.min(3,20/n)).toFixed(2)+'deg';c.style.translate='0 '+(Math.abs(k-mid)*Math.min(4,24/n)).toFixed(1)+'px'})}
+const ro=new ResizeObserver(()=>fitHand());ro.observe(document.body);
+
+/* ---------- drag ---------- */
+let drag=null;
+function zoneAt(x,y){const t=document.elementFromPoint(x,y);return t&&t.closest('[data-drop]')}
+document.addEventListener('pointerdown',e=>{if(e.button>0)return;const el=e.target.closest('.mine .card[data-u]');if(!el)return;drag={el,u:el.dataset.u,x:e.clientX,y:e.clientY,on:false,z:null}});
+document.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ if(!drag.on){if(dx*dx+dy*dy<64)return;drag.on=true;const r=drag.el.getBoundingClientRect();drag.ox=drag.x-r.left;drag.oy=drag.y-r.top;const g=drag.el.cloneNode(true);g.classList.add('ghost');g.style.width=r.width+'px';g.style.height=r.height+'px';g.style.rotate='0deg';g.style.translate='0 0';g.style.margin='0';document.body.appendChild(g);drag.g=g;drag.el.classList.add('lifted');document.body.classList.add('dragging')}
+ drag.g.style.transform=`translate(${e.clientX-drag.ox}px,${e.clientY-drag.oy}px) rotate(3deg)`;
+ const z=zoneAt(e.clientX,e.clientY);if(z!==drag.z){if(drag.z)drag.z.classList.remove('hot');if(z)z.classList.add('hot');drag.z=z}e.preventDefault()},{passive:false});
+function endDrag(cancel){if(!drag)return;const d=drag;drag=null;
+ if(d.on){d.g.remove();d.el.classList.remove('lifted');document.body.classList.remove('dragging');if(d.z)d.z.classList.remove('hot');if(!cancel&&d.z)doDrop(d.u,d.z.dataset.drop);suppress=true;setTimeout(()=>{suppress=false},0)}
+ else if(!cancel){suppress=true;setTimeout(()=>{suppress=false},0);tapCard(d.u)}}
+let suppress=false;
+document.addEventListener('pointerup',()=>endDrag(false));document.addEventListener('pointercancel',()=>endDrag(true));
+
+/* ---------- events ---------- */
+function tab(v){$('v-decks').hidden=v!=='decks';$('v-table').hidden=v!=='table';$('t-decks').setAttribute('aria-pressed',v==='decks');$('t-table').setAttribute('aria-pressed',v==='table');ls.set('tab',v);if(v==='table')fitHand()}
+document.addEventListener('click',e=>{if(suppress)return;const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,d=getDeck(cur);
+ if(a==='tab')tab(b.dataset.v);
+ else if(a==='new'){const n={id:'d'+Date.now(),name:'Νέο deck',idn:d.idn,cards:{}};MY.push(n);cur=n.id;saveDecks();renderDecks()}
+ else if(a==='copy'){const n={id:'d'+Date.now(),name:d.name+' (αντίγραφο)',idn:d.idn,cards:Object.assign({},d.cards)};MY.push(n);cur=n.id;saveDecks();renderDecks()}
+ else if(a==='del')sheet('Διαγραφή «'+d.name+'»;',[['Ναι, διάγραψέ το',()=>{MY=MY.filter(x=>x.id!==d.id);cur='p0';saveDecks();close();renderDecks()},'pri']]);
+ else if(a==='text'){sheet(d.name,[['Αντιγραφή κειμένου',()=>{try{navigator.clipboard.writeText($('dtxt').value).catch(()=>{})}catch(x){}close()}]].concat(d.pre?[]:[['Αντικατάσταση με το κείμενο',()=>{const r=parseList($('dtxt').value);d.cards=r.cards;if(r.idn)d.idn=r.idn;saveDecks();close();renderDecks()}]]),`<p class="note">Επικόλλησε λίστα (μία κάρτα ανά γραμμή, π.χ. «3 Sure Gamble»).</p><textarea id="dtxt">${esc(deckText(d))}</textarea>`)}
+ else if(a==='add'||a==='sub'){if(d.pre)return;const n=b.dataset.n;const v=(d.cards[n]||0)+(a==='add'?1:-1);if(v>0)d.cards[n]=Math.min(v,3);else delete d.cards[n];saveDecks();renderDecks()}
+ else if(a==='sh'){const it=SH[+b.dataset.k];if(it)it[1]()}
+ else if(a==='shx')close();
+ else if(a==='peek'){peek(CI(b.dataset.i))}
+ else if(a==='imgs')imgSheet();
+ else if(a==='hsnew'){if(HS)sheet('Νέα παρτίδα για δύο;',[['Ναι, ξεκίνα',()=>{close();hsNew()},'pri']]);else hsNew()}
+ else if(a==='pass'&&HS){HS.active=1-HS.active;ls.set('hs',HS);hsSync();cover();renderTable()}
+ else if(a==='mode'){MODE=b.dataset.v;ls.set('mode',MODE);if(MODE==='hs'){if(G){const g=G;G=null;g.leave().catch(()=>{})}hsSync()}else{S=ls.get('game',null);nick=ls.get('nick','');opp=null}renderTable()}
+ else if(a==='readc'){PEND.forEach(p=>{p.tried=0});readCards()}
+ else if(a==='skip'){const p=PEND.splice(+b.dataset.k,1)[0];if(p)URL.revokeObjectURL(p.url);imgSheet()}
+ else if(a==='olist'&&opp){oppList(b.dataset.v==='scd'?'Σκορ αντιπάλου':'Πεταμένα αντιπάλου',Array.isArray(opp[b.dataset.v])?opp[b.dataset.v].slice(0,60):[])}
+ else if(a==='rcode'){code='nr'+Math.random().toString(36).slice(2,7);ls.set('code',code);renderTable()}
+ else if(a==='join')joinRoom();
+ else if(a==='leave'){if(G){const g=G;G=null;opp=null;g.leave().catch(()=>{})}msg='Βγήκες από το τραπέζι.';renderTable()}
+ else if(a==='start'){const dk=getDeck(gdeck);const go=()=>{close();newGame(dk)};if(S)sheet('Νέα παρτίδα με «'+dk.name+'»;',[['Ναι, ξεκίνα',go,'pri']]);else go()}
+ else if(!S)return;
+ else if(a==='lc'){close();tapCard(b.dataset.u)}
+ else if(a==='list'){listSheet(b.dataset.v==='disc'?(S.side==='c'?'Archives':'Heap'):'Σκορ',S[b.dataset.v])}
+ else if(a==='inc'){const k=b.dataset.k;S[k]=Math.max(0,S[k]+ +b.dataset.v);changed()}
+ else if(a==='turn'){S.cl=S.side==='c'?3:4;if(S.side==='c'){draw(1);log('Αρχή γύρου, τραβάει κάρτα')}else log('Αρχή γύρου');changed()}
+ else if(a==='draw'){if(draw(1)){if(S.cl>0)S.cl--;log('Τραβάει κάρτα')}else msg='Η στοίβα σου τελείωσε.';changed()}
+ else if(a==='cash'){if(S.cl>0)S.cl--;S.cr++;log('Click για 1 credit');changed()}
+ else if(a==='rnd'){if(!S.hand.length)return;const c=S.hand.splice(Math.floor(Math.random()*S.hand.length),1)[0];S.disc.push(c);log('Τυχαία απόρριψη: '+cn(c));changed()}
+ else if(a==='rdm')sheet('R&D',[act('Τράβηξε κάρτα',()=>{if(draw(1)){if(S.cl>0)S.cl--;log('Τραβάει κάρτα')}},'pri'),['Access πάνω κάρτας',()=>{if(S.stack.length)accessSheet(S.stack[0],'R&D')}],act('Ανακάτεμα',()=>{shuffle(S.stack);log('Ανακατεύει το R&D')})]);
+ else if(a==='rd'){if(S.stack.length)accessSheet(S.stack[0],'R&D')}
+ else if(a==='hq'){if(S.side==='c'&&S.hand.length)accessSheet(S.hand[Math.floor(Math.random()*S.hand.length)],'HQ');else peek(S.idn)}
+ else if(a==='more')sheet('Περισσότερα',[['Ψάξε στη στοίβα',()=>listSheet('Στοίβα (αλφαβητικά)',[...S.stack].sort((x,y)=>cn(x).localeCompare(cn(y))))],act('Ανακάτεμα στοίβας',()=>{shuffle(S.stack);log('Ανακατεύει')}),act('Mulligan (νέο χέρι 5 καρτών)',()=>{S.stack.push(...S.hand);S.hand=[];shuffle(S.stack);draw(5);log('Mulligan')}),act('Κρύψε όσα δείχνεις',()=>{S.rev=[]}),act('Τέλος γύρου (μηδένισε clicks)',()=>{S.cl=0;log('Τέλος γύρου')})]);
+ else if(a==='rmsrv'){S.servers.splice(+b.dataset.k,1);changed()}
+});
+$('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden){close();return}if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.mine .card[data-u]')){e.preventDefault();tapCard(e.target.dataset.u)}});
+document.addEventListener('change',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,d=getDeck(cur);
+ if(a==='pick'){cur=b.value;ls.set('cur',cur);renderDecks()}
+ else if(a==='idn'&&!d.pre){const old=BY[d.idn];d.idn=b.value;if(BY[d.idn].s!==old.s)d.cards={};saveDecks();renderDecks()}
+ else if(a==='rename'&&!d.pre){d.name=b.value.slice(0,60)||'Deck';saveDecks();renderDecks()}
+ else if(a==='coll'){COLL[b.dataset.k]=+b.value;ls.set('coll',COLL);renderDecks()}
+ else if(a==='ft'){ft=b.value;renderDecks()}
+ else if(a==='fin'){fin=b.checked;renderDecks()}
+ else if(a==='gdeck'){gdeck=b.value;ls.set('gdeck',gdeck)}
+ else if(a==='nick'){nick=b.value.slice(0,20);ls.set('nick',nick);pub();renderTable()}
+ else if(a==='code'){code=b.value;ls.set('code',code)}
+ else if(a==='hsn'){hsN[+b.dataset.k]=b.value.slice(0,20);ls.set('hsn',hsN)}
+ else if(a==='hsd'){hsD[+b.dataset.k]=b.value;ls.set('hsd',hsD)}
+ else if(a==='imgin'&&b.files&&b.files.length)importFiles([...b.files]);
+ else if(a==='imgone'&&b.files&&b.files[0]){const n=b.dataset.n;shrink(b.files[0]).then(bl=>setImg(n,bl)).then(()=>{close();rerender()})}
+ else if(a==='assign'&&b.value){const k=+b.dataset.k,p=PEND[k];if(!p)return;setImg(b.value,p.b).then(()=>{URL.revokeObjectURL(p.url);PEND.splice(k,1);imgMsg='Η εικόνα μπήκε στην «'+b.value+'».';imgSheet();rerender()})}});
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-act="chatf"]');if(!f)return;e.preventDefault();const i=f.querySelector('input');const t=(i.value||'').trim().slice(0,120);if(!t||!S)return;CH.push([t,Date.now()]);CH=CH.slice(-6);i.value='';pub();renderTable();const n=document.querySelector('[data-act="chatin"]');if(n)n.focus()});
+let qT=null;document.addEventListener('input',e=>{const b=e.target.closest('[data-act="q"]');if(!b)return;clearTimeout(qT);qT=setTimeout(()=>{fq=b.value;renderDecks();const q=document.querySelector('[data-act="q"]');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}},250)});
+
+/* ---------- online ---------- */
+function pickOpp(peers){opp=null;for(const p of peers||[]){if(p.sameTab)continue;const g=p.presence&&p.presence.g;if(g&&typeof g==='object'&&!Array.isArray(g)){if(!opp||(S&&g.side!==S.side))opp=g}}}
+async function joinRoom(){const c=String(code||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,30);
+ if(!c){msg='Γράψε έναν κωδικό τραπεζιού.';renderTable();return}code=c;ls.set('code',c);
+ if(!ROOM){msg='Το online παιχνίδι δεν είναι διαθέσιμο σε αυτή την προβολή. Άνοιξε τη σελίδα από το claude.ai. Μέχρι τότε παίζεις τοπικά.';renderTable();return}
+ try{if(G){await G.leave().catch(()=>{})}G=await ROOM.join('nr-'+c);
+  G.onPeers(ch=>{pickOpp(ch.peers);renderTable()},()=>{msg='Η σύνδεση με το τραπέζι χάθηκε. Πάτα ξανά «Μπες».';G=null;renderTable()});
+  G.onConnection(ok=>{conn=ok;renderTable()});
+  msg='Είσαι στο τραπέζι «'+c+'».';pub();renderTable()}
+ catch(e){G=null;msg='Δεν μπόρεσα να μπω στο τραπέζι ('+((e&&e.code)||'σφάλμα')+').';renderTable()}}
+async function init(){if(!window.claude||!window.claude.use)return;
+ try{const u=await window.claude.use('user');if(u)uid=await u.id()}catch(e){}
+ try{DB=await window.claude.use('db')}catch(e){DB=null}
+ if(DB&&uid){try{const s=await DB.doc('data/users/'+uid+'/decks').get();const v=s.exists&&s.data();if(v&&Array.isArray(v.list)){MY=v.list.filter(x=>x&&typeof x==='object'&&BY[x.idn]&&x.cards&&typeof x.cards==='object').map(x=>({id:String(x.id),name:String(x.name).slice(0,60),idn:x.idn,cards:x.cards}));ls.set('decks',MY);renderDecks()}}catch(e){}
+  if(MODE!=='hs')try{const s=await DB.doc('data/users/'+uid+'/game').get();const v=s.exists&&s.data();if(v&&v.s&&Array.isArray(v.s.stack)){S=JSON.parse(JSON.stringify(v.s));ls.set('game',S);renderTable()}}catch(e){}}
+ try{ROOM=await window.claude.use('room')}catch(e){ROOM=null}
+ if(ROOM&&S&&code&&MODE!=='hs')joinRoom()}
+
+if(MODE==='hs')hsSync();$('cover').addEventListener('click',()=>{$('cover').hidden=true});
+tab(ls.get('tab','table'));renderDecks();renderTable();init();loadImgs();if(window.claude&&window.claude.use)initSample();
+}
+</script>
+</body>
+</html>
