@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Netrunner Τραπέζι</title>
+<meta name="theme-color" content="#10151a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a game client, not a document — terse labels, the table does the talking.
@@ -135,7 +140,7 @@ textarea{width:100%;min-height:220px}
 </style>
 </head>
 <body>
-<header class="top"><h1>Netrunner Τραπέζι</h1><nav class="tabs"><button data-act="imgs">Εικόνες</button><button data-act="tab" data-v="table" id="t-table">Τραπέζι</button><button data-act="tab" data-v="decks" id="t-decks">Decks</button></nav></header>
+<header class="top"><h1>Netrunner Τραπέζι</h1><nav class="tabs"><button data-act="install" id="installb" hidden>Εγκατάσταση</button><button data-act="imgs">Εικόνες</button><button data-act="tab" data-v="table" id="t-table">Τραπέζι</button><button data-act="tab" data-v="decks" id="t-decks">Decks</button></nav></header>
 <main>
   <section id="v-decks" class="band" hidden></section>
   <section id="v-table"></section>
@@ -2311,7 +2316,7 @@ function matchName(fn){const f=' '+norm(fn)+' ';for(const[k,n]of NAMES)if(f.incl
 async function shrink(file){try{const bm=await createImageBitmap(file);const sc=Math.min(1,600/Math.max(bm.width,bm.height));const cv=document.createElement('canvas');cv.width=Math.round(bm.width*sc);cv.height=Math.round(bm.height*sc);cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);return await new Promise(r=>cv.toBlob(b=>r(b||file),'image/jpeg',.86))}catch(e){return file}}
 async function setImg(name,blob){if(!/^__back_[rc]$/.test(name)){const cc=canon(name);if(!cc)return;name=cc.n}if(IMG[name])URL.revokeObjectURL(IMG[name]);IMG[name]=URL.createObjectURL(blob);if(idb)await idbDo(idb,s=>s.put(blob,name))}
 let JSZ=null;
-function loadZipLib(){if(window.JSZip)return Promise.resolve(window.JSZip);if(JSZ)return JSZ;JSZ=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';sc.onload=()=>window.JSZip?ok(window.JSZip):no();sc.onerror=()=>{JSZ=null;no()};document.head.appendChild(sc)});return JSZ}
+function loadZipLib(){if(window.JSZip)return Promise.resolve(window.JSZip);if(JSZ)return JSZ;const load=src=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=()=>window.JSZip?ok(window.JSZip):no();sc.onerror=no;document.head.appendChild(sc)});JSZ=load('jszip.min.js').catch(()=>load('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js')).catch(e=>{JSZ=null;throw e});return JSZ}
 async function unzipImages(f){const Z=await loadZipLib();const z=await Z.loadAsync(f);const out=[];const ents=Object.values(z.files).filter(e=>!e.dir&&/\.(png|jpe?g|webp|gif)$/i.test(e.name)&&!/(^|\/)(__MACOSX|\.)/.test(e.name));
  for(let k=0;k<ents.length;k++){const e=ents[k];if(k%10===0){imgMsg='Ανοίγω το zip… '+k+' / '+ents.length;imgSheet()}const b=await e.async('blob');const nm=e.name.split('/').pop();out.push(new File([b],nm,{type:/\.png$/i.test(nm)?'image/png':/\.webp$/i.test(nm)?'image/webp':'image/jpeg'}))}return out}
 async function importFiles(files){let ok=0;const un=[];
@@ -2514,6 +2519,7 @@ document.addEventListener('click',e=>{if(suppress)return;const b=e.target.closes
  else if(a==='shx')close();
  else if(a==='peek'){peek(CI(b.dataset.i))}
  else if(a==='imgs')imgSheet();
+ else if(a==='install'&&instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;$('installb').hidden=true})}
  else if(a==='hsnew'){if(HS)sheet('Νέα παρτίδα για δύο;',[['Ναι, ξεκίνα',()=>{close();hsNew()},'pri']]);else hsNew()}
  else if(a==='pass'&&HS){HS.active=1-HS.active;ls.set('hs',HS);hsSync();cover();renderTable()}
  else if(a==='mode'){MODE=b.dataset.v;ls.set('mode',MODE);if(MODE==='hs'){if(G){const g=G;G=null;g.leave().catch(()=>{})}hsSync()}else{S=ls.get('game',null);nick=ls.get('nick','');opp=null}renderTable()}
@@ -2577,6 +2583,9 @@ async function init(){if(!window.claude||!window.claude.use)return;
  try{ROOM=await window.claude.use('room')}catch(e){ROOM=null}
  if(ROOM&&S&&code&&MODE!=='hs')joinRoom()}
 
+/* installable app (GitHub Pages / any https host, not inside claude.ai) */
+let instEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('installb').hidden=false});
+if(OFF&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 if(MODE==='hs')hsSync();$('cover').addEventListener('click',()=>{$('cover').hidden=true});
 tab(ls.get('tab','table'));renderDecks();renderTable();init();loadImgs();if(window.claude&&window.claude.use)initSample();
 }
