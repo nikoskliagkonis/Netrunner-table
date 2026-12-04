@@ -2304,11 +2304,12 @@ const IMG={};let idb=null,PEND=[],imgMsg='';
 function idbOpen(){return new Promise(r=>{try{const q=indexedDB.open('nrt-img',1);q.onupgradeneeded=()=>q.result.createObjectStore('img');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
 function idbAll(db){return new Promise(r=>{const out={};try{const q=db.transaction('img').objectStore('img').openCursor();q.onsuccess=()=>{const c=q.result;if(c){out[c.key]=c.value;c.continue()}else r(out)};q.onerror=()=>r(out)}catch(e){r(out)}})}
 function idbDo(db,f){return new Promise(r=>{try{const t=db.transaction('img','readwrite');f(t.objectStore('img'));t.oncomplete=()=>r(true);t.onerror=()=>r(false)}catch(e){r(false)}})}
-async function loadImgs(){idb=await idbOpen();if(!idb)return;const all=await idbAll(idb);let n=0;for(const k in all){const c=canon(k);if(c&&all[k] instanceof Blob&&!IMG[c.n]){IMG[c.n]=URL.createObjectURL(all[k]);n++}}if(n)rerender()}
-const NAMES=CARDS.map(c=>[norm(c.n),c.n]).concat(Object.entries(ALIAS).map(([a,b])=>[norm(a),b])).sort((a,b)=>b[0].length-a[0].length);
+async function loadImgs(){idb=await idbOpen();if(!idb)return;const all=await idbAll(idb);let n=0;for(const k in all){if(!(all[k] instanceof Blob))continue;if(/^__back_[rc]$/.test(k)){IMG[k]=URL.createObjectURL(all[k]);n++;continue}const c=canon(k);if(c&&!IMG[c.n]){IMG[c.n]=URL.createObjectURL(all[k]);n++}}if(n)rerender()}
+const BACKS={'back runner':'__back_r','runner back':'__back_r','back corp':'__back_c','corp back':'__back_c'};
+const NAMES=CARDS.map(c=>[norm(c.n),c.n]).concat(Object.entries(ALIAS).map(([a,b])=>[norm(a),b]),Object.entries(BACKS)).sort((a,b)=>b[0].length-a[0].length);
 function matchName(fn){const f=' '+norm(fn)+' ';for(const[k,n]of NAMES)if(f.includes(' '+k+' '))return n;return null}
 async function shrink(file){try{const bm=await createImageBitmap(file);const sc=Math.min(1,600/Math.max(bm.width,bm.height));const cv=document.createElement('canvas');cv.width=Math.round(bm.width*sc);cv.height=Math.round(bm.height*sc);cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);return await new Promise(r=>cv.toBlob(b=>r(b||file),'image/jpeg',.86))}catch(e){return file}}
-async function setImg(name,blob){const cc=canon(name);if(!cc)return;name=cc.n;if(IMG[name])URL.revokeObjectURL(IMG[name]);IMG[name]=URL.createObjectURL(blob);if(idb)await idbDo(idb,s=>s.put(blob,name))}
+async function setImg(name,blob){if(!/^__back_[rc]$/.test(name)){const cc=canon(name);if(!cc)return;name=cc.n}if(IMG[name])URL.revokeObjectURL(IMG[name]);IMG[name]=URL.createObjectURL(blob);if(idb)await idbDo(idb,s=>s.put(blob,name))}
 let JSZ=null;
 function loadZipLib(){if(window.JSZip)return Promise.resolve(window.JSZip);if(JSZ)return JSZ;JSZ=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';sc.onload=()=>window.JSZip?ok(window.JSZip):no();sc.onerror=()=>{JSZ=null;no()};document.head.appendChild(sc)});return JSZ}
 async function unzipImages(f){const Z=await loadZipLib();const z=await Z.loadAsync(f);const out=[];const ents=Object.values(z.files).filter(e=>!e.dir&&/\.(png|jpe?g|webp|gif)$/i.test(e.name)&&!/(^|\/)(__MACOSX|\.)/.test(e.name));
@@ -2331,18 +2332,19 @@ async function readCards(){if(!canRead()||reading)return;const todo=PEND.filter(
    if(c){await setImg(c.n,p.b);URL.revokeObjectURL(p.url);PEND=PEND.filter(x=>x!==p);ok++}else miss++}
   rerender()}
  reading=false;imgMsg=err?smpErr(err)+(ok?' (Διαβάστηκαν '+ok+'.)':''):'Η Claude διάβασε '+ok+' κάρτες.'+(miss?' '+miss+' δεν αναγνωρίστηκαν: διάλεξέ τες από τη λίστα.':'');imgSheet()}
-function imgSheet(){const have=Object.keys(IMG).length;const opts='<option value="">Ποια κάρτα είναι;</option>'+[...CARDS].sort((a,b)=>a.n.localeCompare(b.n)).map(c=>`<option>${esc(c.n)}</option>`).join('');
+function imgSheet(){const have=Object.keys(IMG).filter(k=>!k.startsWith('__')).length;const opts='<option value="">Ποια κάρτα είναι;</option>'+[...CARDS].sort((a,b)=>a.n.localeCompare(b.n)).map(c=>`<option>${esc(c.n)}</option>`).join('');
  sheet('Εικόνες καρτών',have?[['Σβήσε όλες τις εικόνες',()=>{for(const k in IMG){URL.revokeObjectURL(IMG[k]);delete IMG[k]}if(idb)idbDo(idb,s=>s.clear());imgMsg='Οι εικόνες σβήστηκαν.';imgSheet();rerender()}]]:[],
  `<p class="note">Διάλεξε φωτογραφίες ή scans των καρτών σου. Μένουν αποθηκευμένες μόνο σε αυτή τη συσκευή. Η σελίδα τις ταιριάζει πρώτα από το όνομα του αρχείου (π.χ. «Sure Gamble.jpg»). ${canRead()?'Όσες δεν ταιριάξουν, τις στέλνει στην Claude για να διαβάσει τον τίτλο της κάρτας (θα σου ζητηθεί άδεια την πρώτη φορά). Ό,τι μείνει, το διαλέγεις εσύ από τη λίστα.':'Όσες δεν ταιριάξουν, τις διαλέγεις εσύ από τη λίστα.'} Όσες κάρτες δεν έχουν εικόνα δείχνουν το απλό σχέδιο.</p>
- <p><b class="num" style="font-size:22px">${have}</b> από ${CARDS.length} κάρτες έχουν εικόνα.${idb?'':' <span class="err">Αυτός ο browser δεν κρατάει εικόνες μόνιμα, θα χαθούν όταν κλείσεις τη σελίδα.</span>'}</p>
+ <p><b class="num" style="font-size:22px">${have}</b> από ${CARDS.length} κάρτες έχουν εικόνα. Πλάτες: runner ${IMG.__back_r?'✓':'—'} · corp ${IMG.__back_c?'✓':'—'}.${idb?'':' <span class="err">Αυτός ο browser δεν κρατάει εικόνες μόνιμα, θα χαθούν όταν κλείσεις τη σελίδα.</span>'}</p>
  <label class="pick" style="margin:8px 0"><b>Διάλεξε αρχείο</b><span class="note">Από τα «Αρχεία» / Λήψεις: ένα .zip με εικόνες ή εικόνες καρτών.</span><input type="file" multiple data-act="imgin"></label>${imgMsg?`<p class="status">${esc(imgMsg)}</p>`:''}
  ${PEND.length&&canRead()&&!reading?`<div class="bar"><button class="pri" data-act="readc">Διάβασε τις κάρτες με Claude</button></div>`:''}${PEND.length?`<h3 style="margin-top:12px">Χωρίς αντιστοίχιση (${PEND.length})</h3><div class="pend">${PEND.slice(0,24).map((p,k)=>`<div class="pd"><img src="${p.url}" alt=""><small>${esc(p.fn)}</small><select data-act="assign" data-k="${k}">${opts}</select><button data-act="skip" data-k="${k}">Παράλειψη</button></div>`).join('')}</div>`:''}`)}
 function rerender(){renderTable();renderDecks()}
 function face(i,o){o=o||{};const c=CARDS[i];const side=o.side||(c?c.s:'c');const hid=!c||o.down;
- const im=!hid&&IMG[c.n];const cls='card'+(c?' f-'+c.f:'')+(im?' img':'')+(o.ice?' ice':'')+(hid?' down':'')+(o.rev?' rev':'')+(side==='r'?' rs':'')+(o.big?' big':'');
+ const im=!hid&&IMG[c.n];const cls='card'+(c?' f-'+c.f:'')+(im||(hid&&IMG['__back_'+side])?' img':'')+(o.ice?' ice':'')+(hid?' down':'')+(o.rev?' rev':'')+(side==='r'?' rs':'')+(o.big?' big':'');
  const at=(c&&(!hid||o.own)&&!o.big?` data-z="${i}"`:'')+(o.u?` data-u="${esc(o.u)}"`:'')+(o.peek?` data-act="peek" data-i="${c&&!hid?i:-1}"`:'')+(o.drop?` data-drop="${o.drop}"`:'');
  let h;
- if(hid)h='<div class="back">NR</div>'+(c&&o.own?`<div class="cn mini">${esc(c.n)}</div>`:'');
+ const bk=IMG['__back_'+side];
+ if(hid)h=(bk?`<img src="${bk}" alt="" draggable="false">`:'<div class="back">NR</div>')+(c&&o.own?`<div class="cn mini">${esc(c.n)}</div>`:'');
  else if(im)h=`<img src="${im}" alt="" draggable="false">`;
  else h=`<div class="cn">${esc(c.n)}</div><svg class="gl" viewBox="0 0 24 24" aria-hidden="true">${GL[c.t]}</svg><div class="tl">${TN[c.t]}</div><div class="ft">${c.t==='A'?c.p+' π.':(c.i&&!neutral(c.f)?'●'.repeat(c.i):'')}</div>`;
  if(o.a)h+=`<span class="tok adv">${N(o.a)}</span>`;if(o.c)h+=`<span class="tok cnt">${N(o.c)}</span>`;
