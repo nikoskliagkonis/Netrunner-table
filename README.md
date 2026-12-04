@@ -1,13 +1,14 @@
 # Netrunner Τραπέζι
 
-Ψηφιακό τραπέζι για το **Android: Netrunner** (Core Set 2012 + Genesis cycle), σε ένα μόνο αρχείο HTML.
+Ψηφιακό τραπέζι για το **Android: Netrunner** σε ένα μόνο αρχείο HTML. Κάρτες: Core Set 2012, Genesis cycle,
+Creation and Control, Opening Moves και Second Thoughts (328 κάρτες).
 Η ιδέα είναι σαν το Jinteki.net και το Egg of P'an Ku: η εφαρμογή στήνει το τραπέζι, τις κάρτες και τις μάρκες,
 αλλά **δεν ελέγχει τους κανόνες**. Κινείτε τις κάρτες όπως στο πραγματικό παιχνίδι.
 
 ## Τι κάνει
 
-- **Decks:** 14 έτοιμα decks (6 runner, 8 corp) και deck builder που ελέγχει αριθμό καρτών, influence,
-  πόντους agenda και πόσα αντίτυπα έχεις (ρυθμίζεις πόσα Core / Genesis έχεις).
+- **Decks:** 14 έτοιμα decks (6 runner, 8 corp) και deck builder που ελέγχει αριθμό καρτών, influence
+  (με τα όρια κάθε ταυτότητας), πόντους agenda και πόσα αντίτυπα έχεις από κάθε σετ.
 - **Τραπέζι:** corp servers με ice πλαγιαστό, rig του runner, χέρι σε βεντάλια, σύρσιμο καρτών με το δάχτυλο,
   rez / advance / μετρητές / σκοράρισμα, R&D και HQ access, ιστορικό κινήσεων.
 - **Παιχνίδι για δύο στο ίδιο τάμπλετ:** ο καθένας παίζει τον γύρο του και δίνει τη συσκευή. Το χέρι κρύβεται
@@ -37,7 +38,8 @@
 
 - Τα αντίτυπα του Core ελέγχθηκαν από ένα πλήρες proxy PDF του Core Set (114 runner + 134 corp κάρτες).
 - Το Genesis είναι 3 αντίτυπα από κάθε κάρτα, όπως στα data packs.
-- Το influence των καρτών γράφτηκε από μνήμη και μπορεί να έχει λάθη. Αν βρεις κάποιο, άνοιξε issue.
+- Το influence και οι πόντοι των agendas του Core, του Creation and Control και των Opening Moves / Second Thoughts
+  διαβάστηκαν από τις εικόνες των καρτών. Του Genesis είναι από το NetrunnerDB. Αν βρεις λάθος, άνοιξε issue.
 
 ## Εικόνες καρτών
 
