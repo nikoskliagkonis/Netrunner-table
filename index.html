@@ -12,7 +12,7 @@
    COLOUR and TYPE: gunmetal felt in both themes, faction colours carry meaning; Chakra Petch for names and numbers.
    LAYOUT: left rail with players, counters and log; playfield right: opponent above, you below, hand fan pinned to the bottom. */
 :root{color-scheme:dark;--mat:#151b20;--mat2:#1c242b;--rail:#10151a;--ink:#e6ecef;--mut:#8f9ca5;--line:#2e3a43;--card:#f4f1ea;--cink:#1a1f23;--acc:#e5484d;--corp:#3a9bd1;--gold:#f0c24b;
---an:#e8692e;--cr:#3b6fd8;--sh:#2f9e4b;--nr:#8a949b;--hb:#7b4fc9;--ji:#c0283d;--nb:#d9a520;--we:#2f7a6a;--nc:#8a949b;
+--an:#e8692e;--cr:#3b6fd8;--sh:#2f9e4b;--nr:#8a949b;--hb:#7b4fc9;--ji:#c0283d;--nb:#d9a520;--we:#2f7a6a;--nc:#8a949b;--ad:#b5a33a;--ap:#8c2f39;--su:#4a4f57;
 --cw:clamp(54px,6.8vw,100px);--ch:calc(var(--cw)*1.4)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--mat);color:var(--ink);font:15px/1.45 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
@@ -41,7 +41,7 @@ a{color:#8fd0f5}
 .row a{color:inherit;font-weight:600;text-decoration:none}.row small{display:block;color:var(--mut);font-size:12px}
 .row .n{font:700 20px "Chakra Petch",sans-serif;width:26px;text-align:center}.row button{min-width:42px;padding:0}
 .own{color:var(--mut);font-size:12px;white-space:nowrap}
-.f-an{--fc:var(--an)}.f-cr{--fc:var(--cr)}.f-sh{--fc:var(--sh)}.f-nr{--fc:var(--nr)}.f-hb{--fc:var(--hb)}.f-ji{--fc:var(--ji)}.f-nb{--fc:var(--nb)}.f-we{--fc:var(--we)}.f-nc{--fc:var(--nc)}
+.f-an{--fc:var(--an)}.f-cr{--fc:var(--cr)}.f-sh{--fc:var(--sh)}.f-nr{--fc:var(--nr)}.f-hb{--fc:var(--hb)}.f-ji{--fc:var(--ji)}.f-nb{--fc:var(--nb)}.f-we{--fc:var(--we)}.f-nc{--fc:var(--nc)}.f-ad{--fc:var(--ad)}.f-ap{--fc:var(--ap)}.f-su{--fc:var(--su)}
 details{background:var(--mat2);border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:8px 0}
 summary{cursor:pointer;font-weight:600;min-height:30px}
 /* playmat */
@@ -145,360 +145,2060 @@ textarea{width:100%;min-height:220px}
 <div id="sheet" class="sheet" hidden><div class="sheet-in" role="dialog" aria-modal="true"><h3 id="sh-t"></h3><div id="sh-x"></div><div id="sh-b"></div></div></div>
 <script>
 {
-const RAW={
-'r:an':`1|0|I|Noise: Hacker Extraordinaire
-2|2|E|Déjà Vu
-3|2|E|Demolition Run
-3|1|E|Stimhack
-3|1|H|Cyberfeeder
-1|2|H|Grimoire
-2|2|P|Corroder
-2|1|P|Datasucker
-2|2|P|Djinn
-2|3|P|Medium
-2|1|P|Mimic
-3|2|P|Parasite
-2|1|P|Wyrm
-2|1|P|Yog.0
-1|3|R|Ice Carver
-2|3|R|Wyldside
---
-3|0|I|Whizzard: Master Gamer
-3|2|E|Vamp
-3|1|E|Surge
-3|2|E|Retrieval Run
-3|2|H|Spinal Modem
-3|3|P|Imp
-3|4|P|Morning Star
-3|2|P|Nerve Agent
-3|1|P|Disrupter
-3|1|P|Force of Nature
-3|3|P|Darwin
-3|2|R|Liberated Account
-3|3|R|Joshua B.
-3|1|R|Scrubber
-3|2|R|Xanadu
-3|1|R|Data Leak Reversal
---sp
-3|2|E|Frame Job
-3|1|P|Pawn
-3|2|P|Rook
-3|2|P|Bishop
-3|1|P|Scheherazade
-3|2|R|Hard at Work`,
-'r:cr':`1|0|I|Gabriel Santiago: Consummate Professional
-2|4|E|Account Siphon
-3|1|E|Easy Mark
-3|1|E|Forged Activation Orders
-3|3|E|Inside Job
-3|1|E|Special Order
-2|1|H|Lemuria Codecracker
-1|3|H|Desperado
-2|1|P|Aurora
-2|1|P|Femme Fatale
-2|2|P|Ninja
-2|3|P|Sneakdoor Beta
-2|2|R|Bank Job
-2|2|R|Crash Space
-1|2|R|Data Dealer
-2|2|R|Decoy
---
-3|0|I|Andromeda: Dispossessed Ristie
-3|3|E|Satellite Uplink
-3|2|E|Emergency Shutdown
-3|1|E|Networking
-3|2|H|Cortez Chip
-3|2|H|e3 Feedback Implants
-3|1|H|Muresh Bodysuit
-3|2|H|Doppelgänger
-3|2|H|HQ Interface
-3|2|P|Peacock
-3|2|P|Snitch
-3|1|P|Crescentus
-3|2|P|Pheromones
-3|3|P|Faerie
-3|1|R|Compromised Employee
-3|2|R|Mr. Li
---sp
-3|2|E|Hostage
-3|1|P|Gorman Drip v1
-3|2|E|Recon
-3|1|P|Copycat
-3|2|P|Leviathan`,
-'r:sh':`1|0|I|Kate "Mac" McCaffrey: Digital Tinker
-3|2|E|Diesel
-2|2|E|Modded
-3|2|E|The Maker's Eye
-3|4|E|Tinkering
-2|1|H|Akamatsu Mem Chip
-2|1|H|Rabbit Hole
-2|2|H|The Personal Touch
-1|2|H|The Toolbox
-2|2|P|Battering Ram
-3|3|P|Gordian Blade
-2|2|P|Magnum Opus
-2|1|P|Net Shield
-2|1|P|Pipeline
-1|2|R|Aesop's Pawnshop
-2|2|R|Sacrificial Construct
---
-3|0|I|Chaos Theory: Wünderkind
-3|1|E|Notoriety
-3|3|E|Test Run
-3|1|E|Quality Time
-3|3|E|Indexing
-3|2|H|Dinosaurus
-3|2|H|Replicator
-3|2|H|R&D Interface
-3|2|P|ZU.13 Key Master
-3|2|P|Snowball
-3|1|P|Deus X
-3|1|P|Creeper
-3|2|P|Deep Thought
-3|2|R|The Helpful AI
-3|4|R|Personal Workshop
-3|2|R|All-nighter
---cc
-1|0|I|Rielle "Kit" Peddler: Transhuman
-1|0|I|The Professor: Keeper of Knowledge
-1|0|I|Exile: Streethawk
-3|5|E|Escher
-3|2|E|Exploratory Romp
-3|1|E|Freelance Coding Contract
-3|2|E|Scavenge
-3|3|E|Levy AR Lab Access
-3|3|H|Monolith
-3|1|H|Feedback Filter
-3|2|H|Clone Chip
-3|3|H|Omni-drive
-3|3|P|Atman
-3|2|P|Cloak
-3|2|P|Dagger
-3|2|P|Chakana
-3|3|P|Cyber-Cypher
-3|1|P|Paricia
-3|3|P|Self-modifying Code
-3|2|P|Sahasrara
-3|1|P|Inti
-3|2|R|Professional Contacts
-3|2|R|Borrowed Satellite
-3|1|R|Ice Analyzer
---sp
-3|3|H|Lockpick
-3|2|P|False Echo
-3|1|R|Motivation
-3|1|E|Eureka!
-3|1|H|Record Reconstructor
-3|1|H|Prepaid VoicePAD`,
-'r:nr':`3|0|E|Sure Gamble
-3|0|E|Infiltration
-3|0|P|Crypsis
-3|0|R|Access to Globalsec
-3|0|R|Armitage Codebusting
---
-3|0|E|Kraken
-3|0|H|Plascrete Carapace
-3|0|H|Dyson Mem Chip
-3|0|R|Public Sympathy
-3|0|R|Inside Man
-3|0|R|Underworld Contact
-3|0|R|Kati Jones
-3|0|R|New Angeles City Hall
---cc
-3|0|E|Dirty Laundry
-3|0|R|Daily Casts
-3|0|R|Same Old Thing
-3|0|R|The Source
---sp
-3|0|R|John Masanori`,
-'c:hb':`1|0|I|Haas-Bioroid: Engineering the Future
-3|0|A|Accelerated Beta Test|2
-3|2|S|Adonis Campaign
-2|2|S|Aggressive Secretary
-2|2|O|Archived Memories
-3|4|O|Biotic Labor
-2|1|O|Shipment from MirrorMorph
-2|2|C|Heimdall 1.0
-3|2|C|Ichi 1.0
-2|2|C|Viktor 1.0
-2|1|C|Rototurret
-1|1|U|Corporate Troubleshooter
-2|1|U|Experiential Data
---
-3|0|I|Haas-Bioroid: Stronger Together
-3|0|A|Mandatory Upgrades|2
-3|0|A|Project Vitruvius|2
-3|1|S|Encryption Protocol
-3|3|S|Eve Campaign
-3|3|C|Janus 1.0
-3|2|C|Sherlock 1.0
-3|1|C|Viper
-3|2|C|Hourglass
-3|1|C|Eli 1.0
-3|1|O|Green Level Clearance
-3|1|O|Rework
-3|2|U|Ash 2X3ZB9CY
-3|3|U|Ruhr Valley
---cc
-1|0|I|Haas-Bioroid: Cerebral Imaging
-1|0|I|Haas-Bioroid: Custom Biotics
-1|0|I|Haas-Bioroid: NEXT Design
-3|0|A|Director Haas' Pet Project|1
-3|0|A|Efficiency Committee|2
-3|0|A|Project Wotan|3
-3|0|A|Sentinel Defense Program|2
-3|1|S|Alix T4LB07
-3|2|S|Cerebral Overwriter
-3|5|S|Director Haas
-3|4|S|Haas Arcology AI
-3|1|S|Thomas Haas
-3|2|O|Bioroid Efficiency Research
-3|1|O|Successful Demonstration
-3|3|C|Heimdall 2.0
-3|1|C|Howler
-3|3|C|Ichi 2.0
-3|1|C|Minelayer
-3|3|C|Viktor 2.0
-3|2|C|Zed 1.0
-3|1|U|Awakening Center
-3|1|U|Tyr's Hand
---sp
-3|0|A|Project Ares|2
-3|2|C|NEXT Bronze
-3|5|C|Wotan
-3|3|O|Hellion Alpha Test`,
-'c:ji':`1|0|I|Jinteki: Personal Evolution
-3|0|A|Nisei MK II|2
-3|1|S|Project Junebug
-3|2|S|Snare!
-1|1|S|Zaibatsu Loyalty
-2|2|O|Neural EMP
-2|3|O|Precognition
-2|2|C|Cell Portal
-2|1|C|Chum
-2|2|C|Data Mine
-3|2|C|Neural Katana
-3|1|C|Wall of Thorns
-1|2|U|Akitaro Watanabe
---
-3|0|I|Jinteki: Replicating Perfection
-3|0|A|Braintrust|2
-3|0|A|Fetal AI|2
-3|2|S|Edge of World
-3|2|S|Dedicated Server
-3|4|S|Ronin
-3|2|C|Snowflake
-3|1|C|Sensei
-3|2|C|Bullfrog
-3|2|C|Whirlpool
-3|3|O|Trick of Light
-3|1|O|Sunset
-3|2|U|Hokusai Grid
-3|3|U|Midori
---sp
-3|3|O|Celebrity Gift
-3|2|C|Himitsu-Bako
-3|0|A|Clone Retirement|1
-3|1|C|Swordsman`,
-'c:nb':`1|0|I|NBN: Making News
-2|0|A|AstroScript Pilot Program|2
-2|0|A|Breaking News|1
-3|1|S|Ghost Branch
-3|2|C|Data Raven
-3|2|C|Matrix Analyzer
-3|2|C|Tollbooth
-2|1|O|Closed Accounts
-2|3|O|Psychographics
-2|2|O|SEA Source
-2|1|O|Anonymous Tip
-2|2|U|Red Herrings
-1|3|U|SanSan City Grid
---
-3|0|I|NBN: The World is Yours*
-3|0|A|Restructured Datapool|2
-3|0|A|Project Beale|2
-3|1|S|Marked Accounts
-3|2|S|Net Police
-3|1|C|TMI
-3|1|C|Pop-up Window
-3|2|C|Uroboros
-3|1|C|Data Hound
-3|3|C|Flare
-3|1|O|Big Brother
-3|4|O|Midseason Replacements
-3|2|U|ChiLo City Grid
-3|2|U|Bernice Mai
---sp
-3|0|A|Character Assassination|2
-3|1|S|Jackson Howard
-3|3|O|Invasion of Privacy
-3|1|O|Shipment from SanSan
-3|3|C|Muckraker`,
-'c:we':`1|0|I|Weyland Consortium: Building a Better World
-3|0|A|Hostile Takeover|1
-2|0|A|Posted Bounty|1
-1|1|S|Security Subcontract
-2|1|O|Aggressive Negotiation
-3|1|O|Beanstalk Royalties
-2|4|O|Scorched Earth
-2|1|O|Shipment from Kaguya
-2|2|C|Archer
-2|3|C|Hadrian's Wall
-3|1|C|Ice Wall
-3|1|C|Shadow
-2|1|U|Research Station
---
-3|0|I|Weyland Consortium: Because We Built It
-3|0|A|Project Atlas|2
-3|0|A|Government Contracts|2
-3|3|S|Dedicated Response Team
-3|2|C|Caduceus
-3|3|C|Woodcutter
-3|2|C|Tyrant
-3|2|C|Salvage
-3|1|C|Burke Bugs
-3|1|O|Power Grid Overload
-3|1|O|Commercialization
-3|2|O|Oversight AI
-3|1|U|Amazon Industrial Zone
-3|2|U|Simone Diego
---sp
-3|0|A|Geothermal Fracking|2
-3|4|C|Swarm
-3|0|A|The Cleaners|3
-3|2|S|Elizabeth Mills
-3|3|U|Off the Grid`,
-'c:nc':`3|0|O|Hedge Fund
-3|0|S|PAD Campaign
-3|0|A|Priority Requisition|3
-3|0|A|Private Security Force|2
-2|0|S|Melange Mining Corp.
-3|0|C|Enigma
-2|0|C|Hunter
-3|0|C|Wall of Static
---
-3|0|A|Executive Retreat|3
-3|0|A|False Lead|1
-3|0|A|Corporate War|2
-3|0|S|Private Contracts
-3|0|C|Dracō
-3|0|C|Chimera
-3|0|O|Freelancer
-3|0|O|Foxfire
---cc
-3|0|A|Gila Hands Arcology|2
-3|0|S|Levy University
-3|0|S|Server Diagnostics
-3|0|C|Bastion
-3|0|C|Datapike
---sp
-3|0|O|Cyberdex Trial
-3|0|C|Grim
-3|0|A|Profiteering|1
-3|0|O|Restructure`};
-const CARDS=[],BY={},BYL={};
-for(const k in RAW){const[s,f]=k.split(':');let set='c';for(const ln of RAW[k].split('\n')){const l=ln.trim();if(!l)continue;if(l.startsWith('--')){set=l.slice(2)||'g';continue}const[q,i,t,n,p]=l.split('|');const c={x:CARDS.length,n,s,f,t,i:+i,q:+q,p:+(p||0),set};CARDS.push(c);BY[n]=c;BYL[n.toLowerCase()]=c}}
-const FN={an:'Anarch',cr:'Criminal',sh:'Shaper',nr:'Neutral',hb:'Haas-Bioroid',ji:'Jinteki',nb:'NBN',we:'Weyland',nc:'Neutral'};
+const PACKS=[["core", "Core Set", "Core Set"], ["wla", "What Lies Ahead", "Genesis"], ["ta", "Trace Amount", "Genesis"], ["ce", "Cyber Exodus", "Genesis"], ["asis", "A Study in Static", "Genesis"], ["hs", "Humanity's Shadow", "Genesis"], ["fp", "Future Proof", "Genesis"], ["cac", "Creation and Control", "Creation and Control"], ["om", "Opening Moves", "Spin"], ["st", "Second Thoughts", "Spin"], ["mt", "Mala Tempora", "Spin"], ["tc", "True Colors", "Spin"], ["fal", "Fear and Loathing", "Spin"], ["dt", "Double Time", "Spin"], ["hap", "Honor and Profit", "Honor and Profit"], ["up", "Upstalk", "Lunar"], ["tsb", "The Spaces Between", "Lunar"], ["fc", "First Contact", "Lunar"], ["uao", "Up and Over", "Lunar"], ["atr", "All That Remains", "Lunar"], ["ts", "The Source", "Lunar"], ["oac", "Order and Chaos", "Order and Chaos"], ["val", "The Valley", "SanSan"], ["bb", "Breaker Bay", "SanSan"], ["cc", "Chrome City", "SanSan"], ["uw", "The Underway", "SanSan"], ["oh", "Old Hollywood", "SanSan"], ["uot", "The Universe of Tomorrow", "SanSan"], ["dad", "Data and Destiny", "Data and Destiny"], ["kg", "Kala Ghoda", "Mumbad"], ["bf", "Business First", "Mumbad"], ["dag", "Democracy and Dogma", "Mumbad"], ["si", "Salsette Island", "Mumbad"], ["tlm", "The Liberated Mind", "Mumbad"], ["ftm", "Fear the Masses", "Mumbad"], ["23s", "23 Seconds", "Flashpoint"], ["bm", "Blood Money", "Flashpoint"], ["es", "Escalation", "Flashpoint"], ["in", "Intervention", "Flashpoint"], ["ml", "Martial Law", "Flashpoint"], ["qu", "Quorum", "Flashpoint"], ["dc", "Daedalus Complex", "Red Sand"], ["so", "Station One", "Red Sand"], ["td", "Terminal Directive Cards", "Terminal Directive"], ["tdc", "Terminal Directive Campaign", "Terminal Directive"], ["eas", "Earth's Scion", "Red Sand"], ["baw", "Blood and Water", "Red Sand"], ["fm", "Free Mars", "Red Sand"], ["cd", "Crimson Dust", "Red Sand"], ["core2", "Revised Core Set", "Revised Core Set"], ["ss", "Sovereign Sight", "Kitara"], ["dtwn", "Down the White Nile", "Kitara"], ["cotc", "Council of the Crest", "Kitara"], ["tdatd", "The Devil and the Dragon", "Kitara"], ["win", "Whispers in Nalubaale", "Kitara"], ["ka", "Kampala Ascendent", "Kitara"], ["rar", "Reign and Reverie", "Reign and Reverie"], ["mo", "Magnum Opus", "Magnum Opus"], ["napd", "NAPD Multiplayer", "NAPD Multiplayer"], ["sc19", "System Core 2019", "System Core 2019"], ["df", "Downfall", "Ashes"], ["mor", "Magnum Opus Reprint", "Magnum Opus Reprint"], ["urbp", "Uprising Booster Pack", "Ashes"], ["ur", "Uprising", "Ashes"], ["sm", "Salvaged Memories", "Salvaged Memories"], ["sg", "System Gateway", "System Gateway"], ["su21", "System Update 2021", "System Update 2021"], ["msbp", "Midnight Sun Booster Pack", "Borealis"], ["ms", "Midnight Sun", "Borealis"], ["ph", "Parhelion", "Borealis"], ["tai", "The Automata Initiative", "Liberation"], ["rwr", "Rebellion Without Rehearsal", "Liberation"], ["elev", "Elevation", "Elevation"], ["vp", "Vantage Point", "Vantage Point"]];
+const DATA=`Noise: Hacker Extraordinaire|an|I|0|0|1|core:1|45|15
+Déjà Vu|an|E|2|0|3|core:2
+Demolition Run|an|E|2|0|3|core:3,core2:2
+Stimhack|an|E|1|0|3|core:3,core2:1,sc19:1
+Cyberfeeder|an|H|1|0|3|core:3,core2:2,sc19:2
+Grimoire|an|H|2|0|3|core:1
+Corroder|an|P|2|0|3|core:2,sc19:3,su21:3
+Datasucker|an|P|1|0|3|core:2,core2:2,sc19:2
+Djinn|an|P|2|0|3|core:2
+Medium|an|P|3|0|3|core:2,sm:2
+Mimic|an|P|1|0|3|core:2,core2:3,sc19:3,su21:3
+Parasite|an|P|2|0|3|core:3,sm:3
+Wyrm|an|P|2|0|3|core:2
+Yog.0|an|P|1|0|3|core:2
+Ice Carver|an|R|3|0|3|core:1,core2:1,sc19:1,su21:3
+Wyldside|an|R|3|0|3|core:2
+Gabriel Santiago: Consummate Professional|cr|I|0|0|1|core:1,core2:1,sc19:1|45|15
+Account Siphon|cr|E|4|0|3|core:2
+Easy Mark|cr|E|1|0|3|core:3,core2:3,sc19:2
+Forged Activation Orders|cr|E|2|0|3|core:3,core2:2,su21:3
+Inside Job|cr|E|3|0|3|core:3,core2:2,sc19:2,su21:3
+Special Order|cr|E|2|0|3|core:3,core2:1,sc19:2
+Lemuria Codecracker|cr|H|1|0|3|core:2
+Desperado|cr|H|3|0|3|core:1
+Aurora|cr|P|1|0|3|core:2,core2:3
+Femme Fatale|cr|P|1|0|3|core:2,core2:2,sc19:2,su21:3
+Ninja|cr|P|2|0|3|core:2
+Sneakdoor Beta|cr|P|3|0|3|core:2,core2:1,sc19:2,su21:3
+Bank Job|cr|R|2|0|3|core:2,core2:2,sc19:2
+Crash Space|cr|R|2|0|3|core:2,core2:2
+Data Dealer|cr|R|2|0|3|core:1,sc19:1
+Decoy|cr|R|2|0|3|core:2
+Kate "Mac" McCaffrey: Digital Tinker|sh|I|0|0|1|core:1|45|15
+Diesel|sh|E|2|0|3|core:3,core2:2,sc19:2,su21:3
+Modded|sh|E|2|0|3|core:2,core2:3,sc19:2
+The Maker’s Eye|sh|E|2|0|3|core:3,core2:1,sc19:2,su21:3
+Tinkering|sh|E|4|0|3|core:3,core2:2,sc19:2
+Akamatsu Mem Chip|sh|H|1|0|3|core:2,sc19:1
+Rabbit Hole|sh|H|1|0|3|core:2,core2:2
+The Personal Touch|sh|H|2|0|3|core:2,core2:1
+The Toolbox|sh|H|2|0|3|core:1
+Battering Ram|sh|P|2|0|3|core:2,core2:3,sc19:3
+Gordian Blade|sh|P|3|0|3|core:3,core2:3,sc19:3,su21:3
+Magnum Opus|sh|P|2|0|3|core:2,core2:2
+Net Shield|sh|P|1|0|3|core:2
+Pipeline|sh|P|1|0|3|core:2,core2:3,sc19:2
+Aesop’s Pawnshop|sh|R|2|0|3|core:1,core2:1,sc19:2,su21:3
+Sacrificial Construct|sh|R|1|0|3|core:2,core2:1
+Infiltration|nr|E|0|0|3|core:3,core2:2
+Sure Gamble|nr|E|0|0|3|core:3,core2:3,sc19:3,sg:3
+Crypsis|nr|P|0|0|3|core:3,core2:2,sc19:2
+Access to Globalsec|nr|R|0|0|3|core:3
+Armitage Codebusting|nr|R|0|0|3|core:3,core2:3,sc19:2
+Haas-Bioroid: Engineering the Future|hb|I|0|0|1|core:1|45|15
+Accelerated Beta Test|hb|A|0|2|3|core:3
+Adonis Campaign|hb|S|2|0|3|core:3,core2:3,sc19:3
+Aggressive Secretary|hb|S|2|0|3|core:2,core2:1,sc19:1
+Archived Memories|hb|O|2|0|3|core:2,core2:1,sc19:1,su21:3
+Biotic Labor|hb|O|4|0|3|core:3,core2:2,sc19:2,su21:3
+Shipment from MirrorMorph|hb|O|2|0|3|core:2,core2:1
+Heimdall 1.0|hb|C|2|0|3|core:2,core2:1,sc19:1
+Ichi 1.0|hb|C|2|0|3|core:3,core2:2,sc19:2
+Viktor 1.0|hb|C|2|0|3|core:2,core2:3,sc19:2
+Rototurret|hb|C|1|0|3|core:2,core2:2,sc19:2,su21:3
+Corporate Troubleshooter|hb|U|1|0|3|core:1,su21:3
+Experiential Data|hb|U|1|0|3|core:2
+Jinteki: Personal Evolution|ji|I|0|0|1|core:1,core2:1,sc19:1,su21:1|45|15
+Nisei MK II|ji|A|0|2|3|core:3,core2:2,sc19:2,su21:3
+Project Junebug|ji|S|1|0|3|core:3,core2:2,sc19:2
+Snare!|ji|S|2|0|3|core:3,core2:2,sc19:2,su21:3
+Zaibatsu Loyalty|ji|S|1|0|3|core:1
+Neural EMP|ji|O|2|0|3|core:2,core2:2,sc19:2
+Precognition|ji|O|3|0|3|core:2
+Cell Portal|ji|C|2|0|3|core:2
+Chum|ji|C|1|0|3|core:2
+Data Mine|ji|C|2|0|3|core:2
+Neural Katana|ji|C|2|0|3|core:3,core2:1,sc19:2
+Wall of Thorns|ji|C|1|0|3|core:3,core2:1,sc19:1
+Akitaro Watanabe|ji|U|2|0|3|core:1
+NBN: Making News|nb|I|0|0|1|core:1,core2:1,sc19:1|45|15
+AstroScript Pilot Program|nb|A|0|2|3|core:2
+Breaking News|nb|A|0|1|3|core:2
+Anonymous Tip|nb|O|1|0|3|core:2,core2:1
+Closed Accounts|nb|O|1|0|3|core:2,core2:2,sc19:2
+Psychographics|nb|O|3|0|3|core:2,core2:3,sc19:1,su21:3
+SEA Source|nb|O|2|0|3|core:2,core2:2,sc19:2
+Ghost Branch|nb|S|1|0|3|core:3,core2:1,sc19:1
+Data Raven|nb|C|2|0|3|core:3,core2:2,sc19:2
+Matrix Analyzer|nb|C|2|0|3|core:3
+Tollbooth|nb|C|2|0|3|core:3,core2:2,sc19:2,su21:3
+Red Herrings|nb|U|2|0|3|core:2,core2:1,sc19:2
+SanSan City Grid|nb|U|3|0|3|core:1,sm:1,su21:3
+Weyland Consortium: Building a Better World|we|I|0|0|1|core:1,core2:1,sc19:1,su21:1|45|15
+Hostile Takeover|we|A|0|1|3|core:3,core2:1,sc19:2,su21:3
+Posted Bounty|we|A|0|1|3|core:2
+Security Subcontract|we|S|1|0|3|core:1
+Aggressive Negotiation|we|O|1|0|3|core:2
+Beanstalk Royalties|we|O|1|0|3|core:3,core2:3,sc19:3
+Scorched Earth|we|O|4|0|3|core:2,sm:2
+Shipment from Kaguya|we|O|1|0|3|core:2,core2:2
+Archer|we|C|2|0|3|core:2,core2:1,sc19:2,su21:3
+Hadrian's Wall|we|C|3|0|3|core:2,core2:1,sc19:1
+Ice Wall|we|C|1|0|3|core:3,core2:2,sc19:2,su21:3
+Shadow|we|C|1|0|3|core:3,core2:2
+Research Station|we|U|1|0|3|core:2
+Priority Requisition|nc|A|0|3|3|core:3,core2:2,sc19:2
+Private Security Force|nc|A|0|2|3|core:3,core2:2
+Melange Mining Corp.|nc|S|0|0|3|core:2,core2:2
+PAD Campaign|nc|S|0|0|3|core:3,core2:3,sc19:3,su21:3
+Hedge Fund|nc|O|0|0|3|core:3,core2:3,sc19:3,sg:3
+Enigma|nc|C|0|0|3|core:3,core2:3,sc19:3,su21:3
+Hunter|nc|C|0|0|3|core:2,core2:2,sc19:2
+Wall of Static|nc|C|0|0|3|core:3,core2:3,sc19:3
+Whizzard: Master Gamer|an|I|0|0|1|wla:3|45|15
+Spinal Modem|an|H|2|0|3|wla:3,core2:2
+Imp|an|P|3|0|3|wla:3,core2:1,sc19:2,su21:3
+Morning Star|an|P|4|0|3|wla:3,core2:3
+Cortez Chip|cr|H|2|0|3|wla:3
+Peacock|cr|P|2|0|3|wla:3,core2:3
+ZU.13 Key Master|sh|P|2|0|3|wla:3
+The Helpful AI|sh|R|2|0|3|wla:3
+Plascrete Carapace|nr|H|0|0|3|wla:3
+Haas-Bioroid: Stronger Together|hb|I|0|0|1|wla:3,core2:1,sc19:1|45|15
+Mandatory Upgrades|hb|A|0|2|3|wla:3
+Janus 1.0|hb|C|3|0|3|wla:3
+Ash 2X3ZB9CY|hb|U|2|0|3|wla:3,core2:1,sc19:2
+Braintrust|ji|A|0|2|3|wla:3,core2:3
+Snowflake|ji|C|2|0|3|wla:3
+Restructured Datapool|nb|A|0|3|3|wla:3
+TMI|nb|C|1|0|3|wla:3
+Project Atlas|we|A|0|2|3|wla:3,core2:3,sc19:3,su21:3
+Caduceus|we|C|2|0|3|wla:3,core2:2,sc19:2
+Dracō|nc|C|0|0|3|wla:3
+Vamp|an|E|2|0|3|ta:3
+Liberated Account|an|R|2|0|3|ta:3,core2:3,sc19:2,su21:3
+Satellite Uplink|cr|E|3|0|3|ta:3
+e3 Feedback Implants|cr|H|2|0|3|ta:3,sm:3
+Compromised Employee|cr|R|1|0|3|ta:3
+Notoriety|sh|E|1|0|3|ta:3,core2:1,sc19:1
+Snowball|sh|P|2|0|3|ta:3
+Dyson Mem Chip|nr|H|0|0|3|ta:3,core2:3
+Encryption Protocol|hb|S|1|0|3|ta:3
+Sherlock 1.0|hb|C|2|0|3|ta:3
+Jinteki: Replicating Perfection|ji|I|0|0|1|ta:3,sc19:1|45|15
+Fetal AI|ji|A|0|2|3|ta:3,sc19:2
+Trick of Light|ji|O|3|0|3|ta:3,core2:2,sc19:1,su21:3
+Sensei|ji|C|1|0|3|ta:3
+Big Brother|nb|O|1|0|3|ta:3
+ChiLo City Grid|nb|U|2|0|3|ta:3
+Power Grid Overload|we|O|1|0|3|ta:3
+Amazon Industrial Zone|we|U|1|0|3|ta:3
+Executive Retreat|nc|A|0|3|3|ta:3
+Freelancer|nc|O|0|0|3|ta:3
+Nerve Agent|an|P|2|0|3|ce:3
+Joshua B.|an|R|3|0|3|ce:3
+Emergency Shutdown|cr|E|2|0|3|ce:3,core2:2,sc19:1,su21:3
+Muresh Bodysuit|cr|H|1|0|3|ce:3
+Snitch|cr|P|2|0|3|ce:3
+Chaos Theory: Wünderkind|sh|I|0|0|1|ce:3,core2:1,sc19:1|40|15
+Test Run|sh|E|3|0|3|ce:3,core2:2,sc19:1,su21:3
+Dinosaurus|sh|H|2|0|3|ce:3,core2:2,sc19:2
+Personal Workshop|sh|R|4|0|3|ce:3
+Public Sympathy|nr|R|0|0|3|ce:3
+Project Vitruvius|hb|A|0|2|3|ce:3,core2:3,sc19:3,su21:3
+Viper|hb|C|1|0|3|ce:3
+Edge of World|ji|S|2|0|3|ce:3
+Sunset|ji|O|1|0|3|ce:3
+Marked Accounts|nb|S|1|0|3|ce:3,sc19:2
+Pop-up Window|nb|C|1|0|3|ce:3,core2:3,sc19:3,su21:3
+Woodcutter|we|C|3|0|3|ce:3
+Commercialization|we|O|1|0|3|ce:3
+Private Contracts|nc|S|0|0|3|ce:3
+Chimera|nc|C|0|0|3|ce:3
+Disrupter|an|P|1|0|3|asis:3
+Force of Nature|an|P|1|0|3|asis:3,core2:3,sc19:2
+Scrubber|an|R|1|0|3|asis:3,core2:2,sc19:2,su21:3
+Doppelgänger|cr|H|2|0|3|asis:3,core2:2
+Crescentus|cr|P|1|0|3|asis:3
+Deus X|sh|P|1|0|3|asis:3,sc19:1
+All-nighter|sh|R|2|0|3|asis:3,core2:1
+Inside Man|nr|R|0|0|3|asis:3
+Underworld Contact|nr|R|0|0|3|asis:3,core2:2
+Green Level Clearance|hb|O|1|0|3|asis:3,core2:3
+Hourglass|hb|C|2|0|3|asis:3
+Dedicated Server|ji|S|2|0|3|asis:3
+Bullfrog|ji|C|2|0|3|asis:3
+Uroboros|nb|C|2|0|3|asis:3
+Net Police|nb|S|2|0|3|asis:3
+Weyland Consortium: Because We Built It|we|I|0|0|1|asis:3|45|15
+Government Contracts|we|A|0|3|3|asis:3
+Tyrant|we|C|2|0|3|asis:3
+Oversight AI|we|O|2|0|3|asis:3,sc19:2
+False Lead|nc|A|0|1|3|asis:3,core2:1,ur:3
+Surge|an|E|1|0|3|hs:3
+Xanadu|an|R|2|0|3|hs:3,core2:1,sc19:1,su21:3
+Andromeda: Dispossessed Ristie|cr|I|0|0|1|hs:3|45|15
+Networking|cr|E|1|0|3|hs:3,sc19:1,su21:3
+HQ Interface|cr|H|2|0|3|hs:3,core2:1,sc19:1
+Pheromones|cr|P|2|0|3|hs:3,core2:1
+Quality Time|sh|E|1|0|3|hs:3
+Replicator|sh|H|2|0|3|hs:3
+Creeper|sh|P|1|0|3|hs:3
+Kraken|nr|E|0|0|3|hs:3
+Kati Jones|nr|R|0|0|3|hs:3,sc19:2
+Eve Campaign|hb|S|3|0|3|hs:3
+Rework|hb|O|1|0|3|hs:3
+Whirlpool|ji|C|2|0|3|hs:3,core2:1
+Hokusai Grid|ji|U|2|0|3|hs:3,core2:1,sc19:2,su21:3
+Data Hound|nb|C|1|0|3|hs:3
+Bernice Mai|nb|U|2|0|3|hs:3,core2:1
+Salvage|we|C|2|0|3|hs:3
+Simone Diego|we|U|2|0|3|hs:3
+Foxfire|nc|O|0|0|3|hs:3
+Retrieval Run|an|E|2|0|3|fp:3,core2:2,sc19:2,su21:3
+Darwin|an|P|3|0|3|fp:3,core2:2
+Data Leak Reversal|an|R|1|0|3|fp:3
+Faerie|cr|P|3|0|3|fp:3,core2:3,sc19:2
+Mr. Li|cr|R|2|0|3|fp:3,core2:1
+Indexing|sh|E|3|0|3|fp:3,core2:2,sm:2
+R&D Interface|sh|H|2|0|3|fp:3,sc19:1
+Deep Thought|sh|P|2|0|3|fp:3
+New Angeles City Hall|nr|R|0|0|3|fp:3
+Eli 1.0|hb|C|1|0|3|fp:3,sc19:2,su21:3
+Ruhr Valley|hb|U|3|0|3|fp:3
+Ronin|ji|S|4|0|3|fp:3,core2:1,sc19:2,su21:3
+Midori|ji|U|3|0|3|fp:3
+NBN: The World is Yours*|nb|I|0|0|1|fp:3|40|12
+Project Beale|nb|A|0|2|3|fp:3,core2:3,sc19:3,su21:3
+Midseason Replacements|nb|O|4|0|3|fp:3
+Flare|nb|C|3|0|3|fp:3,core2:1,sc19:1
+Dedicated Response Team|we|S|3|0|3|fp:3,core2:1
+Burke Bugs|we|C|1|0|3|fp:3
+Corporate War|nc|A|0|2|3|fp:3
+Cerebral Imaging: Infinite Frontiers|hb|I|0|0|1|cac:3|45|15
+Custom Biotics: Engineered for Success|hb|I|0|0|1|cac:3|45|22
+NEXT Design: Guarding the Net|hb|I|0|0|1|cac:3|45|12
+Director Haas' Pet Project|hb|A|0|1|1|cac:3
+Efficiency Committee|hb|A|0|2|3|cac:3
+Project Wotan|hb|A|0|3|3|cac:3
+Sentinel Defense Program|hb|A|0|2|3|cac:3
+Alix T4LB07|hb|S|1|0|3|cac:3
+Cerebral Overwriter|hb|S|2|0|3|cac:3,ur:3
+Director Haas|hb|S|5|0|3|cac:3
+Haas Arcology AI|hb|S|4|0|3|cac:3
+Thomas Haas|hb|S|1|0|3|cac:3
+Bioroid Efficiency Research|hb|O|2|0|3|cac:3
+Successful Demonstration|hb|O|1|0|3|cac:3
+Heimdall 2.0|hb|C|3|0|3|cac:3
+Howler|hb|C|1|0|3|cac:3
+Ichi 2.0|hb|C|3|0|3|cac:3
+Minelayer|hb|C|1|0|3|cac:3
+Viktor 2.0|hb|C|3|0|3|cac:3
+Zed 1.0|hb|C|2|0|3|cac:3
+Awakening Center|hb|U|1|0|3|cac:3
+Tyr's Hand|hb|U|1|0|3|cac:3
+Gila Hands Arcology|nc|A|0|1|3|cac:3
+Levy University|nc|S|0|0|3|cac:3
+Server Diagnostics|nc|S|0|0|3|cac:3
+Bastion|nc|C|0|0|3|cac:3
+Datapike|nc|C|0|0|3|cac:3
+Rielle “Kit” Peddler: Transhuman|sh|I|0|0|1|cac:3,sc19:1,su21:1|45|10
+The Professor: Keeper of Knowledge|sh|I|0|0|1|cac:3|45|1
+Exile: Streethawk|sh|I|0|0|1|cac:3|45|15
+Escher|sh|E|5|0|3|cac:3
+Exploratory Romp|sh|E|2|0|3|cac:3
+Freelance Coding Contract|sh|E|1|0|3|cac:3
+Scavenge|sh|E|2|0|3|cac:3
+Levy AR Lab Access|sh|E|3|0|3|cac:3
+Monolith|sh|H|3|0|3|cac:3
+Feedback Filter|sh|H|1|0|3|cac:3
+Clone Chip|sh|H|2|0|3|cac:3
+Omni-drive|sh|H|3|0|3|cac:3
+Atman|sh|P|3|0|3|cac:3,sc19:1,su21:3
+Cloak|sh|P|2|0|3|cac:3
+Dagger|sh|P|2|0|3|cac:3
+Chakana|sh|P|2|0|3|cac:3
+Cyber-Cypher|sh|P|3|0|3|cac:3
+Paricia|sh|P|1|0|3|cac:3,su21:3
+Self-modifying Code|sh|P|3|0|3|cac:3,ur:3
+Sahasrara|sh|P|2|0|3|cac:3
+Inti|sh|P|1|0|3|cac:3
+Professional Contacts|sh|R|2|0|3|cac:3,sc19:2,su21:3
+Borrowed Satellite|sh|R|2|0|3|cac:3
+Ice Analyzer|sh|R|1|0|3|cac:3,sc19:2
+Dirty Laundry|nr|E|0|0|3|cac:3,sc19:2,su21:3
+Daily Casts|nr|R|0|0|3|cac:3,ur:3
+Same Old Thing|nr|R|0|0|3|cac:3
+The Source|nr|R|2|0|3|cac:3
+Frame Job|an|E|2|0|3|om:3
+Pawn|an|P|1|0|3|om:3
+Rook|an|P|2|0|3|om:3
+Hostage|cr|E|2|0|3|om:3,sc19:1
+Gorman Drip v1|cr|P|1|0|3|om:3
+Lockpick|sh|H|3|0|3|om:3
+False Echo|sh|P|2|0|3|om:3
+Motivation|sh|R|1|0|3|om:3
+John Masanori|nr|R|0|0|3|om:3,sc19:2
+Project Ares|hb|A|0|2|3|om:3,core2:2
+NEXT Bronze|hb|C|2|0|3|om:3,sm:3
+Celebrity Gift|ji|O|3|0|3|om:3,core2:3,sc19:2,su21:3
+Himitsu-Bako|ji|C|2|0|3|om:3,core2:3,sc19:1
+Character Assassination|nb|A|0|2|3|om:3
+Jackson Howard|nb|S|1|0|3|om:3
+Invasion of Privacy|nb|O|3|0|3|om:3
+Geothermal Fracking|we|A|0|2|3|om:3
+Swarm|we|C|4|0|3|om:3
+Cyberdex Trial|nc|O|0|0|3|om:3
+Grim|nc|C|0|0|3|om:3
+Bishop|an|P|2|0|3|st:3
+Scheherazade|an|P|1|0|3|st:3
+Hard at Work|an|R|2|0|3|st:3
+Recon|cr|E|2|0|3|st:3
+Copycat|cr|P|1|0|3|st:3
+Leviathan|cr|P|2|0|3|st:3
+Eureka!|sh|E|1|0|3|st:3
+Record Reconstructor|sh|H|1|0|3|st:3
+Prepaid VoicePAD|nr|H|0|0|3|st:3,sm:3,su21:3
+Wotan|hb|C|5|0|3|st:3
+Hellion Alpha Test|hb|O|3|0|3|st:3
+Clone Retirement|ji|A|0|1|3|st:3
+Swordsman|ji|C|1|0|3|st:3,core2:2,sc19:1,su21:3
+Shipment from SanSan|nb|O|1|0|3|st:3
+Muckraker|nb|C|3|0|3|st:3
+The Cleaners|we|A|0|3|3|st:3,core2:1
+Elizabeth Mills|we|S|2|0|3|st:3,core2:1,sc19:1
+Off the Grid|we|U|3|0|3|st:3
+Profiteering|nc|A|0|1|3|st:3
+Restructure|nc|O|0|0|3|st:3
+Reina Roja: Freedom Fighter|an|I|0|0|1|mt:3,core2:1,sc19:1,su21:1|45|15
+Deep Red|an|H|1|0|3|mt:3
+Knight|an|P|2|0|3|mt:3
+Running Interference|cr|E|4|0|3|mt:3
+Expert Schedule Analyzer|cr|P|2|0|3|mt:3
+Grifter|cr|R|1|0|3|mt:3
+Torch|sh|P|4|0|3|mt:3
+Woman in the Red Dress|sh|R|4|0|3|mt:3
+Raymond Flint|nr|R|0|0|3|mt:3
+Isabel McGuire|hb|S|1|0|3|mt:3
+Hudson 1.0|hb|C|1|0|3|mt:3,core2:1
+Accelerated Diagnostics|hb|O|1|0|3|mt:3
+Unorthodox Predictions|ji|A|0|1|3|mt:3
+Sundew|ji|S|3|0|3|mt:3,sc19:1
+City Surveillance|nb|S|4|0|3|mt:3
+Snoop|nb|C|2|0|3|mt:3
+Ireress|we|C|1|0|3|mt:3
+Power Shutdown|we|O|2|0|3|mt:3
+Paper Wall|nc|C|0|0|3|mt:3
+Interns|nc|O|0|0|3|mt:3
+Keyhole|an|P|3|0|3|tc:3
+Activist Support|an|R|2|0|3|tc:3
+Lawyer Up|cr|E|1|0|3|tc:3
+Leverage|cr|E|2|0|3|tc:3
+Garrote|cr|P|3|0|3|tc:3
+LLDS Processor|sh|H|1|0|3|tc:3
+Sharpshooter|sh|P|1|0|3|tc:3
+Capstone|sh|H|3|0|3|tc:3
+Starlight Crusade Funding|nr|R|0|0|3|tc:3
+Rex Campaign|hb|S|2|0|3|tc:3
+Fenris|hb|C|2|0|3|tc:3
+Panic Button|hb|U|1|0|3|tc:3
+Shock!|ji|S|2|0|3|tc:3
+Tsurugi|ji|C|2|0|3|tc:3,sc19:2
+TGTBT|nb|A|0|1|3|tc:3,core2:3
+Sweeps Week|nb|O|2|0|3|tc:3,sm:3
+RSVP|nb|C|2|0|3|tc:3
+Curtain Wall|we|C|2|0|3|tc:3
+Punitive Counterstrike|we|O|2|0|3|tc:3,core2:2,sc19:2,su21:3
+Veterans Program|nc|A|0|1|3|tc:3
+Quest Completed|an|E|2|0|3|fal:3,sc19:1
+Hemorrhage|an|P|4|0|3|fal:3,core2:1
+Tallie Perrault|an|R|3|0|3|fal:3
+Executive Wiretaps|cr|E|3|0|3|fal:3
+Blackguard|cr|H|2|0|3|fal:3
+CyberSolutions Mem Chip|sh|H|2|0|3|fal:3
+Alpha|sh|P|3|0|3|fal:3
+Omega|sh|P|3|0|3|fal:3
+Blackmail|nr|E|0|0|3|fal:3
+Blue Level Clearance|hb|O|2|0|3|fal:3,sc19:2
+Strongbox|hb|U|2|0|3|fal:3,core2:1
+Toshiyuki Sakai|ji|S|2|0|3|fal:3
+Yagura|ji|C|2|0|3|fal:3,core2:1,sc19:2
+Restoring Face|ji|O|2|0|3|fal:3
+Market Research|nb|A|0|2|3|fal:3
+Wraparound|nb|C|1|0|3|fal:3,core2:2,sc19:1,su21:3
+GRNDL: Power Unleashed|we|I|0|0|1|fal:3|45|10
+Vulcan Coverup|we|A|0|1|3|fal:3
+GRNDL Refinery|we|S|2|0|3|fal:3,core2:3
+Subliminal Messaging|nc|O|0|0|3|fal:3,sm:3,su21:3
+Singularity|an|E|3|0|3|dt:3,core2:1
+Queen's Gambit|an|E|3|0|3|dt:3,sc19:1
+Dyson Fractal Generator|an|H|3|0|3|dt:3
+Silencer|cr|H|3|0|3|dt:3
+Savoir-faire|cr|P|3|0|3|dt:3
+Fall Guy|cr|R|1|0|3|dt:3,core2:1
+Power Nap|sh|E|2|0|3|dt:3
+Paintbrush|sh|P|4|0|3|dt:3
+Lucky Find|nr|E|2|0|3|dt:3,sm:3
+Gyri Labyrinth|hb|C|2|0|3|dt:3
+Reclamation Order|hb|O|2|0|3|dt:3
+Broadcast Square|nb|S|3|0|3|dt:3
+Corporate Shuffle|nb|O|2|0|3|dt:3
+Caprice Nisei|ji|U|4|0|3|dt:3
+Shinobi|ji|C|3|0|3|dt:3
+Marker|ji|C|1|0|3|dt:3
+Hive|we|C|2|0|3|dt:3,core2:2
+Witness Tampering|we|O|1|0|3|dt:3
+NAPD Contract|nc|A|0|2|3|dt:3
+Quandary|nc|C|0|0|3|dt:3
+Harmony Medtech: Biomedical Pioneer|ji|I|0|0|1|hap:3|40|12
+Nisei Division: The Next Generation|ji|I|0|0|1|hap:3|45|15
+Tennin Institute: The Secrets Within|ji|I|0|0|1|hap:3|45|15
+House of Knives|ji|A|0|1|3|hap:3,su21:3
+Medical Breakthrough|ji|A|0|2|3|hap:3
+Philotic Entanglement|ji|A|0|2|1|hap:3,sc19:1
+The Future Perfect|ji|A|0|3|3|hap:3
+Chairman Hiro|ji|S|5|0|3|hap:3
+Mental Health Clinic|ji|S|2|0|3|hap:3
+Psychic Field|ji|S|1|0|3|hap:3
+Shi.Kyū|ji|S|4|0|3|hap:3
+Tenma Line|ji|S|3|0|3|hap:3
+Cerebral Cast|ji|O|3|0|3|hap:3
+Medical Research Fundraiser|ji|O|1|0|3|hap:3
+Mushin No Shin|ji|O|2|0|3|hap:3
+Inazuma|ji|C|2|0|3|hap:3
+Komainu|ji|C|4|0|3|hap:3
+Pup|ji|C|1|0|3|hap:3
+Shiro|ji|C|4|0|3|hap:3
+Susanoo-no-Mikoto|ji|C|3|0|3|hap:3
+NeoTokyo Grid|ji|U|2|0|3|hap:3
+Tori Hanzō|ji|U|4|0|3|hap:3
+Plan B|nc|S|0|0|3|hap:3
+Guard|nc|C|0|0|3|hap:3
+Rainbow|nc|C|0|0|3|hap:3
+Diversified Portfolio|nc|O|0|0|3|hap:3
+Fast Track|nc|O|0|0|3|hap:3
+Iain Stirling: Retired Spook|cr|I|0|0|1|hap:3|45|10
+Ken “Express” Tenma: Disappeared Clone|cr|I|0|0|1|hap:3,su21:1|45|17
+Silhouette: Stealth Operative|cr|I|0|0|1|hap:3|40|15
+Calling in Favors|cr|E|1|0|3|hap:3
+Early Bird|cr|E|2|0|3|hap:3
+Express Delivery|cr|E|1|0|3|hap:3
+Feint|cr|E|3|0|3|hap:3
+Legwork|cr|E|2|0|3|hap:3,sc19:2,su21:3
+Planned Assault|cr|E|2|0|3|hap:3
+Logos|cr|H|2|0|3|hap:3
+Public Terminal|cr|H|2|0|3|hap:3
+Unregistered S&W '35|cr|H|3|0|3|hap:3
+Window|cr|H|1|0|3|hap:3
+Alias|cr|P|2|0|3|hap:3
+Breach|cr|P|2|0|3|hap:3
+Bug|cr|P|1|0|3|hap:3
+Gingerbread|cr|P|2|0|3|hap:3
+Grappling Hook|cr|P|2|0|3|hap:3
+Passport|cr|P|2|0|3|hap:3
+Push Your Luck|cr|E|1|0|3|hap:3
+Security Testing|cr|R|3|0|3|hap:3,su21:3
+Theophilius Bagbiter|cr|R|4|0|3|hap:3
+Tri-maf Contact|cr|R|1|0|3|hap:3
+Mass Install|nr|E|0|0|3|hap:3
+Q-Coherence Chip|nr|H|0|0|3|hap:3
+Overmind|nr|P|0|0|3|hap:3
+Oracle May|nr|R|1|0|3|hap:3
+Donut Taganes|nr|R|2|0|3|hap:3
+Domestic Sleepers|hb|A|0|0|3|up:3
+NEXT Silver|hb|C|2|0|3|up:3,sm:3
+Lotus Field|ji|C|1|0|3|up:3,sc19:1,su21:3
+Mutate|ji|O|3|0|3|up:3
+Near-Earth Hub: Broadcast Center|nb|I|0|0|1|up:3,su21:1|45|17
+Primary Transmission Dish|nb|S|2|0|3|up:3
+Midway Station Grid|nb|U|4|0|3|up:3
+The Root|we|S|3|0|3|up:3
+Taurus|we|C|2|0|3|up:3
+Mother Goddess|nc|C|0|0|3|up:3
+Galahad|nc|C|1|0|3|up:3
+Bad Times|nc|O|0|0|3|up:3
+Cyber Threat|an|E|3|0|3|up:3
+Lamprey|an|P|2|0|3|up:3,sc19:2
+Paper Tripping|cr|E|2|0|3|up:3
+Power Tap|cr|R|1|0|3|up:3
+Nasir Meidan: Cyber Explorer|sh|I|0|0|1|up:3|45|15
+Social Engineering|sh|E|2|0|3|up:3
+Leprechaun|sh|P|2|0|3|up:3
+Eden Shard|nr|R|1|0|1|up:3
+The Foundry: Refining the Process|hb|I|0|0|1|tsb:3|45|15
+Enhanced Login Protocol|hb|O|2|0|3|tsb:3
+Heinlein Grid|hb|U|2|0|3|tsb:3
+Encrypted Portals|ji|A|0|1|3|tsb:3
+Cerebral Static|ji|O|2|0|3|tsb:3
+Targeted Marketing|nb|O|1|0|3|tsb:3
+Information Overload|nb|C|2|0|3|tsb:3
+Paywall Implementation|we|O|2|0|3|tsb:3
+Sealed Vault|we|S|1|0|3|tsb:3
+Eden Fragment|nc|A|0|3|1|tsb:3
+Lag Time|nc|O|0|0|3|tsb:3
+Will-o'-the-Wisp|nc|U|0|0|3|tsb:3
+D4v1d|an|P|4|0|3|tsb:3
+Scrubbed|an|E|2|0|3|tsb:3
+Three Steps Ahead|cr|E|2|0|3|tsb:3
+Unscheduled Maintenance|cr|E|2|0|3|tsb:3
+Cache|cr|P|1|0|3|tsb:3,sm:3
+Net Celebrity|sh|E|1|0|3|tsb:3
+LLDS Energy Regulator|sh|P|1|0|3|tsb:3
+Ghost Runner|nr|R|0|0|3|tsb:3
+IQ|hb|C|2|0|3|fc:3
+Eliza's Toybox|hb|S|2|0|3|fc:3
+Kitsune|ji|C|2|0|3|fc:3
+Port Anson Grid|ji|U|2|0|3|fc:3
+The News Now Hour|nb|S|3|0|3|fc:3
+Manhunt|nb|O|3|0|3|fc:3
+Wendigo|we|C|2|0|3|fc:3
+Crisium Grid|we|U|1|0|3|fc:3,sc19:1,su21:3
+Chronos Project|nc|A|0|1|3|fc:3
+Shattered Remains|nc|S|0|0|3|fc:3
+Lancelot|nc|C|1|0|3|fc:3
+Quetzal: Free Spirit|an|I|0|0|1|fc:3,sc19:1,su21:1|45|15
+BlacKat|an|P|3|0|3|fc:3
+Duggar's|an|R|4|0|3|fc:3
+Box-E|cr|H|1|0|3|fc:3
+The Supplier|cr|R|2|0|3|fc:3
+Refractor|sh|P|2|0|3|fc:3
+Order of Sol|sh|R|1|0|3|fc:3
+Hades Shard|nr|R|1|0|1|fc:3
+Rachel Beckman|nr|R|1|0|3|fc:3
+Architect|hb|C|2|0|3|uao:3
+Peak Efficiency|hb|O|1|0|3|uao:3
+Labyrinthine Servers|ji|A|0|3|3|uao:3
+Ashigaru|ji|C|3|0|3|uao:3
+Mamba|ji|C|2|0|3|uao:3
+Reversed Accounts|nb|S|1|0|3|uao:3,sc19:1,su21:3
+Universal Connectivity Fee|nb|C|1|0|3|uao:3
+Blue Sun: Powering the Future|we|I|0|0|1|uao:3,sc19:1|45|15
+Changeling|we|C|2|0|3|uao:3
+Reuse|we|O|1|0|3|uao:3
+Hades Fragment|nc|A|0|3|1|uao:3
+Docklands Crackdown|nc|S|0|0|3|uao:3
+Inject|an|E|2|0|3|uao:3
+Origami|an|P|2|0|3|uao:3
+Fester|an|R|1|0|3|uao:3
+Autoscripter|cr|H|3|0|3|uao:3
+Switchblade|cr|P|2|0|3|uao:3
+Trade-In|sh|E|2|0|3|uao:3
+Astrolabe|sh|H|2|0|3|uao:3
+Angel Arena|nr|R|0|0|3|uao:3
+Bifrost Array|hb|A|0|1|3|atr:3
+Sagittarius|hb|C|2|0|3|atr:3
+Hostile Infrastructure|ji|S|2|0|3|atr:3,sm:3
+Gemini|ji|C|2|0|3|atr:3
+License Acquisition|nb|A|0|1|3|atr:3,su21:3
+Daily Business Show|nb|S|1|0|3|atr:3,sc19:2,su21:3
+Superior Cyberwalls|we|A|0|1|3|atr:3
+Executive Boot Camp|we|S|1|0|3|atr:3,sm:3
+Lycan|we|C|2|0|3|atr:3
+Snatch and Grab|nc|O|0|0|3|atr:3
+Merlin|nc|C|1|0|3|atr:3
+Shell Corporation|nc|U|0|0|3|atr:3
+Ekomind|an|H|3|0|3|atr:3
+Cerberus "Cuj.0" H3|an|P|3|0|3|atr:3
+Leela Patel: Trained Pragmatist|cr|I|0|0|1|atr:3,sc19:1|45|15
+Cerberus "Rex" H2|cr|P|3|0|3|atr:3
+Zona Sul Shipping|cr|R|1|0|3|atr:3
+Cybsoft MacroDrive|sh|H|1|0|3|atr:3
+Cerberus "Lady" H1|sh|P|3|0|3|atr:3,sm:3
+Utopia Shard|nr|R|1|0|1|atr:3
+Helium-3 Deposit|we|A|0|2|3|ts:3
+Errand Boy|we|C|1|0|3|ts:3
+IT Department|hb|S|1|0|3|ts:3
+Markus 1.0|hb|C|1|0|3|ts:3
+Industrial Genomics: Growing Solutions|ji|I|0|0|1|ts:3|45|15
+Turtlebacks|ji|S|1|0|3|ts:3,sm:3
+Shoot the Moon|nb|O|2|0|3|ts:3
+Troll|nb|C|2|0|3|ts:3
+Virgo|nb|C|2|0|3|ts:3
+Utopia Fragment|nc|A|0|3|1|ts:3
+Excalibur|nc|C|0|0|3|ts:3,sm:3
+Self-destruct|nc|U|0|0|3|ts:3
+Incubator|an|P|3|0|3|ts:3
+Ixodidae|an|P|2|0|3|ts:3
+Code Siphon|sh|E|4|0|3|ts:3
+Collective Consciousness|sh|P|2|0|3|ts:3
+Sage|sh|P|3|0|3|ts:3
+Bribery|cr|E|2|0|3|ts:3
+Au Revoir|cr|P|2|0|3|ts:3
+Earthrise Hotel|nr|R|0|0|3|ts:3,sc19:2,su21:3
+Argus Security: Protection Guaranteed|we|I|0|0|1|oac:3|45|15
+Gagarin Deep Space: Expanding the Horizon|we|I|0|0|1|oac:3|45|15
+Titan Transnational: Investing In Your Future|we|I|0|0|1|oac:3|45|17
+Firmware Updates|we|A|0|1|3|oac:3
+Glenn Station|we|A|0|2|3|oac:3
+Government Takeover|we|A|0|6|1|oac:3
+High-Risk Investment|we|A|0|3|3|oac:3
+Constellation Protocol|we|S|2|0|3|oac:3
+Mark Yale|we|S|1|0|3|oac:3
+Space Camp|we|S|1|0|3|oac:3
+The Board|we|S|5|0|3|oac:3
+Asteroid Belt|we|C|2|0|3|oac:3
+Wormhole|we|C|2|0|3|oac:3
+Nebula|we|C|2|0|3|oac:3
+Orion|we|C|3|0|3|oac:3
+Builder|we|C|1|0|3|oac:3
+Checkpoint|we|C|2|0|3|oac:3
+Fire Wall|we|C|2|0|3|oac:3
+Searchlight|we|C|1|0|3|oac:3
+Housekeeping|we|O|3|0|3|oac:3
+Patch|we|O|2|0|3|oac:3
+Traffic Accident|we|O|1|0|3|oac:3
+Satellite Grid|we|U|3|0|3|oac:3
+The Twins|we|U|1|0|3|oac:3
+Sub Boost|nc|O|0|0|3|oac:3
+Dedicated Technician Team|nc|U|0|0|3|oac:3
+Cyberdex Virus Suite|nc|U|0|0|3|oac:3
+Edward Kim: Humanity's Hammer|an|I|0|0|1|oac:3|45|15
+MaxX: Maximum Punk Rock|an|I|0|0|1|oac:3|45|15
+Valencia Estevez: The Angel of Cayambe|an|I|0|0|1|oac:3|50|15
+Amped Up|an|E|3|0|3|oac:3
+I've Had Worse|an|E|2|0|3|oac:3
+Itinerant Protesters|an|E|2|0|3|oac:3
+Showing Off|an|E|3|0|3|oac:3
+Wanton Destruction|an|E|4|0|3|oac:3
+Day Job|an|E|1|0|3|oac:3
+Forked|an|E|3|0|3|oac:3
+Knifed|an|E|3|0|3|oac:3
+Spooned|an|E|3|0|3|oac:3
+Eater|an|P|3|0|3|oac:3
+Gravedigger|an|P|2|0|3|oac:3
+Hivemind|an|P|5|0|3|oac:3
+Progenitor|an|P|2|0|3|oac:3
+Archives Interface|an|H|2|0|3|oac:3
+Chop Bot 3000|an|H|1|0|3|oac:3
+MemStrips|an|H|2|0|3|oac:3
+Vigil|an|H|2|0|3|oac:3
+Human First|an|R|2|0|3|oac:3
+Investigative Journalism|an|R|1|0|3|oac:3
+Sacrificial Clone|an|R|4|0|3|oac:3
+Stim Dealer|an|R|3|0|3|oac:3
+Virus Breeding Ground|an|R|2|0|3|oac:3
+Uninstall|nr|E|0|0|3|oac:3
+Qianju PT|nr|H|0|0|3|oac:3
+Data Folding|nr|R|0|0|3|oac:3
+Clot|an|P|2|0|3|val:3,su21:3
+Paige Piper|an|R|2|0|3|val:3
+Adjusted Chronotype|an|R|2|0|3|val:3
+Spike|cr|P|2|0|3|val:3
+Enhanced Vision|cr|R|3|0|3|val:3
+Gene Conditioning Shoppe|sh|R|1|0|3|val:3
+Synthetic Blood|sh|R|2|0|3|val:3
+Traffic Jam|nr|E|0|0|3|val:3
+Symmetrical Visage|nr|R|0|0|3|val:3
+Brain-Taping Warehouse|hb|S|1|0|3|val:3
+NEXT Gold|hb|C|3|0|3|val:3
+Jinteki Biotech: Life Imagined|ji|I|0|0|1|val:3|45|15
+Genetic Resequencing|ji|A|0|1|3|val:3
+Cortex Lock|ji|C|2|0|3|val:3
+Valley Grid|ji|U|2|0|3|val:3
+Bandwidth|nb|C|1|0|3|val:3
+Predictive Algorithm|nb|O|1|0|3|val:3
+Capital Investors|we|S|2|0|3|val:3
+Negotiator|we|C|2|0|3|val:3
+Tech Startup|nc|S|0|0|3|val:3
+Hacktivist Meeting|an|E|2|0|3|bb:3
+Off-Campus Apartment|an|R|1|0|3|bb:3
+Career Fair|cr|E|1|0|3|bb:3,sc19:1,su21:3
+Dorm Computer|cr|H|1|0|3|bb:3
+Hayley Kaplan: Universal Scholar|sh|I|0|0|1|bb:3|45|15
+Game Day|sh|E|3|0|3|bb:3
+Comet|sh|H|2|0|3|bb:3
+Study Guide|sh|P|4|0|3|bb:3
+London Library|sh|R|2|0|3|bb:3
+Tyson Observatory|sh|R|2|0|3|bb:3
+Beach Party|nr|R|0|0|3|bb:3
+Research Grant|hb|A|0|1|3|bb:3
+Turing|hb|C|3|0|3|bb:3,sc19:1
+Crick|ji|C|3|0|3|bb:3
+Recruiting Trip|ji|O|1|0|3|bb:3
+Blacklist|nb|S|1|0|3|bb:3
+Gutenberg|nb|C|3|0|3|bb:3
+Student Loans|we|S|2|0|3|bb:3
+Meru Mati|we|C|2|0|3|bb:3
+Breaker Bay Grid|nc|U|0|0|3|bb:3
+Immolation Script|an|E|3|0|3|cc:3
+Skulljack|an|H|2|0|3|cc:3
+Turntable|an|H|2|0|3|cc:3
+Chrome Parlor|an|R|1|0|3|cc:3
+Titanium Ribs|cr|H|2|0|3|cc:3
+Crowbar|cr|P|2|0|3|cc:3
+Net-Ready Eyes|sh|H|2|0|3|cc:3
+Analog Dreamers|sh|P|3|0|3|cc:3
+Brain Cage|nr|H|0|0|3|cc:3
+Cybernetics Division: Humanity Upgraded|hb|I|0|0|1|cc:3|40|15
+Self-Destruct Chips|hb|A|0|1|3|cc:3
+Lab Dog|hb|C|2|0|3|cc:3
+Oaktown Grid|hb|U|2|0|3|cc:3
+Ryon Knight|hb|U|2|0|3|cc:3
+Clairvoyant Monitor|ji|C|2|0|3|cc:3
+Lockdown|ji|C|1|0|3|cc:3
+Little Engine|nb|C|2|0|3|cc:3
+Oaktown Renovation|we|A|0|2|3|cc:3,sc19:1,su21:3
+Corporate Town|we|S|2|0|3|cc:3,su21:3
+Quicksand|nc|C|0|0|3|cc:3
+Faust|an|P|2|0|3|uw:3
+Street Peddler|an|R|1|0|3|uw:3
+Armand "Geist" Walker: Tech Lord|cr|I|0|0|1|uw:3|45|15
+Drive By|cr|E|2|0|3|uw:3
+Forger|cr|H|1|0|3|uw:3
+Shiv|cr|P|2|0|3|uw:3
+Gang Sign|cr|R|3|0|3|uw:3
+Muertos Gang Member|cr|R|2|0|3|uw:3
+Chameleon|sh|P|3|0|3|uw:3,su21:3
+Hyperdriver|sh|P|3|0|3|uw:3
+Test Ground|hb|S|2|0|3|uw:3
+Defective Brainchips|hb|O|1|0|3|uw:3
+Allele Repression|ji|S|3|0|3|uw:3
+Marcus Batty|ji|U|3|0|3|uw:3
+Exposé|nb|S|2|0|3|uw:3
+Pachinko|nb|C|1|0|3|uw:3
+Underway Renovation|we|A|0|1|3|uw:3
+Contract Killer|we|S|4|0|3|uw:3,sc19:2
+Spiderweb|we|C|2|0|3|uw:3,sc19:2
+Underway Grid|nc|U|0|0|3|uw:3
+Trope|an|P|3|0|3|oh:3
+Spoilers|an|R|3|0|3|oh:3
+Drug Dealer|cr|R|1|0|3|oh:3
+Rolodex|cr|R|1|0|3|oh:3
+Fan Site|sh|R|1|0|3|oh:3
+Film Critic|sh|R|1|0|3|oh:3
+Paparazzi|nr|R|0|0|3|oh:3
+Ronald Five|hb|S|3|0|3|oh:3
+Enforcer 1.0|hb|C|2|0|3|oh:3
+It's a Trap!|ji|C|3|0|3|oh:3
+An Offer You Can’t Refuse|ji|O|3|0|3|oh:3
+Haarpsichord Studios: Entertainment Unleashed|nb|I|0|0|1|oh:3|45|15
+Award Bait|nb|A|0|1|3|oh:3
+Explode-a-palooza|nb|A|0|2|3|oh:3,sc19:2
+Early Premiere|nb|S|3|0|3|oh:3
+Casting Call|nb|O|2|0|3|oh:3
+Old Hollywood Grid|nb|U|2|0|3|oh:3
+Hollywood Renovation|we|A|0|3|3|oh:3
+Back Channels|we|O|1|0|3|oh:3
+Vanity Project|nc|A|1|4|3|oh:3
+Power to the People|an|E|2|0|3|uot:3
+Surfer|an|P|3|0|3|uot:3
+DDoS|an|R|3|0|3|uot:3
+Laramy Fisk: Savvy Investor|cr|I|0|0|1|uot:3|45|15
+Fisk Investment Seminar|cr|E|2|0|3|uot:3
+Bookmark|sh|H|2|0|3|uot:3
+DaVinci|sh|P|2|0|3|uot:3
+Wireless Net Pavilion|nr|R|0|0|3|uot:3
+Cybernetics Court|hb|S|5|0|3|uot:3
+Team Sponsorship|hb|S|1|0|3|uot:3
+Chronos Protocol: Selective Mind-mapping|ji|I|0|0|1|uot:3|45|15
+Ancestral Imager|ji|A|0|1|3|uot:3
+Genetics Pavilion|ji|S|5|0|3|uot:3
+Franchise City|nb|S|5|0|3|uot:3
+Product Placement|nb|U|1|0|3|uot:3,sc19:2
+Worlds Plaza|we|S|5|0|3|uot:3
+Public Support|we|S|3|0|3|uot:3,sc19:2
+Tour Guide|we|C|2|0|3|uot:3
+Expo Grid|we|U|3|0|3|uot:3
+The Future is Now|nc|A|0|1|3|uot:3
+SYNC: Everything, Everywhere|nb|I|0|0|1|dad:3|40|15
+New Angeles Sol: Your News|nb|I|0|0|1|dad:3|45|15
+Spark Agency: Worldswide Reach|nb|I|0|0|1|dad:3,sc19:1|45|15
+15 Minutes|nb|A|0|1|1|dad:3
+Improved Tracers|nb|A|0|1|3|dad:3
+Rebranding Team|nb|A|0|2|3|dad:3
+Quantum Predictive Model|nb|A|0|1|3|dad:3
+Lily Lockwell|nb|S|4|0|3|dad:3
+News Team|nb|S|2|0|3|dad:3
+Shannon Claire|nb|S|2|0|3|dad:3
+Victoria Jenkins|nb|S|5|0|3|dad:3
+Reality Threedee|nb|S|2|0|3|dad:3
+Archangel|nb|C|4|0|3|dad:3
+News Hound|nb|C|2|0|3|dad:3
+Resistor|nb|C|2|0|3|dad:3
+Special Offer|nb|C|2|0|3|dad:3
+TL;DR|nb|C|2|0|3|dad:3
+Turnpike|nb|C|2|0|3|dad:3
+24/7 News Cycle|nb|O|3|0|3|dad:3
+Ad Blitz|nb|O|1|0|3|dad:3
+Media Blitz|nb|O|3|0|3|dad:3
+The All-Seeing I|nb|O|1|0|3|dad:3
+Surveillance Sweep|nb|O|3|0|3|dad:3
+Keegan Lane|nb|U|3|0|3|dad:3
+Rutherford Grid|nb|U|2|0|3|dad:3
+Global Food Initiative|nc|A|1|3|3|dad:3
+Launch Campaign|nc|S|0|0|3|dad:3
+Assassin|nc|C|0|0|3|dad:3
+Apex: Invasive Predator|ap|I|0|0|1|dad:3|45|25
+Apocalypse|ap|E|3|0|3|dad:3
+Prey|ap|E|2|0|3|dad:3
+Heartbeat|ap|H|3|0|3|dad:3
+Endless Hunger|ap|P|2|0|3|dad:3
+Harbinger|ap|P|1|0|3|dad:3
+Hunting Grounds|ap|R|1|0|3|dad:3
+Wasteland|ap|R|2|0|3|dad:3
+Adam: Compulsive Hacker|ad|I|0|0|1|dad:3|45|25
+Independent Thinking|ad|E|1|0|3|dad:3
+Brain Chip|ad|H|3|0|3|dad:3
+Multithreader|ad|P|1|0|3|dad:3
+Always Be Running|ad|R|3|0|3|dad:3
+Dr. Lovegood|ad|R|1|0|3|dad:3
+Neutralize All Threats|ad|R|3|0|3|dad:3
+Safety First|ad|R|3|0|3|dad:3
+Sunny Lebeau: Security Specialist|su|I|0|0|1|dad:3|50|25
+Security Chip|su|H|1|0|3|dad:3
+Security Nexus|su|H|3|0|3|dad:3
+GS Striker M1|su|P|2|0|3|dad:3
+GS Shrike M2|su|P|2|0|3|dad:3
+GS Sherman M3|su|P|2|0|3|dad:3
+Globalsec Security Clearance|su|R|2|0|3|dad:3
+Jak Sinclair|su|R|2|0|3|dad:3
+Employee Strike|nr|E|1|0|3|dad:3
+Windfall|nr|E|0|0|3|dad:3
+Technical Writer|nr|R|0|0|3|dad:3
+Run Amok|an|E|3|0|3|kg:3,sc19:1
+Ramujan-reliant 550 BMI|an|H|1|0|6|kg:6
+Street Magic|an|R|1|0|3|kg:3
+High-Stakes Job|cr|E|3|0|3|kg:3
+Mongoose|cr|P|2|0|3|kg:3
+Jesminder Sareen: Girl Behind the Curtain|sh|I|0|0|1|kg:3|45|15
+Maya|sh|H|3|0|3|kg:3
+Panchatantra|sh|P|2|0|3|kg:3
+Artist Colony|sh|R|3|0|3|kg:3
+Chatterjee University|nr|R|0|0|3|kg:3
+Advanced Concept Hopper|hb|A|0|2|3|kg:3
+Vikram 1.0|hb|C|2|0|3|kg:3
+Heritage Committee|ji|O|2|0|3|kg:3
+Mumbad City Grid|ji|U|3|0|3|kg:3
+Kala Ghoda Real TV|nb|S|1|0|3|kg:3
+Interrupt 0|nb|C|1|0|3|kg:3
+Dedication Ceremony|we|O|3|0|3|kg:3
+Mumba Temple|nc|S|2|0|3|kg:3
+Museum of History|nc|S|2|0|3|kg:3
+EMP Device|an|H|4|0|3|bf:3
+Diwan|an|P|1|0|3|bf:3
+CBI Raid|cr|E|2|0|3|bf:3
+Tech Trader|cr|R|1|0|3|bf:3
+NetChip|sh|H|2|0|6|bf:6
+Corporate Scandal|nr|E|1|0|3|bf:3
+Populist Rally|nr|E|0|0|3|bf:3
+Advanced Assembly Lines|hb|S|2|0|3|bf:3
+Lakshmi Smartfabrics|hb|S|3|0|3|bf:3
+Product Recall|hb|O|2|0|3|bf:3
+Pālanā Foods: Sustainable Growth|ji|I|0|0|1|bf:3|45|15
+Pālanā Agroplex|ji|S|2|0|3|bf:3
+Harvester|ji|C|1|0|3|bf:3
+Remote Data Farm|nb|A|0|2|3|bf:3
+Disposable HQ|nb|U|1|0|3|bf:3
+New Construction|we|A|0|2|3|bf:3
+Mumbad Construction Co.|we|S|3|0|3|bf:3
+Corporate Sales Team|nc|A|0|2|3|bf:3
+PAD Factory|nc|S|2|0|3|bf:3
+Political Graffiti|an|E|3|0|3|dag:3
+Nero Severn: Information Broker|cr|I|0|0|1|dag:3|45|15
+Reflection|cr|H|2|0|3|dag:3
+Spy Camera|cr|H|1|0|6|dag:6
+Political Operative|cr|R|1|0|3|dag:3
+Sadyojata|sh|P|2|0|3|dag:3
+"Freedom Through Equality"|nr|E|0|0|3|dag:3
+Akshara Sareen|nr|R|0|0|3|dag:3
+Councilman|nr|R|0|0|3|dag:3
+Voting Machine Initiative|hb|A|0|3|3|dag:3
+Clone Suffrage Movement|hb|S|2|0|3|dag:3
+Bio-Ethics Association|ji|S|2|0|3|dag:3
+Political Dealings|ji|S|4|0|3|dag:3
+"Clones are not People"|ji|O|3|0|3|dag:3
+Sensie Actors Union|nb|S|2|0|3|dag:3
+Commercial Bankers Group|we|S|2|0|3|dag:3
+Mumbad City Hall|we|S|1|0|3|dag:3
+Bailiff|we|C|2|0|3|dag:3
+Surat City Grid|we|U|2|0|3|dag:3
+Making an Entrance|an|E|2|0|3|si:3
+Salsette Slums|an|R|2|0|3|si:3
+Exclusive Party|cr|E|1|0|6|si:6
+Vamadeva|cr|P|2|0|3|si:3
+Brahman|sh|P|3|0|3|si:3
+Patron|sh|R|3|0|3|si:3
+Sports Hopper|nr|H|0|0|3|si:3
+Bazaar|nr|R|0|0|3|si:3
+Personality Profiles|hb|A|0|1|3|si:3
+Jeeves Model Bioroids|hb|S|3|0|3|si:3
+Raman Rai|ji|S|3|0|3|si:3
+Upayoga|ji|C|1|0|3|si:3
+Aryabhata Tech|nb|S|2|0|3|si:3
+Salem's Hospitality|nb|O|4|0|3|si:3
+Executive Search Firm|we|S|3|0|3|si:3
+Indian Union Stock Exchange|we|S|2|0|3|si:3
+Cobra|nc|C|0|0|3|si:3
+Localized Product Line|nc|O|3|0|3|si:3
+Mumbad Virtual Tour|nc|U|2|0|3|si:3
+The Noble Path|an|E|2|0|3|tlm:3
+Emptied Mind|an|R|3|0|3|tlm:3
+Information Sifting|cr|E|3|0|3|tlm:3
+Out of the Ashes|sh|E|2|0|6|tlm:6
+Liberated Chela|sh|R|2|0|3|tlm:3
+Temple of the Liberated Mind|sh|R|3|0|3|tlm:3
+Rebirth|nr|E|1|0|1|tlm:3
+Guru Davinder|nr|R|1|0|3|tlm:3
+The Turning Wheel|nr|R|1|0|3|tlm:3
+Brainstorm|hb|C|4|0|3|tlm:3
+Ravana 1.0|hb|C|1|0|3|tlm:3,su21:3
+Dedicated Neural Net|ji|A|0|1|3|tlm:3
+Chetana|ji|C|2|0|3|tlm:3
+Puppet Master|nb|A|0|3|3|tlm:3
+Waiver|nb|C|2|0|3|tlm:3
+Exchange of Information|nb|O|2|0|3|tlm:3
+Red Tape|we|C|1|0|3|tlm:3
+Consulting Visit|we|O|3|0|3|tlm:3
+Vanilla|nc|C|0|0|3|tlm:3
+Fear the Masses|an|E|2|0|6|ftm:6
+Aghora|an|P|2|0|3|ftm:3
+Bhagat|an|R|4|0|3|ftm:3
+The Black File|cr|R|4|0|1|ftm:3
+The Price of Freedom|sh|E|2|0|3|ftm:3
+Ankusa|sh|P|3|0|3|ftm:3
+Rigged Results|nr|E|1|0|3|ftm:3
+Magnet|hb|C|1|0|3|ftm:3,su21:3
+Lateral Growth|hb|O|2|0|3|ftm:3
+Improved Protein Source|ji|A|0|3|3|ftm:3
+Voter Intimidation|ji|O|2|0|3|ftm:3
+Harishchandra Ent.: Where You're the Star|nb|I|0|0|1|ftm:3|45|17
+Full Immersion RecStudio|nb|S|4|0|3|ftm:3
+Ibrahim Salem|nb|S|3|0|3|ftm:3
+Navi Mumbai City Grid|nb|U|2|0|3|ftm:3
+Zealous Judge|we|S|2|0|3|ftm:3
+Election Day|we|O|2|0|3|ftm:3
+Subcontract|we|O|3|0|3|ftm:3
+Merger|nc|A|1|2|3|ftm:3
+System Outage|an|E|2|0|3|23s:3
+Null: Whistleblower|an|I|0|0|1|23s:3|45|15
+GPI Net Tap|cr|H|2|0|3|23s:3
+Hernando Cortez|cr|R|1|0|3|23s:3
+Mirror|sh|H|3|0|3|23s:3
+Dai V|sh|P|3|0|3|23s:3
+Another Day, Another Paycheck|su|E|3|0|3|23s:3
+Deuces Wild|nr|E|1|0|3|23s:3
+Injection Attack|nr|E|0|0|3|23s:3
+Fairchild 1.0|hb|C|1|0|3|23s:3
+Sherlock 2.0|hb|C|3|0|3|23s:3
+Hyoubu Research Facility|ji|S|3|0|3|23s:3
+Chrysalis|ji|C|2|0|3|23s:3
+Georgia Emelyov|ji|U|2|0|3|23s:3
+Watchdog|nb|S|1|0|3|23s:3
+Hard-Hitting News|nb|O|2|0|3|23s:3
+NBN: Controlling the Message|nb|I|0|0|1|23s:3|45|12
+Crisis Management|we|A|0|1|3|23s:3
+Stock Buy-Back|we|O|2|0|3|23s:3
+Sandburg|nc|S|0|0|3|23s:3
+Credit Crash|an|E|1|0|3|bm:3
+Rumor Mill|an|E|2|0|3|bm:3
+Nfr|an|P|3|0|3|bm:3
+Paperclip|an|P|3|0|3|bm:3
+Golden|cr|P|2|0|3|bm:3
+Temüjin Contract|cr|R|2|0|3|bm:3
+Khan: Savvy Skiptracer|cr|I|0|0|1|bm:3|40|12
+Data Breach|sh|E|1|0|3|bm:3
+Algo Trading|sh|R|1|0|3|bm:3
+Beth Kilrain-Chang|sh|R|3|0|3|bm:3
+Fairchild 2.0|hb|C|2|0|3|bm:3
+Aiki|ji|C|2|0|3|bm:3
+Enforcing Loyalty|ji|O|1|0|3|bm:3
+Hatchet Job|nb|O|2|0|3|bm:3
+Special Report|nb|O|2|0|3|bm:3
+C.I. Fund|we|S|1|0|3|bm:3
+Liquidation|we|O|1|0|3|bm:3
+Weyland Consortium: Builder of Nations|we|I|0|0|1|bm:3|40|12
+Financial Collapse|nc|O|0|0|3|bm:3
+Prisec|nc|U|0|0|3|bm:3
+Obelus|an|H|3|0|3|es:3
+Black Orchestra|an|P|2|0|3|es:3
+Omar Keung: Conspiracy Theorist|an|I|0|0|1|es:3|45|12
+Peregrine|cr|P|2|0|3|es:3
+Houdini|sh|P|3|0|3|es:3
+Net Mercur|sh|R|3|0|3|es:3
+Find the Truth|ad|R|3|0|3|es:3
+First Responders|nr|R|0|0|3|es:3
+Fairchild 3.0|hb|C|3|0|3|es:3
+Ark Lockdown|hb|O|2|0|3|es:3
+Hellion Beta Test|hb|O|3|0|3|es:3
+Project Kusanagi|ji|A|0|0|3|es:3
+DNA Tracker|ji|C|3|0|3|es:3
+Jinteki: Potential Unleashed|ji|I|0|0|1|es:3|45|12
+Alexa Belsky|nb|S|2|0|3|es:3
+Observe and Destroy|nb|O|1|0|3|es:3
+Service Outage|nb|O|1|0|3|es:3
+BOOM!|we|O|3|0|3|es:3
+Door to Door|we|O|2|0|3|es:3
+Scarcity of Resources|nc|O|0|0|3|es:3
+En Passant|an|E|2|0|3|in:3,su21:3
+Frantic Coding|an|E|3|0|3|in:3
+The Gauntlet|cr|H|1|0|3|in:3
+Saker|cr|P|2|0|3|in:3
+Blockade Runner|cr|R|1|0|3|in:3
+Ele "Smoke" Scovak: Cynosure of the Net|sh|I|0|0|1|in:3|40|15
+Top Hat|sh|H|1|0|3|in:3
+Blackstone|sh|P|2|0|3|in:3
+Government Investigations|nr|E|0|0|3|in:3
+Citadel Sanctuary|nr|R|0|0|3|in:3
+Wetwork Refit|hb|O|2|0|3|in:3
+Haas-Bioroid: Architects of Tomorrow|hb|I|0|0|1|in:3,su21:1|45|12
+Fumiko Yamamori|ji|S|2|0|3|in:3
+Hasty Relocation|ji|O|2|0|3|in:3
+Data Ward|nb|C|3|0|3|in:3
+Drone Screen|nb|U|2|0|3|in:3
+Chief Slee|we|S|3|0|3|in:3
+Bulwark|we|C|3|0|3|in:3
+Best Defense|nc|O|0|0|3|in:3
+Preemptive Action|nc|O|0|0|3|in:3
+MKUltra|an|P|2|0|3|ml:3
+On the Lam|cr|E|2|0|3|ml:3
+Cold Read|sh|E|1|0|3|ml:3
+Equivocation|sh|P|3|0|3|ml:3
+Misdirection|sh|P|2|0|3|ml:3
+Reaver|ap|P|4|0|3|ml:3
+Interdiction|nr|E|0|0|3|ml:3
+Baba Yaga|nr|P|2|0|3|ml:3
+Fairchild|hb|C|5|0|3|ml:3
+Friends in High Places|hb|O|1|0|3|ml:3
+Manta Grid|hb|U|2|0|3|ml:3
+Mind Game|ji|C|3|0|3|ml:3
+Nihongai Grid|ji|U|2|0|3|ml:3
+IP Block|nb|C|1|0|3|ml:3
+Thoth|nb|C|3|0|3|ml:3
+Anson Rose|we|S|1|0|3|ml:3
+Mausolus|we|C|3|0|3|ml:3
+Sapper|we|C|2|0|3|ml:3
+Show of Force|nc|A|0|2|3|ml:3
+Enforced Curfew|nc|O|0|0|3|ml:3
+Şifr|an|H|1|0|3|qu:3
+Sūnya|an|P|3|0|3|qu:3
+Recon Drone|cr|H|3|0|3|qu:3
+Tapwrm|cr|P|2|0|3|qu:3
+Tracker|cr|P|2|0|3|qu:3
+Aaron Marrón|cr|R|2|0|3|qu:3
+Encore|sh|E|4|0|3|qu:3
+Fawkes|sh|P|2|0|3|qu:3
+Peace in Our Time|nr|E|1|0|3|qu:3
+Sensor Net Activation|hb|A|0|1|3|qu:3
+Violet Level Clearance|hb|O|3|0|3|qu:3
+Chiyashi|ji|C|2|0|3|qu:3
+Psychokinesis|ji|O|2|0|3|qu:3
+Net Quarantine|nb|A|0|2|3|qu:3
+Herald|nb|C|2|0|3|qu:3
+Veritas|we|C|3|0|3|qu:3
+Bryan Stinson|we|U|3|0|3|qu:3
+NASX|nc|S|0|0|3|qu:3
+Macrophage|nc|C|0|0|3|qu:3
+Tribunal|nc|C|0|0|3|qu:3
+Pushing the Envelope|an|E|2|0|3|dc:3
+Maw|an|H|3|0|3|dc:3
+The Archivist|an|R|4|0|3|dc:3
+Exploit|cr|E|2|0|3|dc:3
+Spot the Prey|cr|E|2|0|3|dc:3
+Bio-Modeled Network|sh|R|2|0|3|dc:3
+Network Exchange|sh|R|2|0|3|dc:3
+Mad Dash|nr|E|0|0|3|dc:3
+NEXT Wave 2|hb|A|0|2|3|dc:3
+Zed 2.0|hb|C|3|0|3|dc:3
+Defense Construct|hb|U|3|0|3|dc:3
+Synth DNA Modification|ji|S|1|0|3|dc:3
+Kakugo|ji|C|3|0|3|dc:3
+Net Analytics|nb|S|1|0|3|dc:3
+SYNC BRE|nb|C|3|0|3|dc:3
+Jemison Astronautics: Sacrifice. Audacity. Success.|we|I|0|0|1|dc:3|45|15
+Quarantine System|we|S|4|0|3|dc:3
+Oberth Protocol|we|U|4|0|3|dc:3
+Khondi Plaza|nc|U|0|0|3|dc:3
+Signal Jamming|nc|U|0|0|3|dc:3
+Severnius Stim Implant|an|H|4|0|3|so:3
+Clan Vengeance|an|R|4|0|3|so:3
+Counter Surveillance|an|R|3|0|3|so:3
+Möbius|cr|E|1|0|3|so:3
+Los: Data Hijacker|cr|I|0|0|1|so:3|45|15
+System Seizure|sh|E|1|0|3|so:3
+Customized Secretary|sh|P|2|0|3|so:3
+Build Script|nr|E|1|0|3|so:3
+Seidr Adaptive Barrier|hb|C|1|0|3|so:3
+Nerine 2.0|hb|C|3|0|3|so:3
+Load Testing|hb|O|5|0|3|so:3
+Bloom|ji|C|2|0|3|so:3
+Replanting|ji|O|3|0|3|so:3
+CPC Generator|nb|S|3|0|3|so:3
+Free Lunch|nb|C|3|0|3|so:3
+MCA Informant|nb|O|2|0|3|so:3
+Clyde Van Rite|we|S|2|0|3|so:3
+Watchtower|we|C|3|0|3|so:3
+Sacrifice|we|O|1|0|3|so:3
+Self-Adapting Code Wall|nc|C|0|0|3|so:3
+Steve Cambridge: Master Grifter|cr|I|0|0|1|td:1,su21:1|45|15
+Brute-Force-Hack|cr|E|3|0|3|td:3
+Spear Phishing|cr|E|3|0|3|td:3,sc19:1
+SYN Attack|cr|E|3|0|3|td:3
+Polyhistor|cr|H|4|0|3|td:3
+Abagnale|cr|P|2|0|3|td:3,sc19:3,su21:3
+Lustig|cr|P|3|0|3|td:3
+Demara|cr|P|2|0|3|td:3,sc19:2
+Mammon|cr|P|2|0|3|td:3
+Charlatan|cr|R|4|0|3|td:3
+Maxwell James|cr|R|1|0|3|td:3
+Ayla “Bios” Rahim: Simulant Specialist|sh|I|0|0|1|td:1,su21:1|45|15
+Careful Planning|sh|E|4|0|3|td:3
+Deep Data Mining|sh|E|4|0|3|td:3
+LLDS Memory Diamond|sh|H|1|0|3|td:3
+Ubax|sh|H|3|0|3|td:3
+Adept|sh|P|3|0|3|td:3
+Savant|sh|P|3|0|3|td:3
+Egret|sh|P|2|0|3|td:3,su21:3
+Dhegdheer|sh|P|2|0|3|td:3
+Levy Advanced Research Lab|sh|R|2|0|3|td:3
+Laguna Velasco District|sh|R|2|0|3|td:3
+Process Automation|nr|E|1|0|3|td:3
+Officer Frank|nr|R|0|0|3|td:3
+Dean Lister|nr|R|0|0|3|td:3
+Biometric Spoofing|nr|R|0|0|3|td:3
+The Shadow Net|nr|R|0|0|3|td:3
+Seidr Laboratories: Destiny Defined|hb|I|0|0|1|td:1,sc19:1|45|15
+Brain Rewiring|hb|A|0|1|3|td:3
+Elective Upgrade|hb|A|0|3|3|td:3
+Successful Field Test|hb|A|0|2|3|td:3,sc19:2
+Estelle Moon|hb|S|2|0|3|td:3
+Marilyn Campaign|hb|S|1|0|3|td:3,sc19:2,su21:3
+Eli 2.0|hb|C|2|0|3|td:3
+Executive Functioning|hb|C|3|0|3|td:3
+Holmegaard|hb|C|2|0|3|td:3
+Tapestry|hb|C|1|0|3|td:3
+Ultraviolet Clearance|hb|O|4|0|3|td:3
+Black Level Clearance|hb|U|5|0|3|td:3
+Mason Bellamy|hb|U|3|0|3|td:3,sc19:1
+Skorpios Defense Systems: Persuasive Power|we|I|0|0|1|td:1|40|15
+Armored Servers|we|A|0|2|3|td:3
+Illicit Sales|we|A|0|1|3|td:3
+Graft|we|A|0|3|3|td:3
+Illegal Arms Factory|we|S|2|0|3|td:3
+Mr. Stone|we|S|4|0|3|td:3
+Bloodletter|we|C|2|0|3|td:3
+Colossus|we|C|2|0|3|td:3,ur:3
+Hailstorm|we|C|4|0|3|td:3
+Hortum|we|C|2|0|3|td:3,sc19:1,su21:3
+Hunter Seeker|we|O|2|0|3|td:3
+K. P. Lynn|we|U|2|0|3|td:3
+Paper Trail|nc|A|0|2|3|td:3,sc19:2
+Honeyfarm|nc|S|0|0|3|td:3
+Long-Term Investment|nc|S|0|0|3|td:3
+Weir|nc|C|0|0|3|td:3
+IPO|nc|O|0|0|3|td:3,sc19:2
+Evidence Collection|nc|A|0|2|3|tdc:3
+Evidence Collection 2|nc|A|0|2|3|tdc:3
+Evidence Collection 3|nc|A|0|2|3|tdc:3
+Evidence Collection 4|nc|A|0|2|3|tdc:3
+Investigator Inez Delgado A|nc|S|0|0|3|tdc:3
+Investigator Inez Delgado A 2|nc|S|0|0|3|tdc:3
+Lt. Todachine|nc|S|0|0|3|tdc:3
+Lt. Todachine 2|nc|S|0|0|3|tdc:3
+Trojan|nc|S|0|0|3|tdc:3
+Security Leak|nr|E|0|0|3|tdc:1
+Machicolation A|nc|C|0|0|3|tdc:3
+Machicolation B|nc|C|0|0|3|tdc:3
+Corporate Oversight A|nc|A|0|0|3|tdc:3
+Corporate Oversight B|nc|A|0|0|3|tdc:3
+Investigator Inez Delgado|nr|R|0|0|3|tdc:3
+Investigator Inez Delgado 2|nr|R|0|0|3|tdc:3
+Investigator Inez Delgado 3|nr|R|0|0|3|tdc:3
+Investigator Inez Delgado 4|nr|R|0|0|3|tdc:3
+Surveillance Network Key|nr|P|0|0|3|tdc:3
+Surveillance Network Key 2|nr|P|0|0|3|tdc:3
+BMI Buffer|nr|H|0|0|3|tdc:3
+BMI Buffer 2|nr|H|0|0|3|tdc:3
+Shadow Team|nr|R|0|0|3|tdc:3
+Net Watchlist|nc|O|0|0|3|tdc:1
+The Masque A|nr|R|0|0|3|tdc:3
+The Masque B|nr|R|0|0|3|tdc:3
+Sneakdoor Prime A|nr|P|0|0|3|tdc:3
+Sneakdoor Prime B|nr|P|0|0|3|tdc:3
+Berserker|an|P|3|0|3|eas:3
+Persephone|an|P|3|0|3|eas:3
+Rubicon Switch|cr|H|3|0|3|eas:3
+Aeneas Informant|cr|R|1|0|3|eas:3
+Rosetta 2.0|cr|R|4|0|3|eas:3
+Adjusted Matrix|sh|H|2|0|3|eas:3
+Dedicated Processor|sh|H|3|0|3|eas:3
+Inversificator|sh|P|3|0|3|eas:3
+Dadiana Chacon|nr|R|0|0|3|eas:3
+NEXT Opal|hb|C|1|0|3|eas:3
+Bioroid Work Crew|hb|S|4|0|3|eas:3
+AgInfusion: New Miracles for a New World|ji|I|0|0|1|eas:3|45|17
+Bamboo Dome|ji|U|3|0|3|eas:3
+Ben Musashi|ji|U|2|0|3|eas:3
+Authenticator|nb|C|1|0|3|eas:3
+Henry Phillips|nb|U|1|0|3|eas:3
+Battlement|we|C|4|0|3|eas:3
+Audacity|we|O|4|0|3|eas:3
+Red Planet Couriers|we|O|4|0|3|eas:3
+Owl|nc|C|0|0|3|eas:3
+Alice Merchant: Clan Agitator|an|I|0|0|1|baw:3|50|15
+Jarogniew Mercs|an|R|2|0|3|baw:3
+Māui|cr|H|2|0|3|baw:3
+Bug Out Bag|cr|R|2|0|3|baw:3
+Keros Mcintyre|cr|R|3|0|3|baw:3
+Daredevil|sh|H|1|0|3|baw:3
+Mass-Driver|sh|P|3|0|3|baw:3
+Warroid Tracker|hb|U|2|0|3|baw:3
+Loki|hb|C|5|0|3|baw:3
+Obokata Protocol|ji|A|0|3|3|baw:3
+Mirāju|ji|C|2|0|3|baw:3
+Shipment from Tennin|ji|O|3|0|3|baw:3
+Escalate Vitriol|nb|A|0|2|3|baw:3
+Reeducation|nb|A|0|3|3|baw:3
+Traffic Analyzer|nb|U|1|0|3|baw:3
+Meteor Mining|we|A|0|2|3|baw:3
+Standoff|we|A|0|0|3|baw:3
+Success|we|O|2|0|3|baw:3
+Whampoa Reclamation|nc|S|2|0|3|baw:3
+Mass Commercialization|nc|O|0|0|3|baw:3
+Mars for Martians|an|E|1|0|3|fm:3
+God of War|an|P|3|0|3|fm:3
+Leave No Trace|cr|E|3|0|3|fm:3
+Rip Deal|cr|E|1|0|3|fm:3
+Flashbang|cr|P|3|0|3|fm:3
+Lean and Mean|sh|E|1|0|3|fm:3
+Maven|sh|P|3|0|3|fm:3
+Na'Not'K|sh|P|1|0|3|fm:3
+Bloo Moose|nr|R|0|0|3|fm:3
+O₂ Shortage|hb|O|2|0|3|fm:3
+Helheim Servers|hb|U|1|0|3|fm:3
+Mandatory Seed Replacement|ji|A|0|2|3|fm:3
+Water Monopoly|ji|A|0|1|3|fm:3
+Metamorph|ji|C|3|0|3|fm:3
+Data Loop|nb|C|2|0|3|fm:3
+Biased Reporting|nb|O|3|0|3|fm:3
+Open Forum|we|S|1|0|3|fm:3
+Tithonium|we|C|2|0|3|fm:3
+Transparency Initiative|we|O|4|0|3|fm:3
+Rover Algorithm|nc|O|0|0|3|fm:3
+Mining Accident|an|E|2|0|3|cd:3
+Respirocytes|an|H|3|0|3|cd:3
+Salvaged Vanadis Armory|an|R|3|0|3|cd:3
+Aumakua|cr|P|1|0|3|cd:3
+Caldera|cr|R|1|0|3|cd:3
+Diana's Hunt|sh|E|4|0|3|cd:3
+Reshape|sh|E|4|0|3|cd:3
+Dummy Box|sh|R|2|0|3|cd:3
+Corporate Defector|nr|R|0|0|3|cd:3
+CFC Excavation Contract|hb|A|0|2|3|cd:3
+MCA Austerity Policy|hb|S|3|0|3|cd:3
+Restore|hb|O|3|0|3|cd:3
+Breached Dome|ji|S|2|0|3|cd:3
+Sand Storm|ji|C|3|0|3|cd:3
+AR-Enhanced Security|nb|A|0|1|3|cd:3
+Rolling Brownout|nb|O|1|0|3|cd:3
+Threat Level Alpha|nb|O|2|0|3|cd:3
+Priority Construction|we|O|1|0|3|cd:3
+Fractal Threat Matrix|we|U|3|0|3|cd:3
+Conundrum|nc|C|0|0|3|cd:3
+By Any Means|an|E|5|0|3|ss:3
+Yusuf|an|P|2|0|3|ss:3
+Zamba|cr|H|3|0|3|ss:3
+Puffer|cr|P|4|0|3|ss:3
+Lewi Guilherme|cr|R|4|0|3|ss:3
+Cyberdelia|sh|H|3|0|3|ss:3
+Upya|sh|P|3|0|3|ss:3
+Assimilator|ap|R|5|0|3|ss:3
+Asa Group: Security Through Vigilance|hb|I|0|0|1|ss:3|45|15
+Ikawah Project|hb|A|0|3|3|ss:3
+Najja 1.0|hb|C|2|0|3|ss:3
+Gene Splicer|ji|S|2|0|3|ss:3
+Mganga|ji|C|2|0|3|ss:3
+Genotyping|ji|O|2|0|3|ss:3
+Echo Chamber|nb|S|4|0|3|ss:3
+Self-Growth Program|nb|O|3|0|3|ss:3
+Calibration Testing|nb|U|3|0|3|ss:3
+Urban Renewal|we|S|4|0|3|ss:3
+Wake Up Call|we|O|3|0|3|ss:3
+Reconstruction Contract|we|S|4|0|3|ss:3
+Acacia|an|H|1|0|3|dtwn:3
+Plague|an|P|2|0|3|dtwn:3
+Credit Kiting|cr|E|3|0|3|dtwn:3
+Wari|cr|P|4|0|3|dtwn:3
+Kabonesa Wu: Netspace Thrillseeker|sh|I|0|0|1|dtwn:3|45|15
+Takobi|sh|P|3|0|3|dtwn:3
+Kongamato|sh|R|1|0|3|dtwn:3
+Emergent Creativity|ad|E|5|0|3|dtwn:3
+RNG Key|nr|P|0|0|3|dtwn:3
+Nightdancer|hb|C|3|0|3|dtwn:3
+Jinja City Grid|hb|U|2|0|3|dtwn:3
+Aimor|ji|C|2|0|3|dtwn:3
+Bacterial Programming|ji|A|0|3|3|dtwn:3
+Jua|nb|C|2|0|3|dtwn:3
+Threat Assessment|nb|O|3|0|3|dtwn:3
+Economic Warfare|we|O|2|0|3|dtwn:3
+Forced Connection|we|U|2|0|3|dtwn:3
+SSL Endorsement|nc|A|0|3|3|dtwn:3
+NGO Front|nc|S|0|0|3|dtwn:3
+Distract the Masses|nc|O|0|0|3|dtwn:3
+eXer|an|P|3|0|3|cotc:3
+Friday Chip|an|H|2|0|3|cotc:3
+Crypt|an|R|1|0|3|cotc:3
+Corporate "Grant"|cr|E|3|0|3|cotc:3
+No One Home|cr|R|1|0|3|cotc:3
+Marathon|sh|E|5|0|3|cotc:3
+Gbahali|sh|R|1|0|3|cotc:3
+White Hat|su|E|5|0|3|cotc:3
+Kuwinda K4H1U3|hb|S|4|0|3|cotc:3
+NEXT Sapphire|hb|C|3|0|3|cotc:3
+Anansi|ji|C|4|0|3|cotc:3
+Code Replicator|ji|U|2|0|3|cotc:3
+Reverse Infection|ji|O|1|0|3|cotc:3
+Azmari EdTech: Shaping the Future|nb|I|0|0|1|cotc:3|40|15
+Degree Mill|nb|A|0|3|3|cotc:3
+Personalized Portal|nb|S|2|0|3|cotc:3
+Armed Intimidation|we|A|0|2|3|cotc:3
+Death and Taxes|we|O|3|0|3|cotc:3
+Trojan Horse|we|O|3|0|3|cotc:3
+TechnoCo|nc|S|0|0|3|cotc:3
+Glut Cipher|an|E|4|0|3|tdatd:3
+Knobkierie|an|H|3|0|3|tdatd:3
+419: Amoral Scammer|cr|I|0|0|1|tdatd:3|45|15
+Falsified Credentials|cr|E|2|0|3|tdatd:3
+Rogue Trading|cr|R|2|0|3|tdatd:3
+Because I Can|sh|E|1|0|3|tdatd:3
+Nyashia|sh|P|3|0|3|tdatd:3
+Consume|ap|P|5|0|3|tdatd:3
+Malia Z0L0K4|hb|S|1|0|3|tdatd:3
+Kill Switch|hb|O|5|0|3|tdatd:3
+Tempus|hb|U|3|0|3|tdatd:3
+Bio Vault|ji|U|2|0|3|tdatd:3
+Sadaka|ji|C|2|0|3|tdatd:3
+Endless EULA|nb|C|2|0|3|tdatd:3
+Sandman|nb|C|3|0|3|tdatd:3
+Amani Senai|nb|S|4|0|3|tdatd:3
+SSO Industries: Fueling Innovation|we|I|0|0|1|tdatd:3|45|15
+City Works Project|we|A|0|3|3|tdatd:3
+Oduduwa|we|C|5|0|3|tdatd:3
+Rashida Jaheem|nc|S|0|0|3|tdatd:3
+Freedom Khumalo: Crypto-Anarchist|an|I|0|0|1|win:3|45|15
+Trypano|an|P|3|0|3|win:3
+Contaminate|an|E|1|0|3|win:3
+Embezzle|cr|E|3|0|3|win:3
+Slipstream|cr|R|2|0|3|win:3
+Laamb|sh|P|2|0|3|win:3
+Gebrselassie|sh|H|4|0|3|win:3
+Compile|sh|E|3|0|3|win:3
+Logic Bomb|ad|R|5|0|3|win:3
+Jackpot!|nr|R|0|0|3|win:3
+Remote Enforcement|hb|A|0|2|3|win:3
+Kamali 1.0|hb|C|4|0|3|win:3
+Warden Fatuma|hb|S|2|0|3|win:3
+Viral Weaponization|ji|A|0|2|3|win:3
+Envelope|ji|C|2|0|3|win:3
+Mwanza City Grid|ji|U|1|0|3|win:3
+Standard Procedure|nb|O|2|0|3|win:3
+Intake|nb|U|3|0|3|win:3
+Masvingo|we|C|2|0|3|win:3
+Overseer Matrix|we|U|4|0|3|win:3
+Zer0|an|H|3|0|3|ka:3
+Musaazi|an|P|2|0|3|ka:3
+Hippo|an|H|5|0|3|ka:3
+Amina|cr|P|4|0|3|ka:3
+Diversion of Funds|cr|E|5|0|3|ka:3
+PAD Tap|cr|R|1|0|3|ka:3
+Reclaim|sh|R|2|0|3|ka:3
+Engolo|sh|P|4|0|3|ka:3
+Flame-out|sh|H|3|0|3|ka:3
+Black Hat|su|E|5|0|3|ka:3
+Kasi String|nr|R|0|0|3|ka:3
+NEXT Diamond|hb|C|4|0|3|ka:3
+Riot Suppression|hb|O|4|0|3|ka:3
+Mti Mwekundu: Life Improved|ji|I|0|0|1|ka:3|45|15
+Mlinzi|ji|C|3|0|3|ka:3
+Better Citizen Program|nb|A|0|2|3|ka:3
+Market Forces|nb|O|3|0|3|ka:3
+Surveyor|we|C|2|0|3|ka:3
+High-Profile Target|we|O|5|0|3|ka:3
+False Flag|we|S|2|0|3|ka:3
+Nathaniel "Gnat" Hall: One-of-a-Kind|an|I|0|0|1|rar:1|40|15
+Divide and Conquer|an|E|4|0|3|rar:3
+Guinea Pig|an|E|3|0|3|rar:3
+Patchwork|an|H|3|0|3|rar:3,sc19:2
+Hijacked Router|an|H|2|0|3|rar:3
+Cradle|an|P|3|0|3|rar:3
+District 99|an|R|3|0|3|rar:3
+Liza Talking Thunder: Prominent Legislator|cr|I|0|0|1|rar:1|50|15
+Hot Pursuit|cr|E|2|0|3|rar:3
+Paragon|cr|H|2|0|3|rar:3,sc19:2
+Bankroll|cr|P|2|0|3|rar:3
+Tycoon|cr|P|2|0|3|rar:3
+Thunder Art Gallery|cr|R|2|0|3|rar:3
+Miss Bones|cr|R|2|0|3|rar:3
+Akiko Nisei: Head Case|sh|I|0|0|1|rar:1|45|12
+Insight|sh|E|2|0|3|rar:3
+Mind's Eye|sh|H|3|0|3|rar:3
+Mâché|sh|H|3|0|3|rar:3
+Ika|sh|P|2|0|3|rar:3
+Kyuban|sh|P|1|0|3|rar:3
+Psych Mike|sh|R|4|0|3|rar:3
+Algernon|ad|P|5|0|3|rar:3
+Reboot|ap|E|5|0|3|rar:3
+Office Supplies|su|E|3|0|3|rar:3
+DJ Fenris|nr|R|1|0|1|rar:1
+Sportsmetal: Go Big or Go Home|hb|I|0|0|1|rar:1|45|15
+Hyperloop Extension|hb|A|0|1|3|rar:3
+Meridian|hb|C|3|0|3|rar:3
+Gatekeeper|hb|C|2|0|3|rar:3
+Divert Power|hb|O|1|0|3|rar:3
+Fast Break|hb|O|3|0|3|rar:3
+Game Changer|hb|O|5|0|3|rar:3
+Giordano Memorial Field|hb|U|2|0|3|rar:3
+Saraswati Mnemonics: Endless Exploration|ji|I|0|0|1|rar:1|45|15
+Jumon|ji|A|0|2|3|rar:3
+API-S Keeper Isobel|ji|S|2|0|3|rar:3
+Neurostasis|ji|S|2|0|3|rar:3
+Otoroshi|ji|C|2|0|3|rar:3
+Thimblerig|ji|C|1|0|3|rar:3
+Hangeki|ji|O|2|0|3|rar:3
+Daruma|ji|U|3|0|3|rar:3
+Acme Consulting: The Truth You Need|nb|I|0|0|1|rar:1|45|15
+Fly on the Wall|nb|A|0|1|3|rar:3
+SIU|nb|S|3|0|3|rar:3
+Peeping Tom|nb|C|3|0|3|rar:3
+Hydra|nb|C|4|0|3|rar:3
+Eavesdrop|nb|O|2|0|3|rar:3
+Attitude Adjustment|nb|O|2|0|3|rar:3
+Arella Salvatore|nb|U|3|0|3|rar:3
+The Outfit: Family Owned and Operated|we|I|0|0|1|rar:1|45|15
+Broad Daylight|we|A|0|2|3|rar:3
+Drudge Work|we|S|2|0|3|rar:3
+Blockchain|we|C|4|0|3|rar:3
+Formicary|we|C|2|0|3|rar:3
+Building Blocks|we|O|4|0|3|rar:3
+Too Big to Fail|we|O|4|0|3|rar:3
+Under the Bus|we|O|3|0|3|rar:3
+Lady Liberty|nc|S|0|0|1|rar:1
+Labor Rights|an|E|2|0|3|mo:3,mor:3
+Embolus|ji|U|1|0|3|mo:3,mor:3
+Crowdfunding|cr|R|3|0|3|mo:3,mor:3
+Timely Public Release|nc|A|0|2|3|mo:3,mor:3
+Slot Machine|nb|C|1|0|3|mo:3,mor:3
+Border Control|we|C|3|0|3|mo:3,mor:3
+Watch the World Burn|nr|E|1|0|1|mo:1
+Hired Help|nc|U|1|0|1|mo:1
+Cyber Bureau: Keeping the Peace|nc|I|0|0|1|napd:1|40|99
+Isolation|an|E|1|0|3|df:3
+Demolisher|an|H|2|0|3|df:3
+Chisel|an|P|4|0|3|df:3
+Stargate|an|P|3|0|3|df:3
+Utae|an|P|2|0|3|df:3
+Climactic Showdown|an|R|5|0|3|df:3
+Fencer Fueno|an|R|1|0|3|df:3
+The Nihilist|an|R|5|0|3|df:3
+Trickster Taka|an|R|3|0|3|df:3
+Az McCaffrey: Mechanical Prodigy|cr|I|0|0|1|df:1|45|15
+Always Have a Backup Plan|cr|E|3|0|3|df:3
+Blueberry!™ Diesel|cr|E|2|0|3|df:3
+Flip Switch|cr|H|1|0|3|df:3
+Lucky Charm|cr|H|2|0|3|df:3
+Masterwork (v37)|cr|H|4|0|3|df:3
+Bukhgalter|cr|P|4|0|3|df:3
+“Baklan” Bochkin|cr|R|3|0|3|df:3
+The Class Act|cr|R|5|0|3|df:3
+Lat: Ethical Freelancer|sh|I|0|0|1|df:1|45|15
+In the Groove|sh|E|4|0|3|df:3
+Khusyuk|sh|E|2|0|3|df:3
+Spec Work|sh|E|1|0|3|df:3
+Supercorridor|sh|H|2|0|3|df:3
+Gauss|sh|P|2|0|3|df:3
+Pelangi|sh|P|3|0|3|df:3
+Rezeki|sh|P|1|0|3|df:3
+The Artist|sh|R|5|0|3|df:3
+Direct Access|nr|E|1|0|3|df:3
+Rejig|nr|E|0|0|3|df:3
+Whistleblower|nr|R|1|0|3|df:3
+MirrorMorph: Endless Iteration|hb|I|0|0|1|df:1|45|15
+Architect Deployment Test|hb|A|0|2|3|df:3
+Calvin B4L3Y|hb|S|1|0|3|df:3
+Nanoetching Matrix|hb|S|2|0|3|df:3
+Hagen|hb|C|3|0|3|df:3
+Fully Operational|hb|O|3|0|3|df:3
+Red Level Clearance|hb|O|2|0|3|df:3
+Cold Site Server|hb|U|3|0|3|df:3
+Hyoubu Institute: Absolute Clarity|ji|I|0|0|1|df:1|45|15
+Project Yagi-Uda|ji|A|0|2|3|df:3
+Sting!|ji|A|0|1|3|df:3
+Public Health Portal|ji|S|1|0|3|df:3
+Storgotic Resonator|ji|S|2|0|3|df:3
+Saisentan|ji|C|3|0|3|df:3
+Complete Image|ji|O|4|0|3|df:3
+Letheia Nisei|ji|U|3|0|3|df:3
+Remastered Edition|nb|A|0|2|3|df:3
+Daily Quest|nb|S|3|0|3|df:3
+Tiered Subscription|nb|S|1|0|3|df:3
+Congratulations!|nb|C|2|0|3|df:3
+Loot Box|nb|C|1|0|3|df:3
+Focus Group|nb|O|3|0|3|df:3
+Game Over|nb|O|3|0|3|df:3
+Increased Drop Rates|nb|U|1|0|3|df:3
+Divested Trust|we|A|0|1|3|df:3
+SDS Drone Deployment|we|A|0|3|3|df:3
+Roughneck Repair Squad|we|S|1|0|3|df:3
+Afshar|we|C|2|0|3|df:3
+Sandstone|we|C|2|0|3|df:3
+Trebuchet|we|C|3|0|3|df:3
+Secure and Protect|we|O|3|0|3|df:3
+Reduced Service|we|U|3|0|3|df:3
+Vulnerability Audit|nc|A|1|3|3|df:3
+CSR Campaign|nc|S|0|0|3|df:3
+Rime|nc|C|0|0|3|df:3
+Hoshiko Shiro: Untold Protagonist|an|I|0|0|1|ur:1|45|15
+Moshing|an|E|3|0|3|ur:3
+Devil Charm|an|H|2|0|3|ur:3
+Gachapon|an|H|2|0|3|ur:3
+Keiko|an|H|3|0|3|ur:3
+Odore|an|P|2|0|3|ur:3
+Mystic Maemi|an|R|2|0|3|urbp:3,ur:3
+Paladin Poemu|an|R|3|0|3|ur:3
+Bravado|cr|E|3|0|3|ur:3
+Boomerang|cr|H|2|0|3|ur:3
+Mu Safecracker|cr|H|3|0|3|ur:3
+Prognostic Q-Loop|cr|H|3|0|3|ur:3
+Swift|cr|H|2|0|3|urbp:3,ur:3
+Afterimage|cr|P|3|0|3|ur:3
+Makler|cr|P|2|0|3|ur:3
+Penumbral Toolkit|cr|R|2|0|3|ur:3
+The Back|cr|R|4|0|3|ur:3
+Harmony AR Therapy|sh|E|3|0|3|ur:3
+Aniccam|sh|H|3|0|3|ur:3
+Simulchip|sh|H|2|0|3|ur:3
+Cordyceps|sh|P|4|0|3|ur:3
+Euler|sh|P|3|0|3|ur:3
+Mantle|sh|P|2|0|3|ur:3
+Penrose|sh|P|2|0|3|ur:3
+Cybertrooper Talut|sh|R|2|0|3|urbp:3,ur:3
+Pauleʼs Café|sh|R|4|0|3|ur:3
+Buffer Drive|nr|H|1|0|3|ur:3
+DreamNet|nr|R|0|0|3|ur:3
+Megaprix Qualifier|hb|A|0|1|3|urbp:3,ur:3
+Project Vacheron|hb|A|0|3|3|ur:3
+Bass CH1R180G4|hb|S|3|0|3|ur:3
+Vaporframe Fabricator|hb|S|3|0|3|ur:3
+Drafter|hb|C|2|0|3|ur:3
+Týr|hb|C|5|0|3|ur:3
+NEXT Activation Command|hb|O|3|0|3|ur:3
+Scapenet|hb|O|2|0|3|ur:3
+Tranquility Home Grid|hb|U|2|0|3|ur:3
+Flower Sermon|ji|A|0|2|3|ur:3
+Prāna Condenser|ji|S|3|0|3|ur:3
+Engram Flush|ji|C|1|0|3|ur:3
+Konjin|ji|C|3|0|3|ur:3
+Hyoubu Precog Manifold|ji|O|3|0|3|ur:3
+Kakurenbo|ji|O|3|0|3|ur:3
+La Costa Grid|ji|U|3|0|3|urbp:3,ur:3
+GameNET: Where Dreams are Real|nb|I|0|0|1|ur:1|45|17
+Bellona|nb|A|0|3|3|ur:3
+F2P|nb|C|2|0|3|ur:3
+Gold Farmer|nb|C|3|0|3|ur:3
+Digital Rights Management|nb|O|1|0|3|urbp:3,ur:3
+SYNC Rerouting|nb|O|3|0|3|ur:3
+Ganked!|nb|U|2|0|3|ur:3
+Earth Station: SEA Headquarters|we|I|0|0|1|ur:1|45|15
+Transport Monopoly|we|A|0|2|3|ur:3
+Wall to Wall|we|S|3|0|3|ur:3
+Akhet|we|C|2|0|3|ur:3
+Winchester|we|C|4|0|3|ur:3
+Argus Crackdown|we|O|3|0|3|ur:3
+Cayambe Grid|we|U|3|0|3|urbp:3,ur:3
+Cyberdex Sandbox|nc|A|0|2|3|ur:3
+NAPD Cordon|nc|O|0|0|3|ur:3
+René “Loup” Arcemont: Party Animal|an|I|0|0|1|sg:1|40|15
+Wildcat Strike|an|E|1|0|3|sg:3
+Carnivore|an|H|3|0|3|sg:3
+Botulus|an|P|3|0|3|sg:3
+Buzzsaw|an|P|1|0|3|sg:3
+Cleaver|an|P|2|0|3|sg:3
+Fermenter|an|P|2|0|3|sg:3
+Leech|an|P|1|0|3|sg:3
+Cookbook|an|R|3|0|3|sg:3
+Zahya Sadeghi: Versatile Smuggler|cr|I|0|0|1|sg:1|40|15
+Mutual Favor|cr|E|3|0|3|sg:3
+Tread Lightly|cr|E|1|0|3|sg:3
+Docklands Pass|cr|H|2|0|3|sg:3
+Pennyshaver|cr|H|3|0|3|sg:3
+Carmen|cr|P|2|0|3|sg:3
+Marjanah|cr|P|1|0|3|sg:3
+Tranquilizer|cr|P|3|0|3|sg:3
+Red Team|cr|R|2|0|3|sg:3
+Tāo Salonga: Telepresence Magician|sh|I|0|0|1|sg:1|40|15
+Creative Commission|sh|E|2|0|3|sg:3
+VRcation|sh|E|2|0|3|sg:3
+DZMZ Optimizer|sh|H|2|0|3|sg:3
+Pantograph|sh|H|3|0|3|sg:3
+Conduit|sh|P|4|0|3|sg:3
+Echelon|sh|P|1|0|3|sg:3
+Unity|sh|P|2|0|3|sg:3
+Telework Contract|sh|R|2|0|3|sg:3
+Jailbreak|nr|E|0|0|3|sg:3
+Overclock|nr|E|0|0|3|sg:3
+T400 Memory Diamond|nr|H|0|0|3|sg:3
+Mayfly|nr|P|0|0|3|sg:3
+Smartware Distributor|nr|R|0|0|3|sg:3
+Verbal Plasticity|nr|R|0|0|3|sg:3
+Haas-Bioroid: Precision Design|hb|I|0|0|1|sg:1|40|15
+Luminal Transubstantiation|hb|A|0|2|1|sg:1
+Nico Campaign|hb|S|2|0|3|sg:3
+Ansel 1.0|hb|C|3|0|3|sg:3
+Brân 1.0|hb|C|2|0|3|sg:3
+Seamless Launch|hb|O|2|0|3|sg:3
+Sprint|hb|O|1|0|3|sg:3
+Manegarm Skunkworks|hb|U|3|0|3|sg:3
+Jinteki: Restoring Humanity|ji|I|0|0|1|sg:1|40|15
+Longevity Serum|ji|A|0|2|1|sg:1
+Urtica Cipher|ji|S|2|0|3|sg:3
+Diviner|ji|C|2|0|3|sg:3
+Karunā|ji|C|2|0|3|sg:3
+Hansei Review|ji|O|1|0|3|sg:3
+Neurospike|ji|O|3|0|3|sg:3
+Anoetic Void|ji|U|4|0|3|sg:3
+NBN: Reality Plus|nb|I|0|0|1|sg:1|40|15
+Tomorrowʼs Headline|nb|A|0|2|1|sg:1
+Spin Doctor|nb|S|1|0|3|sg:3
+Funhouse|nb|C|2|0|3|sg:3
+Ping|nb|C|2|0|3|sg:3
+Predictive Planogram|nb|O|1|0|3|sg:3
+Public Trail|nb|O|2|0|3|sg:3
+AMAZE Amusements|nb|U|3|0|3|sg:3
+Weyland Consortium: Built to Last|we|I|0|0|1|sg:1|40|15
+Above the Law|we|A|0|2|1|sg:1
+Clearinghouse|we|S|3|0|3|sg:3
+Ballista|we|C|2|0|3|sg:3
+Pharos|we|C|3|0|3|sg:3
+Government Subsidy|we|O|1|0|3|sg:3
+Retribution|we|O|1|0|3|sg:3
+Malapert Data Vault|we|U|3|0|3|sg:3
+Offworld Office|nc|A|0|2|3|sg:3
+Orbital Superiority|nc|A|0|2|3|sg:3
+Send a Message|nc|A|0|3|3|sg:3
+Superconducting Hub|nc|A|0|1|3|sg:3
+Regolith Mining License|nc|S|0|0|3|sg:3
+Palisade|nc|C|0|0|3|sg:3
+Tithe|nc|C|0|0|3|sg:3
+Whitespace|nc|C|0|0|3|sg:3
+The Catalyst: Convention Breaker|nr|I|0|0|1|sg:1|30|99
+The Syndicate: Profit over Principle|nc|I|0|0|1|sg:1|30|99
+Light the Fire!|an|R|2|0|3|msbp:3,ms:3
+Revolver|cr|P|3|0|3|msbp:3,ms:3
+Deep Dive|sh|E|5|0|3|msbp:3,ms:3
+Hákarl 1.0|hb|C|3|0|3|msbp:3,ms:3
+Anemone|ji|C|2|0|3|msbp:3,ms:3
+Vladisibirsk City Grid|nb|U|4|0|3|msbp:3,ms:3
+Azef Protocol|we|A|0|2|3|msbp:3,ms:3
+Esâ Afontov: Eco-Insurrectionist|an|I|0|0|1|ms:1|45|15
+Chastushka|an|E|4|0|3|ms:3
+Running Hot|an|E|3|0|3|ms:3
+Steelskin Scarring|an|E|2|0|3|ms:3
+Ghosttongue|an|H|3|0|3|ms:3
+Marrow|an|H|2|0|3|ms:3
+Begemot|an|P|4|0|3|ms:3
+Avgustina Ivanovskaya|an|R|1|0|3|ms:3
+The Twinning|an|R|3|0|3|ms:3
+Nyusha "Sable" Sintashta: Symphonic Prodigy|cr|I|0|0|1|ms:1|45|15
+Carpe Diem|cr|E|2|0|3|ms:3
+Pinhole Threading|cr|E|1|0|3|ms:3
+PAN-Weave|cr|H|4|0|3|ms:3
+Virtuoso|cr|H|4|0|3|ms:3
+Cat's Cradle|cr|P|2|0|3|ms:3
+Cezve|cr|P|3|0|3|ms:3
+Backstitching|cr|R|2|0|3|ms:3
+No Free Lunch|cr|R|1|0|3|ms:3
+Captain Padma Isbister: Intrepid Explorer|sh|I|0|0|1|ms:1|45|15
+Into the Depths|sh|E|3|0|3|ms:3
+Rigging Up|sh|E|3|0|3|ms:3
+Endurance|sh|H|5|0|3|ms:3
+Hyperbaric|sh|P|3|0|3|ms:3
+Propeller|sh|P|2|0|3|ms:3
+Daeg, First Net-Cat|sh|R|2|0|3|ms:3
+Environmental Testing|sh|R|2|0|3|ms:3
+Stoneship Chart Room|sh|R|1|0|3|ms:3
+Élivágar Bifurcation|hb|A|0|1|3|ms:3
+Midnight-3 Arcology|hb|A|0|2|3|ms:3
+Refuge Campaign|hb|S|3|0|3|ms:3
+Trieste Model Bioroids|hb|S|2|0|3|ms:3
+Echo|hb|C|2|0|3|ms:3
+Wave|hb|C|1|0|3|ms:3
+Big Deal|hb|O|5|0|3|ms:3
+Blood in the Water|ji|A|0|2|3|ms:3
+Regenesis|ji|A|0|1|3|ms:3
+Bladderwort|ji|S|2|0|3|ms:3
+Moon Pool|ji|S|3|0|3|ms:3
+Bathynomus|ji|C|3|0|3|ms:3
+Ivik|ji|C|2|0|3|ms:3
+Mitosis|ji|O|4|0|3|ms:3
+Mavirus|ji|U|1|0|3|ms:3
+Pravdivost Consulting: Political Solutions|nb|I|0|0|1|ms:1|45|15
+Artificial Cryptocrash|nb|A|0|2|3|ms:3
+Chekist Scion|nb|S|2|0|3|ms:3
+Drago Ivanov|nb|S|4|0|3|ms:3
+Ubiquitous Vig|nb|S|2|0|3|ms:3
+Mestnichestvo|nb|C|2|0|3|ms:3
+Vasilisa|nb|C|2|0|3|ms:3
+Backroom Machinations|nb|O|2|0|3|ms:3
+Ob Superheavy Logistics: Extract. Export. Excel.|we|I|0|0|1|ms:1|45|15
+Svyatogor Excavator|we|S|1|0|3|ms:3
+Envelopment|we|C|3|0|3|ms:3
+Maskirovka|we|C|3|0|3|ms:3
+Stavka|we|C|2|0|3|ms:3
+Extract|we|O|2|0|3|ms:3
+Mutually Assured Destruction|we|O|4|0|3|ms:3
+Trust Operation|we|O|3|0|3|ms:3
+Finality|an|E|3|0|3|ph:3
+Katorga Breakout|an|E|3|0|3|ph:3
+Raindrops Cut Stone|an|E|3|0|3|ph:3
+Time Bomb|an|H|3|0|3|ph:3
+Abaasy|an|P|2|0|3|ph:3
+Hush|an|P|1|0|3|ph:3
+Nga|an|P|2|0|3|ph:3
+Num|an|P|3|0|3|ph:3
+Tsakhia "Bankhar" Gantulga|an|R|3|0|3|ph:3
+Concerto|cr|E|2|0|3|ph:3
+Reprise|cr|E|3|0|3|ph:3
+Poison Vial|cr|H|2|0|3|ph:3
+WAKE Implant v2A-JRJ|cr|H|3|0|3|ph:3
+Zenit Chip JZ-2MJ|cr|H|2|0|3|ph:3
+Tremolo|cr|P|1|0|3|ph:3
+Tunnel Vision|cr|P|3|0|3|ph:3
+Asmund Pudlat|cr|R|2|0|3|ph:3
+Info Bounty|cr|R|2|0|3|ph:3
+Spark of Inspiration|sh|E|3|0|3|ph:3
+Hippocampic Mechanocytes|sh|H|2|0|3|ph:3
+Basilar Synthgland 2KVJ|sh|H|3|0|3|ph:3
+Flux Capacitor|sh|P|2|0|3|ph:3
+Nanuq|sh|P|5|0|3|ph:3
+Orca|sh|P|2|0|3|ph:3
+K2CP Turbine|sh|P|4|0|3|ph:3
+World Tree|sh|P|4|0|3|ph:3
+Dr. Nuka Vrolyck|sh|R|2|0|3|ph:3
+Nova Initiumia: Catalyst & Impetus|nr|I|0|0|1|ph:1|40|99
+Matryoshka|nr|P|0|0|6|ph:6
+Thule Subsea: Safety Below|hb|I|0|0|1|ph:1|45|15
+Ontological Dependence|hb|A|0|2|3|ph:3
+Nightmare Archive|hb|S|4|0|3|ph:3
+Bloop|hb|C|2|0|3|ph:3
+Pulse|hb|C|2|0|3|ph:3
+Distributed Tracing|hb|O|4|0|3|ph:3
+Hypoxia|hb|O|3|0|3|ph:3
+Djupstad Grid|hb|U|4|0|3|ph:3
+Mr. Hendrik|hb|U|3|0|3|ph:3
+Issuaq Adaptics: Sustaining Diversity|ji|I|0|0|1|ph:1|45|15
+Hybrid Release|ji|A|0|1|3|ph:3
+Dr. Vientiane Keeling|ji|S|4|0|3|ph:3
+Reaper Function|ji|S|2|0|3|ph:3
+Hafrún|ji|C|2|0|3|ph:3
+Vampyronassa|ji|C|3|0|3|ph:3
+Simulation Reset|ji|O|3|0|3|ph:3
+Nanisivik Grid|ji|U|2|0|3|ph:3
+Freedom of Information|nb|A|0|2|3|ph:3
+Post-Truth Dividend|nb|A|0|1|3|ph:3
+Gaslight|nb|S|1|0|3|ph:3
+Vera Ivanovna Shuyskaya|nb|S|4|0|3|ph:3
+Klevetnik|nb|C|3|0|3|ph:3
+Unsmiling Tsarevna|nb|C|2|0|3|ph:3
+Nonequivalent Exchange|nb|O|2|0|3|ph:3
+Shipment from Vladisibirsk|nb|O|3|0|3|ph:3
+Regulatory Capture|we|A|0|2|3|ph:3
+Kimberlite Field|we|A|0|2|3|ph:3
+Hostile Architecture|we|S|3|0|3|ph:3
+Superdeep Borehole|we|S|5|0|3|ph:3
+Anvil|we|C|2|0|3|ph:3
+End of the Line|we|O|4|0|3|ph:3
+Yakov Erikovich Avdakov|we|U|2|0|3|ph:3
+ZATO City Grid|we|U|4|0|3|ph:3
+Ampère: Cybernetics For Anyone|nc|I|0|0|1|ph:1|45|99
+Strike Fund|an|E|1|0|3|tai:3
+The Price|an|E|2|0|3|tai:3
+Solidarity Badge|an|H|1|0|3|tai:3
+Audrey v2|an|P|3|0|3|tai:3
+Banner|an|P|3|0|3|tai:3
+Monkeywrench|an|P|2|0|3|tai:3
+Eru Ayase-Pessoa|an|R|3|0|3|tai:3
+Hannah "Wheels" Pilintra|an|R|2|0|3|tai:3
+Lago Paranoá Shelter|an|R|2|0|3|tai:3
+Mercury: Chrome Libertador|cr|I|0|0|1|tai:1|45|15
+Chrysopoeian Skimming|cr|E|1|0|3|tai:3
+S-Dobrado|cr|E|3|0|3|tai:3
+Capybara|cr|H|2|0|3|tai:3
+Hermes|cr|H|3|0|3|tai:3
+Curupira|cr|P|3|0|3|tai:3
+Laser Pointer|cr|P|3|0|3|tai:3
+Saci|cr|P|1|0|3|tai:3
+Shibboleth|cr|P|2|0|3|tai:3
+Debbie "Downtown" Moreira|cr|R|2|0|3|tai:3
+Arissana Rocha Nahu: Street Artist|sh|I|0|0|1|tai:1|45|15
+Joy Ride|sh|E|3|0|3|tai:3
+AirbladeX (JSRF Ed.)|sh|H|1|0|3|tai:3
+LilyPAD|sh|H|3|0|3|tai:3
+Living Mural|sh|P|2|0|3|tai:3
+Pichação|sh|P|2|0|3|tai:3
+Slap Vandal|sh|P|2|0|3|tai:3
+Umbrella|sh|P|2|0|3|tai:3
+Beatriz Friere Gonzalez|sh|R|3|0|3|tai:3
+Urban Art Vernissage|sh|R|2|0|3|tai:3
+Bahia Bands|nr|E|1|0|3|tai:3
+Salvo Testing|hb|A|0|3|3|tai:3
+Stegodon MK IV|hb|A|0|1|3|tai:3
+Wage Workers|hb|S|2|0|3|tai:3
+Ablative Barrier|hb|C|2|0|3|tai:3
+Jaguarundi|hb|C|2|0|3|tai:3
+M.I.C.|hb|C|2|0|3|tai:3
+Greasing the Palm|hb|O|3|0|3|tai:3
+Vovô Ozetti|hb|U|2|0|3|tai:3
+A Teia: IP Recovery|ji|I|0|0|1|tai:1|45|15
+Fujii Asset Retrieval|ji|A|0|3|3|tai:3
+Front Company|ji|S|2|0|3|tai:3
+Attini|ji|C|3|0|3|tai:3
+Phoneutria|ji|C|2|0|3|tai:3
+Tatu-Bola|ji|C|2|0|3|tai:3
+Mindscaping|ji|O|2|0|3|tai:3
+Adrian Seis|ji|U|4|0|3|tai:3
+Daniela Jorge Inácio|ji|U|3|0|3|tai:3
+Epiphany Analytica: Nations Undivided|nb|I|0|0|1|tai:1|45|15
+Oracle Thinktank|nb|A|0|1|3|tai:3
+Balanced Coverage|nb|S|1|0|3|tai:3
+Behold!|nb|S|2|0|3|tai:3
+Federal Fundraising|nb|S|2|0|3|tai:3
+Starlit Knight|nb|C|3|0|3|tai:3
+Virtual Service Agent|nb|C|2|0|3|tai:3
+Oppo Research|nb|O|2|0|3|tai:3
+Your Digital Life|nb|O|2|0|3|tai:3
+Slash and Burn Agriculture|we|A|0|2|3|tai:3
+Cybersand Harvester|we|S|2|0|3|tai:3
+Tree Line|we|C|1|0|3|tai:3
+Valentão|we|C|3|0|3|tai:3
+Armed Asset Protection|we|O|2|0|3|tai:3
+Pivot|we|O|2|0|3|tai:3
+Angelique Garza Correa|we|U|3|0|3|tai:3
+Tucana|we|U|3|0|3|tai:3
+B-1001|nc|S|0|0|3|tai:3
+Sebastião Souza Pessoa: Activist Organizer|an|I|0|0|1|rwr:1|45|15
+Eye for an Eye|an|E|4|0|3|rwr:3
+Privileged Access|an|E|2|0|3|rwr:3
+Amanuensis|an|H|3|0|3|rwr:3
+The Wizard’s Chest|an|H|2|0|3|rwr:3
+Boi-tatá|an|P|2|0|3|rwr:3
+Heliamphora|an|P|2|0|3|rwr:3
+Arruaceiras Crew|an|R|3|0|3|rwr:3
+Friend of a Friend|an|R|1|0|3|rwr:3
+Manuel Lattes de Moura|an|R|2|0|3|rwr:3
+Meeting of Minds|cr|E|3|0|3|rwr:3
+Window of Opportunity|cr|E|2|0|3|rwr:3
+Alarm Clock|cr|H|4|0|3|rwr:3
+Jeitinho|cr|H|4|0|3|rwr:3
+Cupellation|cr|P|2|0|3|rwr:3
+Malandragem|cr|P|4|0|3|rwr:3
+Physarum Entangler|cr|P|3|0|3|rwr:3
+Amelia Earhart|cr|R|3|0|3|rwr:3
+Juli Moreira Lee|cr|R|1|0|3|rwr:3
+Burner|sh|E|3|0|3|rwr:3
+Spree|sh|E|2|0|3|rwr:3
+Trick Shot|sh|E|3|0|3|rwr:3
+Cataloguer|sh|H|4|0|3|rwr:3
+Coalescence|sh|P|2|0|3|rwr:3
+Lobisomem|sh|P|2|0|3|rwr:3
+Muse|sh|P|4|0|3|rwr:3
+Pressure Spike|sh|P|3|0|3|rwr:3
+“Pretty” Mary da Silva|sh|R|1|0|3|rwr:3
+Ashen Epilogue|nr|E|2|0|3|rwr:3
+Valentina Ferreira Carvalho|nr|R|0|0|3|rwr:3
+Thunderbolt Armaments: Peace Through Power|hb|I|0|0|1|rwr:1|45|15
+Lightning Laboratory|hb|A|0|2|3|rwr:3
+Warm Reception|hb|S|2|0|3|rwr:3
+Working Prototype|hb|S|2|0|3|rwr:3
+Lycian Multi-Munition|hb|C|2|0|3|rwr:3
+Sorocaban Blade|hb|C|3|0|3|rwr:3
+Active Policing|hb|O|3|0|3|rwr:3
+Corporate Hospitality|hb|O|2|0|3|rwr:3
+Brasília Government Grid|hb|U|3|0|3|rwr:3
+See How They Run|ji|A|0|2|3|rwr:3
+Sisyphus Protocol|ji|A|0|2|3|rwr:3
+Charlotte Caçador|ji|S|2|0|3|rwr:3
+Cohort Guidance Program|ji|S|2|0|3|rwr:3
+Boto|ji|C|2|0|3|rwr:3
+Cloud Eater|ji|C|3|0|3|rwr:3
+Tributary|ji|C|3|0|3|rwr:3
+Bring Them Home|ji|O|2|0|3|rwr:3
+Kingmaking|nb|A|0|2|3|rwr:3
+Stoke the Embers|nb|A|0|2|3|rwr:3
+Janaína “JK” Dumont Kindelán|nb|S|3|0|3|rwr:3
+Capacitor|nb|C|1|0|3|rwr:3
+Piranhas|nb|C|3|0|3|rwr:3
+Seraph|nb|C|3|0|3|rwr:3
+Sudden Commandment|nb|O|3|0|3|rwr:3
+The Holo Man|nb|U|3|0|3|rwr:3
+Nuvem SA: Law of the Land|we|I|0|0|1|rwr:1|50|15
+Eminent Domain|we|A|0|1|3|rwr:3
+The Basalt Spire|we|A|0|3|3|rwr:3
+Hearts and Minds|we|S|3|0|3|rwr:3
+Descent|we|C|2|0|3|rwr:3
+Hammer|we|C|2|0|3|rwr:3
+Logjam|we|C|2|0|3|rwr:3
+Business As Usual|we|O|1|0|3|rwr:3
+Isaac Liberdade|we|U|2|0|3|rwr:3
+The Powers That Be|nc|S|1|0|3|rwr:3
+Ryō “Phoenix” Ōno: Out of the Ashes|an|I|0|0|1|elev:1|45|17
+Topan: Ormas Leader|an|I|0|0|1|elev:1|45|15
+Charm Offensive|an|E|2|0|3|elev:3
+Scrounge|an|E|1|0|3|elev:3
+Shred|an|E|1|0|3|elev:3
+Bling|an|H|3|0|3|elev:3
+Gourmand|an|P|2|0|3|elev:3
+Hantu|an|P|2|0|3|elev:3
+Rising Tide|an|P|2|0|3|elev:3
+Cacophony|an|R|4|0|3|elev:3
+Rent Rioters|an|R|1|0|3|elev:3
+Barry “Baz” Wong: Tri-Maf Veteran|cr|I|0|0|1|elev:1|45|15
+MuslihaT: Multifarious Marketeer|cr|I|0|0|1|elev:1|45|15
+Clean Getaway|cr|E|2|0|3|elev:3
+Lie Low|cr|E|1|0|3|elev:3
+Maintenance Access|cr|E|3|0|3|elev:3
+Transfer of Wealth|cr|E|4|0|3|elev:3
+Detente|cr|H|3|0|3|elev:3
+Maglectric Rapid (748 Mod)|cr|H|2|0|3|elev:3
+Sang Kancil|cr|P|2|0|3|elev:3
+Fransofia Ward|cr|R|3|0|3|elev:3
+Open Market|cr|R|2|0|3|elev:3
+Dewi Subrotoputri: Pedagogical Dhalang|sh|I|0|0|1|elev:1|45|15
+Magdalene Keino-Chemutai: Cryptarchitect|sh|I|0|0|1|elev:1|45|15
+Illumination|sh|E|3|0|3|elev:3
+Ritual|sh|E|2|0|3|elev:3
+GAMEDRAGON™ Pro|sh|H|2|0|3|elev:3
+Madani|sh|H|3|0|3|elev:3
+Azimat|sh|P|1|0|3|elev:3
+Chromatophores|sh|P|2|0|3|elev:3
+Devadatta Drone|sh|P|1|0|3|elev:3
+Principia|sh|P|1|0|3|elev:3
+“Knickknack” O’Brian|sh|R|3|0|3|elev:3
+Side Hustle|nr|R|0|0|3|elev:3
+LEO Construction: Labor Solutions|hb|I|0|0|1|elev:1|45|15
+Poétrï Luxury Brands: All the Rage|hb|I|0|0|1|elev:1|45|15
+Aggressive Trendsetting|hb|A|0|1|3|elev:3
+Project Ingatan|hb|A|0|2|3|elev:3
+Humanoid Resources|hb|S|2|0|3|elev:3
+Otto Campaign|hb|S|3|0|3|elev:3
+Bumi 1.0|hb|C|1|0|3|elev:3
+Scatter Field|hb|C|2|0|3|elev:3
+Nanomanagement|hb|O|4|0|3|elev:3
+Top-Down Solutions|hb|O|2|0|3|elev:3
+Mercia B4LL4RD|hb|U|2|0|3|elev:3
+AU Co.: The Gold Standard in Clones|ji|I|0|0|1|elev:1|45|15
+PT Untaian: Life's Building Blocks|ji|I|0|0|1|elev:1|45|15
+Proprionegation|ji|A|0|2|3|elev:3
+Sericulture Expansion|ji|A|0|2|3|elev:3
+Byte!|ji|S|2|0|3|elev:3
+Phật Gioan Baotixita|ji|S|4|0|3|elev:3
+Empiricist|ji|C|3|0|3|elev:3
+Mycoweb|ji|C|2|0|3|elev:3
+Semak-samun|ji|C|1|0|3|elev:3
+Peer Review|ji|O|2|0|3|elev:3
+Mitra Aman|ji|U|2|0|3|elev:3
+Nebula Talent Management: Making Stars|nb|I|0|0|1|elev:1|45|15
+Synapse Global: Faster than Thought|nb|I|0|0|1|elev:1|45|15
+Embedded Reporting|nb|A|0|2|3|elev:3
+Next Big Thing|nb|A|0|3|3|elev:3
+Idiosyncresis|nb|S|2|0|3|elev:3
+Public Access Plaza|nb|S|1|0|3|elev:3
+Doomscroll|nb|C|2|0|3|elev:3
+N-Pot|nb|C|2|0|3|elev:3
+Bigger Picture|nb|O|2|0|3|elev:3
+IP Enforcement|nb|O|5|0|3|elev:3
+Touch-ups|nb|O|3|0|3|elev:3
+BANGUN: When Disaster Strikes|we|I|0|0|1|elev:1|45|15
+The Zwicky Group: Invisible Hands|we|I|0|0|1|elev:1|45|15
+Greenmail|we|A|0|1|3|elev:3
+Off the Books|we|A|0|2|3|elev:3
+Anthill Excavation Contract|we|S|2|0|3|elev:3
+Plutus|we|S|3|0|3|elev:3
+Biawak|we|C|3|0|3|elev:3
+Kessleroid|we|C|1|0|3|elev:3
+Syailendra|we|C|3|0|3|elev:3
+Key Performance Indicators|we|O|2|0|3|elev:3
+Measured Response|we|O|4|0|3|elev:3
+Flyswatter|nc|C|0|0|3|elev:3
+Lamplighter|nc|C|0|0|3|elev:3
+Petty Cash|nc|O|0|0|3|elev:3
+Mahkota Langit Grid|nc|U|0|0|3|elev:3
+Chain Reaction|an|E|5|0|3|vp:3
+Take a Dive|an|E|4|0|3|vp:3
+The Tungsten Tailor|an|H|3|0|3|vp:3
+Corsair|an|P|2|0|3|vp:3
+Lampades|an|P|2|0|3|vp:3
+Hackerspace|an|R|1|0|3|vp:3
+Nurse Hạnh|an|R|1|0|3|vp:3
+Stick and Poke|an|R|3|0|3|vp:3
+Virtual Intelligence, P.I.: “You Can Call Me Vic”|cr|I|0|0|1|vp:1|45|15
+Kompromat|cr|E|4|0|3|vp:3
+Sell Out|cr|E|1|0|3|vp:3
+Tailgate|cr|E|2|0|3|vp:3
+Borrowed Goods|cr|H|1|0|3|vp:3
+Rotary|cr|H|3|0|3|vp:3
+Baker|cr|P|3|0|3|vp:3
+Underdome Irregulars|cr|R|2|0|3|vp:3
+Hiram “0mission” Svensson: Shadow of the Past|sh|I|0|0|1|vp:1|45|15
+Aircheck|sh|E|2|0|3|vp:3
+Beta Build|sh|E|3|0|3|vp:3
+Methuselah|sh|H|2|0|3|vp:3
+Touchstone|sh|H|2|0|3|vp:3
+Read-Write Share|sh|P|2|0|3|vp:3
+Sipa|sh|P|3|0|3|vp:3
+Stowaway|sh|P|1|0|3|vp:3
+Word on the Street|nr|R|1|0|3|vp:3
+Méliès City Luxury Line|hb|A|0|3|3|vp:3
+Synchrocyclotron|hb|S|2|0|3|vp:3
+Ansel 2.0|hb|C|4|0|3|vp:3
+Reverb|hb|C|1|0|3|vp:3
+Sleipnir|hb|C|2|0|3|vp:3
+Vertigo|hb|C|2|0|3|vp:3
+Caveat Emptor|hb|O|3|0|3|vp:3
+realloc()|hb|O|2|0|3|vp:3
+Retirement Plan|hb|O|3|0|3|vp:3
+Perfect Recall|hb|U|2|0|3|vp:3
+Méliès U: Only the Brightest|ji|I|0|0|1|vp:1|45|15
+Lotus Haze|ji|A|0|2|3|vp:3
+Esca|ji|S|1|0|3|vp:3
+ezaM|ji|C|2|0|3|vp:3
+Knowledge Seeker|ji|C|3|0|3|vp:3
+Lionsmane|ji|C|3|0|3|vp:3
+Vicsek|ji|C|3|0|3|vp:3
+Cultivate|ji|O|1|0|3|vp:3
+Unleash|ji|O|2|0|3|vp:3
+The Red Room|ji|U|3|0|3|vp:3
+Editorial Division: Ad Nihilum|nb|I|0|0|1|vp:1|45|15
+Witch Hunt|nb|A|0|2|3|vp:3
+Magistrate Revontulet|nb|S|4|0|3|vp:3
+Nihilo Agent|nb|S|2|0|3|vp:3
+Grubber|nb|C|3|0|3|vp:3
+Lethe|nb|C|2|0|3|vp:3
+Paywall|nb|C|1|0|3|vp:3
+Flood the Market|nb|O|3|0|3|vp:3
+Scapegoat|nb|O|2|0|3|vp:3
+Hype Machine|nb|U|3|0|3|vp:3
+Sacrifice Zone Expansion|we|A|0|2|3|vp:3
+Luana Campos|we|S|2|0|3|vp:3
+Event Horizon|we|C|3|0|3|vp:3
+Flywheel|we|C|2|0|3|vp:3
+Tocsin|we|C|2|0|3|vp:3
+Myōshu|we|O|4|0|3|vp:3
+Reanimation Protocol|we|O|3|0|3|vp:3
+Vulture Fund|we|O|2|0|3|vp:3
+Flagship|we|U|2|0|3|vp:3
+Shackleton Grid|we|U|3|0|3|vp:3
+Let Them Dream|nc|A|1|2|3|vp:3`;
+const DBV=2;
+const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\.(jpe?g|png|webp|gif|heic|bmp)$/,'').replace(/[^a-z0-9]+/g,' ').trim();
+const CARDS=[],BY={},BYL={},BYN={};
+for(const ln of DATA.split('\n')){const[n,f,t,i,p,l,ps,m,il]=ln.split('|');const pk={};for(const x of ps.split(',')){const[k,q]=x.split(':');pk[k]=+q}
+ const c={x:CARDS.length,n,s:['an','cr','sh','nr','ad','ap','su'].includes(f)?'r':'c',f,t,i:+i,p:+p,l:+l,pk,m:+m||0,il:il==null?0:+il};CARDS.push(c);BY[n]=c;BYL[n.toLowerCase()]=c;BYN[norm(n)]=c}
+const ALIAS={'Haas-Bioroid: Cerebral Imaging':'Cerebral Imaging: Infinite Frontiers','Haas-Bioroid: Custom Biotics':'Custom Biotics: Engineered for Success','Haas-Bioroid: NEXT Design':'NEXT Design: Guarding the Net'};
+const canon=n=>n==null?null:(BY[n]||BYN[norm(n)]||(ALIAS[n]?BY[ALIAS[n]]:null)||null);
+const FN={an:'Anarch',cr:'Criminal',sh:'Shaper',nr:'Neutral',ad:'Adam',ap:'Apex',su:'Sunny Lebeau',hb:'Haas-Bioroid',ji:'Jinteki',nb:'NBN',we:'Weyland',nc:'Neutral'};
 const TN={I:'Ταυτότητα',E:'Event',H:'Hardware',P:'Program',R:'Resource',A:'Agenda',S:'Asset',C:'Ice',O:'Operation',U:'Upgrade'};
 const TORD='AECOSUHPR';
 const neutral=f=>f==='nr'||f==='nc';
@@ -518,32 +2218,32 @@ const PRESETS=[
 ['HB Engineering the Future','Haas-Bioroid: Engineering the Future','3 Accelerated Beta Test;3 Project Vitruvius;2 Priority Requisition;1 Mandatory Upgrades;3 Eli 1.0;3 Viper;2 Heimdall 1.0;2 Ichi 1.0;2 Viktor 1.0;2 Hourglass;2 Rototurret;2 Wall of Static;3 Hedge Fund;3 Green Level Clearance;3 Biotic Labor;3 Adonis Campaign;2 Eve Campaign;1 Shipment from MirrorMorph;2 Ash 2X3ZB9CY;1 Corporate Troubleshooter'],
 ['Jinteki Personal Evolution','Jinteki: Personal Evolution','3 Nisei MK II;3 Fetal AI;3 Braintrust;1 Private Security Force;3 Neural Katana;3 Snowflake;2 Chum;2 Data Mine;2 Bullfrog;2 Enigma;2 Wall of Static;1 Sensei;3 Hedge Fund;2 Neural EMP;1 Trick of Light;3 Snare!;3 PAD Campaign;2 Edge of World;1 Project Junebug;1 Ronin;1 Akitaro Watanabe;1 Hokusai Grid'],
 ['Jinteki Replicating Perfection','Jinteki: Replicating Perfection','3 Nisei MK II;3 Braintrust;2 Fetal AI;1 Priority Requisition;1 Private Security Force;3 Snowflake;3 Sensei;3 Whirlpool;3 Neural Katana;2 Chum;2 Bullfrog;2 Data Mine;3 Hedge Fund;2 Trick of Light;2 Neural EMP;1 Sunset;3 Snare!;1 Dedicated Server;2 Hokusai Grid;2 Midori;1 Akitaro Watanabe'],
-['NBN Making News – Fast','NBN: Making News','2 AstroScript Pilot Program;2 Breaking News;3 Project Beale;3 Restructured Datapool;1 Priority Requisition;3 Enigma;3 Wall of Static;3 Data Raven;2 Hunter;2 Tollbooth;2 Pop-up Window;2 Ice Wall;1 TMI;3 Hedge Fund;2 SEA Source;2 Scorched Earth;2 Anonymous Tip;1 Psychographics;3 PAD Campaign;3 Ghost Branch'],
-['NBN Making News – Tag & Kill','NBN: Making News','2 AstroScript Pilot Program;3 Project Beale;3 Restructured Datapool;2 Breaking News;1 Priority Requisition;3 Data Raven;3 Pop-up Window;3 TMI;2 Tollbooth;2 Flare;2 Data Hound;2 Enigma;3 Hedge Fund;2 SEA Source;1 Closed Accounts;2 Midseason Replacements;2 Scorched Earth;1 Big Brother;3 Marked Accounts;2 ChiLo City Grid;1 Bernice Mai'],
-['Weyland Building a Better World','Weyland Consortium: Building a Better World',"3 Hostile Takeover;3 Project Atlas;3 Government Contracts;2 Posted Bounty;1 Priority Requisition;3 Ice Wall;3 Caduceus;2 Hadrian's Wall;2 Shadow;2 Archer;2 Woodcutter;2 Enigma;1 Tyrant;3 Beanstalk Royalties;3 Hedge Fund;2 Scorched Earth;2 SEA Source;1 Commercialization;2 Dedicated Response Team;2 PAD Campaign;1 Melange Mining Corp."],
-['Weyland Because We Built It','Weyland Consortium: Because We Built It',"3 Hostile Takeover;3 Project Atlas;3 Government Contracts;2 Posted Bounty;1 Priority Requisition;3 Ice Wall;3 Woodcutter;3 Tyrant;3 Salvage;2 Hadrian's Wall;2 Shadow;2 Archer;1 Caduceus;3 Beanstalk Royalties;3 Hedge Fund;3 Commercialization;1 Oversight AI;1 Melange Mining Corp.;2 Simone Diego;1 Amazon Industrial Zone"]];
+['NBN Making News – Fast','NBN: Making News','2 AstroScript Pilot Program;2 Breaking News;3 Project Beale;2 Restructured Datapool;1 Priority Requisition;3 Enigma;3 Wall of Static;3 Data Raven;2 Hunter;2 Tollbooth;2 Pop-up Window;2 Ice Wall;1 TMI;1 Matrix Analyzer;3 Hedge Fund;2 SEA Source;2 Scorched Earth;2 Anonymous Tip;1 Psychographics;3 PAD Campaign;3 Ghost Branch'],
+['NBN Making News – Tag & Kill','NBN: Making News','2 AstroScript Pilot Program;3 Project Beale;3 Restructured Datapool;2 Breaking News;3 Data Raven;3 Pop-up Window;3 TMI;2 Tollbooth;2 Flare;2 Data Hound;2 Enigma;3 Hedge Fund;2 SEA Source;2 Closed Accounts;2 Midseason Replacements;2 Scorched Earth;1 Big Brother;3 Marked Accounts;2 ChiLo City Grid;1 Bernice Mai'],
+['Weyland Building a Better World','Weyland Consortium: Building a Better World',"3 Hostile Takeover;3 Project Atlas;3 Government Contracts;2 Posted Bounty;3 Ice Wall;3 Caduceus;2 Hadrian's Wall;2 Shadow;2 Archer;2 Woodcutter;2 Enigma;1 Tyrant;3 Beanstalk Royalties;3 Hedge Fund;2 Scorched Earth;2 SEA Source;1 Commercialization;1 Shipment from Kaguya;2 Dedicated Response Team;2 PAD Campaign;1 Melange Mining Corp."],
+['Weyland Because We Built It','Weyland Consortium: Because We Built It',"3 Hostile Takeover;3 Project Atlas;3 Government Contracts;2 Posted Bounty;3 Ice Wall;3 Woodcutter;3 Tyrant;3 Salvage;2 Hadrian's Wall;2 Shadow;2 Archer;1 Caduceus;3 Beanstalk Royalties;3 Hedge Fund;3 Commercialization;1 Oversight AI;1 Shipment from Kaguya;1 Melange Mining Corp.;2 Simone Diego;1 Amazon Industrial Zone"]];
 
-function parseList(txt){const o={};let idn=null;for(const part of txt.split(/[;\n]/)){const s=part.replace(/[●•]/g,'').replace(/\(.*?\)/g,'').trim();const m=s.match(/^(\d+)\s*x?\s+(.+)$/i);const c=m?BYL[m[2].trim().toLowerCase()]:BYL[s.toLowerCase()];if(!c)continue;if(c.t==='I'){idn=c.n;continue}if(m)o[c.n]=(o[c.n]||0)+ +m[1]}return{cards:o,idn}}
+function parseList(txt){const o={};let idn=null;for(const part of txt.split(/[;\n]/)){const s=part.replace(/[●•]/g,'').replace(/\(.*?\)/g,'').trim();const m=s.match(/^(\d+)\s*x?\s+(.+)$/i);const c=m?canon(m[2].trim()):canon(s);if(!c)continue;if(c.t==='I'){idn=c.n;continue}if(m)o[c.n]=(o[c.n]||0)+ +m[1]}return{cards:o,idn}}
 
-let COLL=Object.assign({cores:1,packs:1,cc:1,sp:1},ls.get('coll',{}));
-let MY=ls.get('decks',[]);
-const PRE=PRESETS.map((p,k)=>({id:'p'+k,name:p[0],idn:p[1],cards:parseList(p[2]).cards,pre:true}));
+let COLL=(()=>{const o=ls.get('coll',{}),d={core:1,wla:1,ta:1,ce:1,asis:1,hs:1,fp:1,cac:1,om:1,st:1};if(o.cores!=null){d.core=o.cores;for(const k of['wla','ta','ce','asis','hs','fp'])d[k]=o.packs??1;d.cac=o.cc??1;d.om=d.st=o.sp??1;return d}return Object.keys(o).length?o:d})();
+const fixDeck=d=>{const o={};for(const n in d.cards||{}){const c=canon(n);if(c)o[c.n]=(o[c.n]||0)+d.cards[n]}const id=canon(d.idn);return Object.assign({},d,{cards:o,idn:id&&id.t==='I'?id.n:'Noise: Hacker Extraordinaire'})};
+let MY=ls.get('decks',[]).map(fixDeck);
+const PRE=PRESETS.map((p,k)=>({id:'p'+k,name:p[0],idn:canon(p[1]).n,cards:parseList(p[2]).cards,pre:true}));
 let cur=ls.get('cur','p0');
 const all=()=>PRE.concat(MY);
 const getDeck=id=>all().find(d=>d.id===id)||PRE[0];
-const owned=c=>c.q*(c.set==='c'?COLL.cores:c.set==='g'?COLL.packs:+COLL[c.set]||0);
-const IDL={'Chaos Theory: Wünderkind':[40,15],'NBN: The World is Yours*':[40,12],'Haas-Bioroid: Custom Biotics':[45,22],'Haas-Bioroid: NEXT Design':[45,12],'Rielle "Kit" Peddler: Transhuman':[45,10],'The Professor: Keeper of Knowledge':[45,1]};
-const idMin=n=>(IDL[n]||[45])[0],idInf=n=>(IDL[n]||[45,15])[1];
+const owned=c=>{let n=0;for(const k in c.pk)n+=c.pk[k]*(+COLL[k]||0);return n};
+const idMin=n=>(BY[n]&&BY[n].m)||45,idInf=n=>{const c=BY[n];return c&&c.il!=null?c.il:15};
 function stats(d){const id=BY[d.idn]||CARDS[0];let tot=0,inf=0,pts=0;const err=[];
  for(const n in d.cards){const k=d.cards[n],c=BY[n];if(!c||!k)continue;tot+=k;
   if(c.s!==id.s)err.push(n+': κάρτα της άλλης πλευράς');
-  if(k>3)err.push(n+': πάνω από 3 αντίτυπα');
+  if(k>c.l)err.push(n+': πάνω από '+c.l+(c.l===1?' αντίτυπο':' αντίτυπα'));
   else if(k>owned(c))err.push(n+': έχεις μόνο '+owned(c));
   if(!neutral(c.f)&&c.f!==id.f){if(c.t==='A')err.push(n+': agenda άλλης εταιρείας');else inf+=c.i*(id.n==='The Professor: Keeper of Knowledge'&&c.t==='P'?k-1:k)}
   if(c.t==='A')pts+=c.p*k}
  const min=idMin(id.n);if(tot<min)err.push('Χρειάζεσαι τουλάχιστον '+min+' κάρτες');
  if(inf>idInf(id.n))err.push('Το influence ξεπερνά το '+idInf(id.n));
- if(id.n==='Haas-Bioroid: Custom Biotics'&&Object.keys(d.cards).some(n=>BY[n]&&BY[n].f==='ji'&&d.cards[n]))err.push('Το Custom Biotics δεν επιτρέπει κάρτες Jinteki');
+ if(id.n==='Custom Biotics: Engineered for Success'&&Object.keys(d.cards).some(n=>BY[n]&&BY[n].f==='ji'&&d.cards[n]))err.push('Το Custom Biotics δεν επιτρέπει κάρτες Jinteki');
  let need=0;if(id.s==='c'){need=2*Math.floor(Math.max(tot,min)/5)+2;if(pts<need||pts>need+1)err.push('Οι πόντοι agenda πρέπει να είναι '+need+' ή '+(need+1))}
  return{id,tot,inf,pts,need,min,err}}
 
@@ -555,15 +2255,16 @@ async function flush(key){const w=W[key];if(w.busy){w.again=true;return}w.busy=t
 function saveDecks(){ls.set('decks',MY);ls.set('cur',cur);dbWrite('decks',{list:MY})}
 
 /* ---------- decks view ---------- */
-let fq='',ft='',fin=false;
+let fq='',ft='',fin=false,fown=ls.get('fown',true);
 function renderDecks(){const d=getDeck(cur),st=stats(d),ro=!!d.pre,id=st.id;
  const o=x=>`<option value="${esc(x.id)}"${x.id===d.id?' selected':''}>${esc(x.name)}</option>`;
- const ids=CARDS.filter(c=>c.t==='I');
+ const ids=CARDS.filter(c=>c.t==='I'&&(owned(c)>0||c.n===d.idn));
  const idOpts=['r','c'].map(s=>`<optgroup label="${s==='r'?'Runner':'Corp'}">`+ids.filter(c=>c.s===s).map(c=>`<option value="${esc(c.n)}"${c.n===d.idn?' selected':''}>${esc(c.n)}</option>`).join('')+'</optgroup>').join('');
  let pool=CARDS.filter(c=>c.t!=='I'&&c.s===id.s&&(neutral(c.f)||c.f===id.f||c.t!=='A'));
  if(fq)pool=pool.filter(c=>c.n.toLowerCase().includes(fq.toLowerCase()));
  if(ft)pool=pool.filter(c=>c.t===ft);
  if(fin)pool=pool.filter(c=>d.cards[c.n]);
+ if(fown)pool=pool.filter(c=>owned(c)>0||d.cards[c.n]);
  const rank=c=>c.f===id.f?0:neutral(c.f)?1:2;
  pool.sort((a,b)=>rank(a)-rank(b)||a.f.localeCompare(b.f)||TORD.indexOf(a.t)-TORD.indexOf(b.t)||a.n.localeCompare(b.n));
  const types=[...TORD].filter(t=>id.s==='c'?'ACOSU'.includes(t):'EHPR'.includes(t));
@@ -574,8 +2275,8 @@ function renderDecks(){const d=getDeck(cur),st=stats(d),ro=!!d.pre,id=st.id;
  <div class="hh"><h2><a href="${nrdb(id.n)}" target="_blank" rel="noopener">${esc(id.n)}</a></h2><span class="note">${FN[id.f]} · ${id.s==='c'?'Corp':'Runner'}</span></div>
  <div class="read"><div class="rd${st.tot<st.min?' bad':''}"><b>${st.tot}/${st.min}</b><small>κάρτες</small></div><div class="rd${st.inf>idInf(id.n)?' bad':''}"><b>${st.inf}/${idInf(id.n)}</b><small>influence</small></div>${id.s==='c'?`<div class="rd${st.pts<st.need||st.pts>st.need+1?' bad':''}"><b>${st.pts}</b><small>πόντοι (θέλει ${st.need}–${st.need+1})</small></div>`:''}</div>
  ${st.err.length?`<ul>${st.err.map(e=>`<li class="err">${esc(e)}</li>`).join('')}</ul>`:'<p class="ok">Το deck είναι έτοιμο για παιχνίδι.</p>'}
- <details><summary>Η συλλογή μου</summary><div class="bar"><label>Core sets <select data-act="coll" data-k="cores">${[1,2,3].map(n=>`<option${COLL.cores==n?' selected':''}>${n}</option>`).join('')}</select></label><label>Genesis πακέτα (από το καθένα) <select data-act="coll" data-k="packs">${[1,2].map(n=>`<option${COLL.packs==n?' selected':''}>${n}</option>`).join('')}</select></label><label>Creation and Control <select data-act="coll" data-k="cc">${[0,1,2].map(n=>`<option${COLL.cc==n?' selected':''}>${n}</option>`).join('')}</select></label><label>Opening Moves + Second Thoughts <select data-act="coll" data-k="sp">${[0,1,2].map(n=>`<option${COLL.sp==n?' selected':''}>${n}</option>`).join('')}</select></label></div><p class="note">Τα αντίτυπα του Core είναι ελεγμένα από το PDF του ProxyNexus που ανέβασες. Για το κείμενο μιας κάρτας, πάτα το όνομά της (ανοίγει το NetrunnerDB).</p></details>
- <div class="bar"><input data-act="q" placeholder="Αναζήτηση κάρτας" value="${esc(fq)}" aria-label="Αναζήτηση"><select data-act="ft" aria-label="Τύπος"><option value="">Όλοι οι τύποι</option>${types.map(t=>`<option value="${t}"${ft===t?' selected':''}>${TN[t]}</option>`).join('')}</select><label><input type="checkbox" data-act="fin"${fin?' checked':''} style="min-height:auto"> μόνο στο deck</label></div>
+ <details><summary>Η συλλογή μου (${PACKS.filter(p=>+COLL[p[0]]>0).length} σετ)</summary>${[...new Set(PACKS.map(p=>p[2]))].map(cy=>`<div class="lbl" style="margin-top:8px;font-weight:600">${esc(cy)}</div><div class="bar" style="margin:4px 0">${PACKS.filter(p=>p[2]===cy).map(p=>`<label class="note" style="display:flex;align-items:center;gap:4px">${esc(p[1])} <select data-act="coll" data-k="${p[0]}" style="min-height:34px;padding:2px 6px">${[0,1,2,3].map(n=>`<option${(+COLL[p[0]]||0)==n?' selected':''}>${n}</option>`).join('')}</select></label>`).join('')}</div>`).join('')}<p class="note">Τα αντίτυπα του Core είναι ελεγμένα από το PDF του ProxyNexus που ανέβασες. Για το κείμενο μιας κάρτας, πάτα το όνομά της (ανοίγει το NetrunnerDB).</p></details>
+ <div class="bar"><input data-act="q" placeholder="Αναζήτηση κάρτας" value="${esc(fq)}" aria-label="Αναζήτηση"><select data-act="ft" aria-label="Τύπος"><option value="">Όλοι οι τύποι</option>${types.map(t=>`<option value="${t}"${ft===t?' selected':''}>${TN[t]}</option>`).join('')}</select><label><input type="checkbox" data-act="fin"${fin?' checked':''} style="min-height:auto"> μόνο στο deck</label><label><input type="checkbox" data-act="fown"${fown?' checked':''} style="min-height:auto"> μόνο όσα έχω</label></div>
  <div class="rows">${pool.map(c=>{const k=d.cards[c.n]||0;const off=!neutral(c.f)&&c.f!==id.f;return `<div class="row f-${c.f}${k?' in':''}"><div><a href="${nrdb(c.n)}" target="_blank" rel="noopener">${esc(c.n)}</a><small>${TN[c.t]}${c.t==='A'?' · '+c.p+' π.':''} · ${FN[c.f]}${off?' · '+'●'.repeat(c.i):''}</small></div><span class="own">έχεις ${owned(c)}</span>${ro?'':`<button data-act="sub" data-n="${esc(c.n)}" aria-label="Αφαίρεση">−</button>`}<span class="n">${k||''}</span>${ro?'':`<button data-act="add" data-n="${esc(c.n)}" aria-label="Προσθήκη">+</button>`}</div>`}).join('')||'<p class="note">Καμία κάρτα.</p>'}</div>`;}
 
 function deckText(d){const id=BY[d.idn];const g={};for(const n in d.cards){const c=BY[n];if(!c||!d.cards[n])continue;(g[c.t]=g[c.t]||[]).push(d.cards[n]+' '+n)}return d.name+'\n'+id.n+'\n\n'+[...TORD].filter(t=>g[t]).map(t=>TN[t]+'\n'+g[t].sort().join('\n')).join('\n\n')}
@@ -603,12 +2304,11 @@ const IMG={};let idb=null,PEND=[],imgMsg='';
 function idbOpen(){return new Promise(r=>{try{const q=indexedDB.open('nrt-img',1);q.onupgradeneeded=()=>q.result.createObjectStore('img');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
 function idbAll(db){return new Promise(r=>{const out={};try{const q=db.transaction('img').objectStore('img').openCursor();q.onsuccess=()=>{const c=q.result;if(c){out[c.key]=c.value;c.continue()}else r(out)};q.onerror=()=>r(out)}catch(e){r(out)}})}
 function idbDo(db,f){return new Promise(r=>{try{const t=db.transaction('img','readwrite');f(t.objectStore('img'));t.oncomplete=()=>r(true);t.onerror=()=>r(false)}catch(e){r(false)}})}
-async function loadImgs(){idb=await idbOpen();if(!idb)return;const all=await idbAll(idb);let n=0;for(const k in all)if(BY[k]&&all[k] instanceof Blob){IMG[k]=URL.createObjectURL(all[k]);n++}if(n)rerender()}
-const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\.(jpe?g|png|webp|gif|heic|bmp)$/,'').replace(/[^a-z0-9]+/g,' ').trim();
-const NAMES=CARDS.map(c=>[norm(c.n),c.n]).sort((a,b)=>b[0].length-a[0].length);
+async function loadImgs(){idb=await idbOpen();if(!idb)return;const all=await idbAll(idb);let n=0;for(const k in all){const c=canon(k);if(c&&all[k] instanceof Blob&&!IMG[c.n]){IMG[c.n]=URL.createObjectURL(all[k]);n++}}if(n)rerender()}
+const NAMES=CARDS.map(c=>[norm(c.n),c.n]).concat(Object.entries(ALIAS).map(([a,b])=>[norm(a),b])).sort((a,b)=>b[0].length-a[0].length);
 function matchName(fn){const f=' '+norm(fn)+' ';for(const[k,n]of NAMES)if(f.includes(' '+k+' '))return n;return null}
 async function shrink(file){try{const bm=await createImageBitmap(file);const sc=Math.min(1,600/Math.max(bm.width,bm.height));const cv=document.createElement('canvas');cv.width=Math.round(bm.width*sc);cv.height=Math.round(bm.height*sc);cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);return await new Promise(r=>cv.toBlob(b=>r(b||file),'image/jpeg',.86))}catch(e){return file}}
-async function setImg(name,blob){if(!BY[name])return;if(IMG[name])URL.revokeObjectURL(IMG[name]);IMG[name]=URL.createObjectURL(blob);if(idb)await idbDo(idb,s=>s.put(blob,name))}
+async function setImg(name,blob){const cc=canon(name);if(!cc)return;name=cc.n;if(IMG[name])URL.revokeObjectURL(IMG[name]);IMG[name]=URL.createObjectURL(blob);if(idb)await idbDo(idb,s=>s.put(blob,name))}
 let JSZ=null;
 function loadZipLib(){if(window.JSZip)return Promise.resolve(window.JSZip);if(JSZ)return JSZ;JSZ=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';sc.onload=()=>window.JSZip?ok(window.JSZip):no();sc.onerror=()=>{JSZ=null;no()};document.head.appendChild(sc)});return JSZ}
 async function unzipImages(f){const Z=await loadZipLib();const z=await Z.loadAsync(f);const out=[];const ents=Object.values(z.files).filter(e=>!e.dir&&/\.(png|jpe?g|webp|gif)$/i.test(e.name)&&!/(^|\/)(__MACOSX|\.)/.test(e.name));
@@ -650,6 +2350,7 @@ function face(i,o){o=o||{};const c=CARDS[i];const side=o.side||(c?c.s:'c');const
 
 /* ---------- game state ---------- */
 const OFF=!(window.claude&&window.claude.use);let MODE=OFF?'hs':ls.get('mode','online');let HS=ls.get('hs',null);let hsD=ls.get('hsd',['p0','p6']);let hsN=ls.get('hsn',['Παίκτης 1','Παίκτης 2']);
+if(ls.get('dbv',0)!==DBV){ls.set('game',null);ls.set('hs',null);ls.set('dbv',DBV);HS=null}
 let S=MODE==='hs'?null:ls.get('game',null);let nick=ls.get('nick','');let code=ls.get('code','');let gdeck=ls.get('gdeck','p0');let msg='';
 let CH=[];let U=0;const mk=i=>({u:Date.now().toString(36)+'-'+(U++),i});
 const shuffle=a=>{for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
@@ -657,7 +2358,7 @@ function log(t){S.log.push([t.slice(0,80),Date.now()]);S.log=S.log.slice(-8)}
 const cn=c=>CARDS[c.i]?CARDS[c.i].n:'?';
 function draw(n){let k=0;for(;k<n&&S.stack.length;k++)S.hand.push(S.stack.shift());return k}
 function mkState(d){const id=BY[d.idn];const stack=[];for(const n in d.cards)for(let k=0;k<d.cards[n];k++)stack.push(mk(BY[n].x));shuffle(stack);
- return{side:id.s,idn:id.x,deck:d.name,cr:5,cl:0,tg:0,bd:0,bp:0,sc:0,stack,hand:stack.splice(0,5),disc:[],scored:[],rev:[],log:[['Νέα παρτίδα: '+id.n,Date.now()]],rn:0,rig:[],servers:id.s==='c'?[{n:'HQ',ice:[],root:[]},{n:'R&D',ice:[],root:[]},{n:'Archives',ice:[],root:[]}]:[]}}
+ return{dbv:DBV,side:id.s,idn:id.x,deck:d.name,cr:5,cl:0,tg:0,bd:0,bp:0,sc:0,stack,hand:stack.splice(0,5),disc:[],scored:[],rev:[],log:[['Νέα παρτίδα: '+id.n,Date.now()]],rn:0,rig:[],servers:id.s==='c'?[{n:'HQ',ice:[],root:[]},{n:'R&D',ice:[],root:[]},{n:'Archives',ice:[],root:[]}]:[]}}
 function newGame(d){S=mkState(d);changed()}
 function hsSync(){if(MODE!=='hs'||!HS){S=null;opp=null;return}S=HS.players[HS.active];nick=HS.names[HS.active];opp=pubObj(HS.players[1-HS.active],HS.names[1-HS.active])}
 function hsNew(){const a=mkState(getDeck(hsD[0])),b=mkState(getDeck(hsD[1]));HS={players:[a,b],names:hsN.map((n,k)=>String(n||'Παίκτης '+(k+1)).slice(0,20)),active:b.side==='c'&&a.side!=='c'?1:0};ls.set('hs',HS);hsSync();cover();renderTable()}
@@ -844,6 +2545,7 @@ document.addEventListener('change',e=>{const b=e.target.closest('[data-act]');if
  else if(a==='coll'){COLL[b.dataset.k]=+b.value;ls.set('coll',COLL);renderDecks()}
  else if(a==='ft'){ft=b.value;renderDecks()}
  else if(a==='fin'){fin=b.checked;renderDecks()}
+ else if(a==='fown'){fown=b.checked;ls.set('fown',fown);renderDecks()}
  else if(a==='gdeck'){gdeck=b.value;ls.set('gdeck',gdeck)}
  else if(a==='nick'){nick=b.value.slice(0,20);ls.set('nick',nick);pub();renderTable()}
  else if(a==='code'){code=b.value;ls.set('code',code)}
@@ -869,7 +2571,7 @@ async function init(){if(!window.claude||!window.claude.use)return;
  try{const u=await window.claude.use('user');if(u)uid=await u.id()}catch(e){}
  try{DB=await window.claude.use('db')}catch(e){DB=null}
  if(DB&&uid){try{const s=await DB.doc('data/users/'+uid+'/decks').get();const v=s.exists&&s.data();if(v&&Array.isArray(v.list)){MY=v.list.filter(x=>x&&typeof x==='object'&&BY[x.idn]&&x.cards&&typeof x.cards==='object').map(x=>({id:String(x.id),name:String(x.name).slice(0,60),idn:x.idn,cards:x.cards}));ls.set('decks',MY);renderDecks()}}catch(e){}
-  if(MODE!=='hs')try{const s=await DB.doc('data/users/'+uid+'/game').get();const v=s.exists&&s.data();if(v&&v.s&&Array.isArray(v.s.stack)){S=JSON.parse(JSON.stringify(v.s));ls.set('game',S);renderTable()}}catch(e){}}
+  if(MODE!=='hs')try{const s=await DB.doc('data/users/'+uid+'/game').get();const v=s.exists&&s.data();if(v&&v.s&&Array.isArray(v.s.stack)&&v.s.dbv===DBV){S=JSON.parse(JSON.stringify(v.s));ls.set('game',S);renderTable()}}catch(e){}}
  try{ROOM=await window.claude.use('room')}catch(e){ROOM=null}
  if(ROOM&&S&&code&&MODE!=='hs')joinRoom()}
 
