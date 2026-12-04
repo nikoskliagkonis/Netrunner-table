@@ -493,8 +493,14 @@ const NAMES=CARDS.map(c=>[norm(c.n),c.n]).sort((a,b)=>b[0].length-a[0].length);
 function matchName(fn){const f=' '+norm(fn)+' ';for(const[k,n]of NAMES)if(f.includes(' '+k+' '))return n;return null}
 async function shrink(file){try{const bm=await createImageBitmap(file);const sc=Math.min(1,600/Math.max(bm.width,bm.height));const cv=document.createElement('canvas');cv.width=Math.round(bm.width*sc);cv.height=Math.round(bm.height*sc);cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);return await new Promise(r=>cv.toBlob(b=>r(b||file),'image/jpeg',.86))}catch(e){return file}}
 async function setImg(name,blob){if(!BY[name])return;if(IMG[name])URL.revokeObjectURL(IMG[name]);IMG[name]=URL.createObjectURL(blob);if(idb)await idbDo(idb,s=>s.put(blob,name))}
-async function importFiles(files){let ok=0;const un=[];imgMsg='Φορτώνω '+files.length+' εικόνες…';imgSheet();
- for(const f of files){if(f.type&&!/^image\//.test(f.type))continue;const b=await shrink(f);const n=matchName(f.name);if(n){await setImg(n,b);ok++}else un.push({fn:f.name,b,url:URL.createObjectURL(b)})}
+let JSZ=null;
+function loadZipLib(){if(window.JSZip)return Promise.resolve(window.JSZip);if(JSZ)return JSZ;JSZ=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';sc.onload=()=>window.JSZip?ok(window.JSZip):no();sc.onerror=()=>{JSZ=null;no()};document.head.appendChild(sc)});return JSZ}
+async function unzipImages(f){const Z=await loadZipLib();const z=await Z.loadAsync(f);const out=[];const ents=Object.values(z.files).filter(e=>!e.dir&&/\.(png|jpe?g|webp|gif)$/i.test(e.name)&&!/(^|\/)(__MACOSX|\.)/.test(e.name));
+ for(let k=0;k<ents.length;k++){const e=ents[k];if(k%10===0){imgMsg='Ανοίγω το zip… '+k+' / '+ents.length;imgSheet()}const b=await e.async('blob');const nm=e.name.split('/').pop();out.push(new File([b],nm,{type:/\.png$/i.test(nm)?'image/png':/\.webp$/i.test(nm)?'image/webp':'image/jpeg'}))}return out}
+async function importFiles(files){let ok=0;const un=[];
+ const flat=[];for(const f of files){if(/\.zip$/i.test(f.name)||/zip/.test(f.type||'')){try{flat.push(...await unzipImages(f))}catch(e){imgMsg='Δεν μπόρεσα να ανοίξω το zip «'+f.name+'». Αποσυμπίεσέ το και διάλεξε τις εικόνες.';imgSheet();return}}else flat.push(f)}files=flat;
+ imgMsg='Φορτώνω '+files.length+' εικόνες…';imgSheet();
+ for(let fi=0;fi<files.length;fi++){const f=files[fi];if(f.type&&!/^image\//.test(f.type))continue;if(fi%10===0&&fi){imgMsg='Φορτώνω εικόνες… '+fi+' / '+files.length;imgSheet()}const b=await shrink(f);const n=matchName(f.name);if(n){await setImg(n,b);ok++}else un.push({fn:f.name,b,url:URL.createObjectURL(b)})}
  PEND=PEND.concat(un);imgMsg='Ταίριαξαν αυτόματα από το όνομα '+ok+' εικόνες.'+(un.length?' '+un.length+' θέλουν αντιστοίχιση.':'');imgSheet();rerender();if(un.length&&canRead())readCards()}
 /* reading card titles with Claude (only for images the filename did not match) */
 let SMP=null,SLIM=null,reading=false;
@@ -513,7 +519,7 @@ function imgSheet(){const have=Object.keys(IMG).length;const opts='<option value
  sheet('Εικόνες καρτών',have?[['Σβήσε όλες τις εικόνες',()=>{for(const k in IMG){URL.revokeObjectURL(IMG[k]);delete IMG[k]}if(idb)idbDo(idb,s=>s.clear());imgMsg='Οι εικόνες σβήστηκαν.';imgSheet();rerender()}]]:[],
  `<p class="note">Διάλεξε φωτογραφίες ή scans των καρτών σου. Μένουν αποθηκευμένες μόνο σε αυτή τη συσκευή. Η σελίδα τις ταιριάζει πρώτα από το όνομα του αρχείου (π.χ. «Sure Gamble.jpg»). ${canRead()?'Όσες δεν ταιριάξουν, τις στέλνει στην Claude για να διαβάσει τον τίτλο της κάρτας (θα σου ζητηθεί άδεια την πρώτη φορά). Ό,τι μείνει, το διαλέγεις εσύ από τη λίστα.':'Όσες δεν ταιριάξουν, τις διαλέγεις εσύ από τη λίστα.'} Όσες κάρτες δεν έχουν εικόνα δείχνουν το απλό σχέδιο.</p>
  <p><b class="num" style="font-size:22px">${have}</b> από ${CARDS.length} κάρτες έχουν εικόνα.${idb?'':' <span class="err">Αυτός ο browser δεν κρατάει εικόνες μόνιμα, θα χαθούν όταν κλείσεις τη σελίδα.</span>'}</p>
- <input type="file" accept="image/*" multiple data-act="imgin" style="width:100%">${imgMsg?`<p class="status">${esc(imgMsg)}</p>`:''}
+ <input type="file" accept="image/*,.zip,application/zip" multiple data-act="imgin" style="width:100%"><p class="note">Μπορείς να διαλέξεις και κατευθείαν το .zip με τις εικόνες, χωρίς αποσυμπίεση.</p>${imgMsg?`<p class="status">${esc(imgMsg)}</p>`:''}
  ${PEND.length&&canRead()&&!reading?`<div class="bar"><button class="pri" data-act="readc">Διάβασε τις κάρτες με Claude</button></div>`:''}${PEND.length?`<h3 style="margin-top:12px">Χωρίς αντιστοίχιση (${PEND.length})</h3><div class="pend">${PEND.slice(0,24).map((p,k)=>`<div class="pd"><img src="${p.url}" alt=""><small>${esc(p.fn)}</small><select data-act="assign" data-k="${k}">${opts}</select><button data-act="skip" data-k="${k}">Παράλειψη</button></div>`).join('')}</div>`:''}`)}
 function rerender(){renderTable();renderDecks()}
 function face(i,o){o=o||{};const c=CARDS[i];const side=o.side||(c?c.s:'c');const hid=!c||o.down;
