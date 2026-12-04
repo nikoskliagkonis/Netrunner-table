@@ -114,6 +114,7 @@ body:not(.dragging) .playz{display:none}
 .lifted{opacity:.3}
 .empty{font-size:11px;color:var(--mut);padding:4px;text-align:center}
 .status{font-size:13px;padding:6px 10px;border-radius:8px;background:var(--mat2);border:1px solid var(--line)}
+.pick{display:flex;flex-direction:column;gap:4px;background:var(--mat2);border:1px solid var(--line);border-radius:10px;padding:10px;cursor:pointer}.pick input{margin-top:6px;max-width:100%}
 #cover{position:fixed;inset:0;z-index:80;background:radial-gradient(circle at 50% 40%,#22303a,#0c1014);display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer}#cover[hidden]{display:none}#cover h2{font-size:clamp(28px,6vw,52px);margin:0 0 8px}#cover p{color:var(--mut)}
 /* sheet */
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:60}
@@ -519,7 +520,9 @@ function imgSheet(){const have=Object.keys(IMG).length;const opts='<option value
  sheet('Εικόνες καρτών',have?[['Σβήσε όλες τις εικόνες',()=>{for(const k in IMG){URL.revokeObjectURL(IMG[k]);delete IMG[k]}if(idb)idbDo(idb,s=>s.clear());imgMsg='Οι εικόνες σβήστηκαν.';imgSheet();rerender()}]]:[],
  `<p class="note">Διάλεξε φωτογραφίες ή scans των καρτών σου. Μένουν αποθηκευμένες μόνο σε αυτή τη συσκευή. Η σελίδα τις ταιριάζει πρώτα από το όνομα του αρχείου (π.χ. «Sure Gamble.jpg»). ${canRead()?'Όσες δεν ταιριάξουν, τις στέλνει στην Claude για να διαβάσει τον τίτλο της κάρτας (θα σου ζητηθεί άδεια την πρώτη φορά). Ό,τι μείνει, το διαλέγεις εσύ από τη λίστα.':'Όσες δεν ταιριάξουν, τις διαλέγεις εσύ από τη λίστα.'} Όσες κάρτες δεν έχουν εικόνα δείχνουν το απλό σχέδιο.</p>
  <p><b class="num" style="font-size:22px">${have}</b> από ${CARDS.length} κάρτες έχουν εικόνα.${idb?'':' <span class="err">Αυτός ο browser δεν κρατάει εικόνες μόνιμα, θα χαθούν όταν κλείσεις τη σελίδα.</span>'}</p>
- <input type="file" accept="image/*,.zip,application/zip" multiple data-act="imgin" style="width:100%"><p class="note">Μπορείς να διαλέξεις και κατευθείαν το .zip με τις εικόνες, χωρίς αποσυμπίεση.</p>${imgMsg?`<p class="status">${esc(imgMsg)}</p>`:''}
+ <div class="two" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin:8px 0">
+ <label class="pick"><b>Αρχείο zip</b><span class="note">Από τα «Αρχεία» / Λήψεις. Τα ονόματα μένουν σωστά, ταιριάζουν όλες αυτόματα.</span><input type="file" multiple data-act="imgin"></label>
+ <label class="pick"><b>Φωτογραφίες</b><span class="note">Από τη Συλλογή / Google Photos.</span><input type="file" accept="image/*" multiple data-act="imgin"></label></div>${imgMsg?`<p class="status">${esc(imgMsg)}</p>`:''}
  ${PEND.length&&canRead()&&!reading?`<div class="bar"><button class="pri" data-act="readc">Διάβασε τις κάρτες με Claude</button></div>`:''}${PEND.length?`<h3 style="margin-top:12px">Χωρίς αντιστοίχιση (${PEND.length})</h3><div class="pend">${PEND.slice(0,24).map((p,k)=>`<div class="pd"><img src="${p.url}" alt=""><small>${esc(p.fn)}</small><select data-act="assign" data-k="${k}">${opts}</select><button data-act="skip" data-k="${k}">Παράλειψη</button></div>`).join('')}</div>`:''}`)}
 function rerender(){renderTable();renderDecks()}
 function face(i,o){o=o||{};const c=CARDS[i];const side=o.side||(c?c.s:'c');const hid=!c||o.down;
