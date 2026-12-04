@@ -105,7 +105,9 @@ body:not(.dragging) .playz{display:none}
 .card.rev{box-shadow:0 0 0 3px var(--gold),0 0 18px rgba(240,194,75,.6)}
 .tok{position:absolute;right:3px;bottom:3px;min-width:1.9em;height:1.9em;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 1.1em "Chakra Petch",sans-serif;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.6);z-index:2}
 .tok.adv{background:#2c7be5}.tok.cnt{background:#d9534f;right:auto;left:3px}
-.card.big{--cw:190px;font-size:20px;cursor:default}.card.big.img{--cw:240px}
+.card.big{--cw:min(240px,60vw);font-size:20px;cursor:default}.card.big.img{--cw:min(380px,86vw,calc(64vh / 1.4))}
+#zoom{position:fixed;left:0;top:0;z-index:70;pointer-events:none;display:none;filter:drop-shadow(0 14px 30px rgba(0,0,0,.6))}#zoom .card{--cw:260px;font-size:26px}#zoom .card.ice{--cw:260px}
+body.dragging #zoom{display:none!important}
 .card.img{background:#000}.card.img img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
 .card.ice.img img{position:absolute;width:var(--cw);height:calc(var(--cw)*1.4);left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg)}
 .pend{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}.pd{display:flex;flex-direction:column;gap:4px}.pd img{width:100%;max-height:180px;object-fit:contain;background:#000;border-radius:6px}.pd small{color:var(--mut);overflow-wrap:anywhere}
@@ -122,6 +124,7 @@ body:not(.dragging) .playz{display:none}
 .sheet-in{background:var(--rail);border:1px solid var(--line);width:min(620px,100%);max-height:90vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 16px 22px}
 .sheet-in h3{margin:0 0 4px;font-size:20px}
 .shw{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+@media(min-width:760px){.sheet-in.wc{width:min(980px,100%);display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:22px;align-items:start}.sheet-in.wc h3{grid-column:1/-1}.sheet-in.wc #sh-b{grid-column:2;grid-row:2;grid-template-columns:1fr;margin-top:0}.sheet-in.wc #sh-x{grid-column:1;grid-row:2}}
 #sh-b{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:12px}
 #sh-b button{text-align:left}
 textarea{width:100%;min-height:220px}
@@ -138,6 +141,7 @@ textarea{width:100%;min-height:220px}
   <section id="v-table"></section>
 </main>
 <div id="cover" hidden><div><h2 id="cover-t"></h2><p>Πάτα οπουδήποτε για να δεις το χέρι σου</p></div></div>
+<div id="zoom" aria-hidden="true"></div>
 <div id="sheet" class="sheet" hidden><div class="sheet-in" role="dialog" aria-modal="true"><h3 id="sh-t"></h3><div id="sh-x"></div><div id="sh-b"></div></div></div>
 <script>
 {
@@ -578,7 +582,7 @@ function deckText(d){const id=BY[d.idn];const g={};for(const n in d.cards){const
 
 /* ---------- sheet ---------- */
 let SH=[];
-function sheet(title,items,extra){SH=items;$('sh-t').textContent=title;$('sh-x').innerHTML=extra||'';$('sh-b').innerHTML=items.map((it,k)=>`<button data-act="sh" data-k="${k}"${it[2]?` class="${it[2]}"`:''}>${esc(it[0])}</button>`).join('')+'<button data-act="shx">Κλείσιμο</button>';$('sheet').hidden=false}
+function sheet(title,items,extra,wc){SH=items;document.querySelector('.sheet-in').classList.toggle('wc',!!wc);zEl=null;$('zoom').style.display='none';$('sh-t').textContent=title;$('sh-x').innerHTML=extra||'';$('sh-b').innerHTML=items.map((it,k)=>`<button data-act="sh" data-k="${k}"${it[2]?` class="${it[2]}"`:''}>${esc(it[0])}</button>`).join('')+'<button data-act="shx">Κλείσιμο</button>';$('sheet').hidden=false}
 function close(){$('sheet').hidden=true;SH=[]}
 
 /* ---------- cards ---------- */
@@ -636,7 +640,7 @@ function imgSheet(){const have=Object.keys(IMG).length;const opts='<option value
 function rerender(){renderTable();renderDecks()}
 function face(i,o){o=o||{};const c=CARDS[i];const side=o.side||(c?c.s:'c');const hid=!c||o.down;
  const im=!hid&&IMG[c.n];const cls='card'+(c?' f-'+c.f:'')+(im?' img':'')+(o.ice?' ice':'')+(hid?' down':'')+(o.rev?' rev':'')+(side==='r'?' rs':'')+(o.big?' big':'');
- const at=(o.u?` data-u="${esc(o.u)}"`:'')+(o.peek?` data-act="peek" data-i="${c&&!hid?i:-1}"`:'')+(o.drop?` data-drop="${o.drop}"`:'');
+ const at=(c&&(!hid||o.own)&&!o.big?` data-z="${i}"`:'')+(o.u?` data-u="${esc(o.u)}"`:'')+(o.peek?` data-act="peek" data-i="${c&&!hid?i:-1}"`:'')+(o.drop?` data-drop="${o.drop}"`:'');
  let h;
  if(hid)h='<div class="back">NR</div>'+(c&&o.own?`<div class="cn mini">${esc(c.n)}</div>`:'');
  else if(im)h=`<img src="${im}" alt="" draggable="false">`;
@@ -687,7 +691,7 @@ function doDrop(u,t){const c=find(u);if(!c||!t)return;const k=CARDS[c.i],from=wh
 
 /* ---------- tap menus ---------- */
 const act=(t,f,cls)=>[t,()=>{f();close();changed()},cls];
-function peek(i,items,title){const c=CARDS[i];sheet(title||(c?c.n:'Κλειστή κάρτα'),items||[],`<div class="shw">${face(c?i:-1,{big:1})}<div>${c?`<p class="note">${TN[c.t]} · ${FN[c.f]}${c.t==='A'?' · '+c.p+' πόντοι':''}${c.i&&!neutral(c.f)?' · influence '+c.i:''}</p><p><a href="${nrdb(c.n)}" target="_blank" rel="noopener">Δες την κανονική κάρτα στο NetrunnerDB</a></p><label class="note">${IMG[c.n]?'Άλλαξε':'Βάλε'} εικόνα για αυτή την κάρτα<br><input type="file" data-act="imgone" data-n="${esc(c.n)}" style="max-width:100%"></label>`:'<p class="note">Ο αντίπαλος δεν την έχει αποκαλύψει.</p>'}</div></div>`)}
+function peek(i,items,title){const c=CARDS[i];sheet(title||(c?c.n:'Κλειστή κάρτα'),items||[],`<div class="shw">${face(c?i:-1,{big:1})}<div>${c?`<p class="note">${TN[c.t]} · ${FN[c.f]}${c.t==='A'?' · '+c.p+' πόντοι':''}${c.i&&!neutral(c.f)?' · influence '+c.i:''}</p><p><a href="${nrdb(c.n)}" target="_blank" rel="noopener">Δες την κανονική κάρτα στο NetrunnerDB</a></p><label class="note">${IMG[c.n]?'Άλλαξε':'Βάλε'} εικόνα για αυτή την κάρτα<br><input type="file" data-act="imgone" data-n="${esc(c.n)}" style="max-width:100%"></label>`:'<p class="note">Ο αντίπαλος δεν την έχει αποκαλύψει.</p>'}</div></div>`,!!c)}
 function tapCard(u){const c=find(u);if(!c)return;const w=where(u),k=CARDS[c.i],corp=S.side==='c',it=[];
  const show=act('Δείξε στον αντίπαλο',()=>{S.rev=S.rev.concat(c.i).slice(-3);log('Δείχνει: '+k.n)});
  if(w==='hand'){
@@ -774,6 +778,12 @@ function fitHand(){const h=document.querySelector('.hand');if(!h)return;const cs
  cs.forEach((c,k)=>{c.style.marginLeft=k?ml+'px':'0';c.style.rotate=((k-mid)*Math.min(3,20/n)).toFixed(2)+'deg';c.style.translate='0 '+(Math.abs(k-mid)*Math.min(4,24/n)).toFixed(1)+'px'})}
 const ro=new ResizeObserver(()=>fitHand());ro.observe(document.body);
 
+/* ---------- hover zoom (mouse) ---------- */
+let zEl=null;
+document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||drag)return;const el=e.target.closest('[data-z]');if(el===zEl)return;zEl=el;const z=$('zoom');if(!el){z.style.display='none';return}
+ const i=+el.dataset.z;if(!CARDS[i]){z.style.display='none';return}z.innerHTML=face(i);z.style.display='block'});
+document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!zEl)return;const z=$('zoom');const w=z.offsetWidth,h=z.offsetHeight;let x=e.clientX+24,y=e.clientY-h/2;if(x+w>innerWidth-8)x=e.clientX-w-24;y=Math.max(8,Math.min(innerHeight-h-8,y));z.style.transform=`translate(${x}px,${y}px)`});
+document.addEventListener('pointerout',e=>{if(e.pointerType!=='mouse')return;if(!e.relatedTarget||!e.relatedTarget.closest||!e.relatedTarget.closest('[data-z]')){zEl=null;$('zoom').style.display='none'}});
 /* ---------- drag ---------- */
 let drag=null;
 function zoneAt(x,y){const t=document.elementFromPoint(x,y);return t&&t.closest('[data-drop]')}
