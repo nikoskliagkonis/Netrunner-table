@@ -156,6 +156,8 @@ body.dragging .handbar{transform:translateY(calc(100% - 46px));opacity:.85}.hand
 body.dragging #zoom{display:none!important}
 #advpop{position:fixed;z-index:75;display:none;align-items:center;gap:6px;background:var(--rail);border:1px solid var(--gold);border-radius:12px;padding:5px 7px;box-shadow:0 8px 22px rgba(0,0,0,.55)}#advpop button{min-height:34px;min-width:38px;padding:0;font:700 20px "Chakra Petch",sans-serif}#advpop b{font:700 22px "Chakra Petch",sans-serif;min-width:26px;text-align:center;color:#8fc4ff}#advpop span{font-size:12px;color:var(--mut)}
 body.dragging #advpop{display:none!important}
+#advpop.k-v{border-color:#3fbf6f}#advpop.k-v b{color:#5fe08f}#advpop.k-p{border-color:#a36bdb}#advpop.k-p b{color:#c79bff}#advpop.k-c{border-color:var(--gold)}#advpop.k-c b{color:var(--gold)}#advpop.k-o b{color:#ff8a8a}
+.tok.cnt.k-v{background:#2e9e5b}.tok.cnt.k-p{background:#8650c0}.tok.cnt.k-c{background:#c99a1e;color:#1a1400}
 .card.img{background:#000}.card.img img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
 .card.ice.img img{position:absolute;width:var(--cw);height:calc(var(--cw)*1.4);left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg)}
 .pend{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}.pd{display:flex;flex-direction:column;gap:4px}.pd img{width:100%;max-height:180px;object-fit:contain;background:#000;border-radius:6px}.pd small{color:var(--mut);overflow-wrap:anywhere}
@@ -4490,7 +4492,7 @@ function face(i,o){o=o||{};const c=CARDS[i];const side=o.side||(c?c.s:'c');const
  if(hid)h=(bk?`<img src="${bk}" alt="" draggable="false">`:'<div class="back">NR</div>')+(c&&o.own?`<div class="cn mini">${esc(c.n)}</div>`:'');
  else if(im)h=`<img src="${im}" alt="" draggable="false">`;
  else h=`<div class="cn">${esc(c.n)}</div><svg class="gl" viewBox="0 0 24 24" aria-hidden="true">${GL[c.t]}</svg><div class="tl">${TN[c.t]}</div><div class="ft">${c.t==='A'?c.p+' π.':(c.i&&!neutral(c.f)?'●'.repeat(c.i):'')}</div>`;
- if(o.a)h+=`<span class="tok adv">${N(o.a)}</span>`;if(o.c)h+=`<span class="tok cnt">${N(o.c)}</span>`;
+ if(o.a)h+=`<span class="tok adv">${N(o.a)}</span>`;if(o.c)h+=`<span class="tok cnt${TOKK[i]?' k-'+TOKK[i]:''}">${N(o.c)}</span>`;
  return `<div class="${cls}"${at} role="button" tabindex="0" aria-label="${c&&!hid?esc(c.n):'Κλειστή κάρτα'}">${h}</div>`}
 
 /* ---------- game state ---------- */
@@ -4724,12 +4726,15 @@ document.addEventListener('pointerout',e=>{if(e.pointerType!=='mouse')return;if(
 /* ---------- advance popup on remote-server cards (mouse hover) ---------- */
 let advU=null,advT=null;
 const remoteOf=el=>{const z=el&&el.closest('.mine [data-drop^="ice:"],.mine [data-drop^="root:"]');if(!z)return -1;const j=+z.dataset.drop.split(':')[1];return j>2?j:-1};
-function advPlace(){const p=$('advpop');if(!advU){p.style.display='none';return}const el=document.querySelector(`.mine .card[data-u="${CSS.escape(advU)}"]`);const c=find(advU);if(!el||!c||!S||S.side!=='c'){advU=null;p.style.display='none';return}
- p.innerHTML=`<span>Advance</span><button data-act="adv" data-v="-1" aria-label="Advance μείον">−</button><b>${c.a||0}</b><button data-act="adv" data-v="1" aria-label="Advance συν">+</button>`;p.style.display='flex';
+const TOKK={};'01005:c,01006:v,01008:v,01010:v,01012:v,01029:c,01030:c,01041:c,01051:v,01053:c,02001:c,02002:c,02003:v,02009:p,02022:c,02025:c,02041:v,02049:p,02063:c,02068:c,02086:v,02091:c,02102:v,02108:v,03039:c,03040:p,03041:c,03042:c,03043:v,03045:c,03047:c,03051:c,03053:c,04005:v,04006:c,04029:c,04082:v,04103:c,04104:c,05038:c,05053:p,06014:v,06033:p,06037:v,06040:c,06057:c,06075:v,06077:c,06080:p,06094:p,06096:p,06097:c,06098:c,06099:p,06113:v,06114:v,06120:p,07041:v,07042:v,07043:v,07051:p,07052:v,08001:v,08024:p,08028:p,08048:o,08081:p,08107:p,09040:c,09055:c,10010:p,10021:v,10082:p,10085:p,10099:p,11006:c,11023:p,11026:c,11029:c,11046:c,11066:c,11102:p,11104:v,11106:p,12022:p,12047:c,12062:p,12063:c,12064:p,12082:v,12102:p,12104:v,13009:p,20006:c,20007:c,20008:v,20009:v,20011:v,20012:v,20016:c,20017:c,20031:v,20033:c,20034:c,20058:v,20059:c,21002:v,21004:p,21007:p,21021:v,21022:v,21026:p,21041:v,21042:v,21043:v,21062:v,21065:c,21067:p,21068:v,21081:v,21082:v,21090:c,21102:v,21109:c,21111:p,22007:p,22011:c,22014:c,22017:p,22018:p,22020:c,23013:c,25008:c,25011:v,25013:v,25014:v,25017:c,25018:c,25038:c,25051:p,25057:c,25061:v,25062:c,25063:p,25065:c,26003:v,26007:c,26008:v,26009:c,26017:p,26025:v,26072:c,26073:c,26076:c,26079:c,26081:c,26082:p,26086:v,26088:c,26089:c,26094:c,27001:c,28002:c,29001:v,29002:v,29004:v,29006:p,29008:c,30004:v,30007:v,30008:v,30009:v,30014:c,30017:v,30018:c,30024:v,30027:c,30033:c,31005:v,31007:v,31010:c,31011:c,31030:p,31034:c,31038:c,31039:p,32002:p,33010:p,33017:c,33018:p,33021:p,33025:p,33026:p,33027:p,33028:p,33029:p,33069:p,33072:p,33077:p,33078:p,33085:p,33087:p,33089:p,33092:p,34003:p,34004:v,34015:p,34017:c,34019:c,34022:p,34029:c,34069:p,34072:v,34080:c,34081:p,34082:v,34083:p,34084:p,34088:p,34089:p,34090:p,35008:v,35010:p,35022:c,35029:c,35031:p,35034:c,36004:c,36005:p,36015:c,36020:c,36021:c'.split(',').forEach(x=>{const[c,k]=x.split(':');if(CODE[c])TOKK[CODE[c].x]=k});
+const TOKN={v:'Virus',p:'Power',c:'Credits',o:'Counters'};
+const tokOf=el=>{if(!S||S.side!=='r'||!el)return null;const c=find(el.dataset.u);return c&&TOKK[c.i]&&S.rig.includes(c)?TOKK[c.i]:null};
+function advPlace(){const p=$('advpop');if(!advU){p.style.display='none';return}const el=document.querySelector(`.mine .card[data-u="${CSS.escape(advU)}"]`);const c=find(advU);const tk=tokOf(el);if(!el||!c||!S||(S.side!=='c'&&!tk)){advU=null;p.style.display='none';return}
+ p.className=tk?'k-'+tk:'';p.innerHTML=tk?`<span>${TOKN[tk]}</span><button data-act="tokc" data-v="-1" aria-label="${TOKN[tk]} −1">−</button><b>${c.c||0}</b><button data-act="tokc" data-v="1" aria-label="${TOKN[tk]} +1">+</button>`:`<span>Advance</span><button data-act="adv" data-v="-1" aria-label="Advance μείον">−</button><b>${c.a||0}</b><button data-act="adv" data-v="1" aria-label="Advance συν">+</button>`;p.style.display='flex';
  const r=el.getBoundingClientRect();const w=p.offsetWidth,h=p.offsetHeight;let x=r.left+r.width/2-w/2,y=r.top-h-6;if(y<6)y=r.bottom+6;x=Math.max(6,Math.min(innerWidth-w-6,x));p.style.left=x+'px';p.style.top=y+'px'}
 function advHideSoon(){clearTimeout(advT);advT=setTimeout(()=>{advU=null;advPlace()},250)}
 document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||drag)return;if(e.target.closest('#advpop')){clearTimeout(advT);return}
- const el=e.target.closest('.mine .card[data-u]');if(el&&remoteOf(el)>=0){clearTimeout(advT);if(advU!==el.dataset.u){advU=el.dataset.u;advPlace()}}});
+ const el=e.target.closest('.mine .card[data-u]');if(el&&(remoteOf(el)>=0||tokOf(el))){clearTimeout(advT);if(advU!==el.dataset.u){advU=el.dataset.u;advPlace()}}});
 document.addEventListener('pointerout',e=>{if(e.pointerType!=='mouse'||!advU)return;const to=e.relatedTarget;if(to&&to.closest&&(to.closest('#advpop')||to.closest(`.mine .card[data-u="${CSS.escape(advU)}"]`)))return;advHideSoon()});
 /* ---------- drag ---------- */
 let drag=null;
@@ -4812,6 +4817,7 @@ document.addEventListener('click',e=>{if(suppress)return;const b=e.target.closes
  else if(a==='ready'){RDY=!RDY;pub();renderHome()}
  else if(a==='enter'){const dk=getDeck(gdeck);if(MODE!=='online'){MODE='online';ls.set('mode','online')}RDY=false;newGame(dk);pub();tab('table')}
  else if(a==='solo'){const dk=getDeck(gdeck);if(G){const g=G;G=null;opp=null;oppL=null;g.leave().catch(()=>{})}MODE='solo';ls.set('mode','solo');S=mkState(dk);opp=null;changed();tab('table')}
+ else if(a==='tokc'&&advU&&S){const c=find(advU);if(c){const k=TOKK[c.i];c.c=Math.max(0,(c.c||0)+ +b.dataset.v);log(TOKN[k]+' σε '+CARDS[c.i].n+': '+c.c);changed();advPlace()}}
  else if(a==='adv'&&advU&&S){const c=find(advU);if(c){if(+b.dataset.v>0&&!spend(1,1))return;c.a=Math.max(0,(c.a||0)+ +b.dataset.v);log('Advance σε κάρτα ('+c.a+')');changed();advPlace()}}
  else if(a==='install'&&instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;$('installb').hidden=true})}
  else if(a==='hsnew'){const go=()=>{close();if(MODE!=='hs'){MODE='hs';ls.set('mode','hs');if(G){const g=G;G=null;g.leave().catch(()=>{})}}hsNew();tab('table')};if(HS)sheet('Νέα παρτίδα για δύο;',[['Ναι, ξεκίνα',go,'pri']]);else go()}
@@ -5189,7 +5195,7 @@ const EN=[
 ["Δεν έχεις άλλα clicks. Πάτα «Αρχή γύρου» στον επόμενο γύρο σου.","You have no clicks left. Press “Start turn” on your next turn."],
 ["Τελείωσαν τα clicks σου για αυτόν τον γύρο.","You've used all your clicks this turn."],
 ["Δεν υπάρχει κίνηση για να πάρεις πίσω.","There's no move to take back."],
-["Πήρε πίσω την τελευταία κίνηση","Took back the last move"],
+[" σε "," on "],["Πήρε πίσω την τελευταία κίνηση","Took back the last move"],
 ["Αυτόματα clicks: ναι (πάτα για όχι)","Automatic clicks: on (tap to turn off)"],
 ["Αυτόματα clicks: όχι (πάτα για ναι)","Automatic clicks: off (tap to turn on)"],
 ["Οι κινήσεις δεν χρεώνουν clicks.","Moves don't cost clicks."],["Οι κινήσεις χρεώνουν clicks.","Moves cost clicks."],
