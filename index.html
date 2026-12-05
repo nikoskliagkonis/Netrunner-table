@@ -113,7 +113,7 @@ body.dragging .zone.hot{border-color:var(--gold);background:rgba(240,194,75,.12)
 #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:90;background:#3a1416;border:1px solid var(--acc);color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:90vw;text-align:center}
 #toast.go{animation:tin .18s ease-out}@keyframes tin{from{opacity:0;transform:translate(-50%,-8px)}}
 .actbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;flex:1}.actbar button{min-height:32px;font-size:13px;padding:2px 10px}.actbar .pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}.actbar .undo{border-color:var(--gold);color:var(--gold)}
-.runbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;width:100%;padding:6px 10px;border:2px solid var(--acc);border-radius:12px;background:rgba(229,72,77,.12);font-size:14px}.runbar.corp{border-color:var(--corp);background:rgba(58,155,209,.12)}.runbar button{min-height:32px;font-size:13px}.runbar .pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.runbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;width:100%;padding:6px 10px;border:2px solid var(--acc);border-radius:12px;background:rgba(229,72,77,.12);font-size:14px}.runbar .rezb{background:var(--corp);border-color:var(--corp);color:#fff;font-weight:600}.runbar.corp{border-color:var(--corp);background:rgba(58,155,209,.12)}.runbar button{min-height:32px;font-size:13px}.runbar .pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
 .mid{flex-wrap:wrap}.pm .tgt{box-shadow:0 0 0 3px var(--acc),0 0 22px rgba(229,72,77,.45);border-radius:12px}.apr .card{box-shadow:0 0 0 3px var(--gold),0 0 18px rgba(240,194,75,.7)}
 .accl{display:flex;flex-wrap:wrap;gap:12px}.acci{display:flex;flex-direction:column;align-items:center;gap:6px}.acci .card{--cw:120px;font-size:13px}.accb{display:flex;flex-direction:column;gap:4px;width:100%}.accb button{min-height:32px;font-size:13px}.accb button.on{background:var(--gold);color:#1a1400;border-color:var(--gold);font-weight:600}
 .playz{flex:1;max-width:520px;text-align:center;padding:8px;font-size:13px;color:var(--mut)}
@@ -4540,7 +4540,7 @@ function changed(){undoTrack();if(MODE==='solo'){ls.set('game',S);renderTable();
 function pubObj(st,nk){st=st||S;nk=nk==null?nick:nk;const pc=c=>[(c.r||c.v)?c.i:-1,c.a||0,c.c||0,c.r?1:0];
  return{mu:st.mu??4,lk:st.lk??0,mat:st===S?myMatUrl():'',nick:String(nk).slice(0,20),side:st.side,idn:st.idn,cr:st.cr,cl:st.cl,tg:st.tg,bd:st.bd,bp:st.bp,sc:st.sc,h:st.hand.length,d:st.stack.length,
  sv:st.side==='c'?st.servers.map(s=>[s.n.slice(0,14),s.ice.map(pc),s.root.map(pc)]):[],rig:st.rig.map(c=>[c.i,c.c||0]),
- disc:st.disc.slice(-30).map(c=>(st.side==='r'||c.f)?c.i:-1),dn:st.disc.length,scd:st.scored.map(c=>c.i),rev:st.rev.slice(-3),log:st.log.slice(-5),chat:st===S?CH.slice(-4):[],run:okObj(st.run)?{id:st.run.id,j:st.run.j,n:st.run.n,pos:st.run.pos,st:st.run.st,res:st.run.res||null}:null,acc:okObj(st.acc)?st.acc:null,ack:st.ack||null}}
+ disc:st.disc.slice(-30).map(c=>(st.side==='r'||c.f)?c.i:-1),dn:st.disc.length,scd:st.scored.map(c=>c.i),rev:st.rev.slice(-3),log:st.log.slice(-5),chat:st===S?CH.slice(-4):[],run:okObj(st.run)?{id:st.run.id,j:st.run.j,n:st.run.n,pos:st.run.pos,st:st.run.st,res:st.run.res||null}:null,acc:okObj(st.acc)?st.acc:null,ack:st.ack||null,rz:okObj(st.rz)?st.rz:null}}
 function myLobby(){const d=getDeck(gdeck),c=BY[d.idn];return{nick:nick.slice(0,20),deck:d.name.slice(0,40),idn:c?c.x:-1,side:c?c.s:'',ready:RDY,ok:!stats(d).err.length,inGame:MODE==='online'&&!!S}}
 function pub(){if(!G)return;try{G.presence({g:S&&MODE==='online'?pubObj():null,lobby:myLobby()}).catch(()=>{})}catch(e){}}
 
@@ -4740,11 +4740,16 @@ function accDone(){const g=corpOpp();if(!S.run||!g||!okObj(g.acc))return;const r
  for(const x of (g.acc.cards||[])){if(!Array.isArray(x))continue;const u=String(x[0]),i=CI(x[1]);if(i<0)continue;const ch=ACCCH[u];const k=CARDS[i];
   if(ch==='steal'&&k.t==='A'){S.scored.push(mk(i));S.sc+=k.p;log('Κλέβει: '+k.n+' (+'+k.p+' π.)');res.push([u,'steal'])}else if(ch==='trash'){log('Πετάει: '+k.n);res.push([u,'trash'])}}
  if(!res.length)log('Access χωρίς αλλαγές');S.run.st='done';S.run.res=res;ACCCH={};close();changed()}
+function corpRez(cs,r,yes){if(!cs||!okObj(r))return;const s=cs.servers[N(r.j)],ice=s&&s.ice[N(r.pos)];if(!ice)return;if(yes&&!ice.r){ice.r=true;cs.log.push(['Rez: '+CARDS[ice.i].n,Date.now()]);cs.log=cs.log.slice(-8)}cs.rz={id:r.id,pos:r.pos,d:yes?'rez':'no'}}
+function rezBtns(cs,r){const s=cs&&cs.servers[N(r.j)],ice=s&&s.ice[N(r.pos)];if(!ice||r.st!=='run'||r.pos<0)return '';const k=CARDS[ice.i];
+ if(ice.r)return `<span>Rezzed: <b>${esc(k.n)}</b></span>`;if(okObj(cs.rz)&&cs.rz.id===r.id&&cs.rz.pos===r.pos)return '<span>Η Corp δεν έκανε rez.</span>';
+ return `<span class="note">${MODE==='hs'?'Corp, κάνεις rez αυτό το ice;':esc(k.n)}</span><button class="rezb" data-act="runrez" data-v="1">Rez</button><button data-act="runrez" data-v="0">Χωρίς rez</button>`}
 function runBar(){const r=runInfo();if(!r)return '';const g=corpOpp(),n=esc(String(r.n||''));
  if(S.side==='r'){if(r.st==='acc')return `<div class="runbar"><b>Run στο ${n}</b><span>Επιτυχία!</span>${g&&okObj(g.acc)&&g.acc.id===r.id?'<button class="pri" data-act="accshow">Δες το access</button>':'<span class="note">Περιμένω την Corp…</span>'}</div>`;
   const tot=g&&Array.isArray(g.sv[r.j])&&Array.isArray(g.sv[r.j][1])?g.sv[r.j][1].length:0;
-  return `<div class="runbar"><b>Run στο ${n}</b><span>${r.pos>=0?`Ice ${tot-r.pos} από ${tot}`:'Πλησιάζεις τον server'}</span>${r.pos>=0?'<button class="pri" data-act="runpass">Πέρασα το ice</button>':'<button class="pri" data-act="runok">Επιτυχία → access</button>'}<button data-act="runend">Το run σταμάτησε</button><button data-act="runjack">Jack out</button></div>`}
- const tot=(S.servers[r.j]||{ice:[]}).ice.length;return `<div class="runbar corp"><b>Ο runner κάνει run στο ${n}</b><span>${r.st==='acc'?'Κάνει access':r.pos>=0?`Πλησιάζει ice ${tot-r.pos} από ${tot}`:'Πλησιάζει τον server'}</span></div>`}
+  let rz='';if(r.pos>=0){if(MODE==='hs'&&HS)rz=rezBtns(HS.players.find(p=>p.side==='c'),r);else if(g){const x=Array.isArray(g.sv[r.j])&&Array.isArray(g.sv[r.j][1])?g.sv[r.j][1][r.pos]:null;rz=Array.isArray(x)&&x[3]?`<span>Rezzed: <b>${esc((CARDS[CI(x[0])]||{n:'ice'}).n)}</b></span>`:okObj(g.rz)&&g.rz.id===r.id&&g.rz.pos===r.pos?'<span>Η Corp δεν έκανε rez.</span>':'<span class="note">Η Corp αποφασίζει για rez…</span>'}}
+  return `<div class="runbar"><b>Run στο ${n}</b><span>${r.pos>=0?`Ice ${tot-r.pos} από ${tot}`:'Πλησιάζεις τον server'}</span>${rz}${r.pos>=0?'<button class="pri" data-act="runpass">Πέρασα το ice</button>':'<button class="pri" data-act="runok">Επιτυχία → access</button>'}<button data-act="runend">Το run σταμάτησε</button><button data-act="runjack">Jack out</button></div>`}
+ const tot=(S.servers[r.j]||{ice:[]}).ice.length;return `<div class="runbar corp"><b>Ο runner κάνει run στο ${n}</b><span>${r.st==='acc'?'Κάνει access':r.pos>=0?`Πλησιάζει ice ${tot-r.pos} από ${tot}`:'Πλησιάζει τον server'}</span>${rezBtns(S,r)}</div>`}
 function runSync(){if(!S)return;
  if(MODE==='hs'&&HS){const rs=HS.players.find(p=>p.side==='r'),cs=HS.players.find(p=>p.side==='c');if(rs&&cs&&okObj(rs.run)&&corpProc(cs,rs.run)){ls.set('hs',HS);hsSync();renderTable();return}}
  else if(S.side==='c'&&opp&&opp.side==='r'&&okObj(opp.run)&&corpProc(S,opp.run)){toast(opp.run.st==='acc'?'Ο runner κάνει access στο '+((S.servers[N(opp.run.j)]||{}).n||''):'Το access τελείωσε.');changed();return}
@@ -4897,6 +4902,7 @@ document.addEventListener('click',e=>{if(suppress)return;const b=e.target.closes
  else if(a==='runend'&&S.run){log('Το run σταμάτησε ('+S.run.n+')');S.run=null;changed()}
  else if(a==='runjack'&&S.run){log('Jack out ('+S.run.n+')');S.run=null;changed()}
  else if(a==='accshow')accSheet();
+ else if(a==='runrez'){const yes=b.dataset.v==='1';if(MODE==='hs'&&HS&&S.side==='r'&&S.run){const cs=HS.players.find(p=>p.side==='c');corpRez(cs,S.run,yes);ls.set('hs',HS);hsSync();renderTable()}else if(S.side==='c'&&opp&&okObj(opp.run)){corpRez(S,opp.run,yes);changed()}if(yes)toast('Rez! Πλήρωσε το rez cost με − στα credits της Corp.')}
  else if(a==='accch'){ACCCH[b.dataset.u]=b.dataset.v;accSheet()}
  else if(a==='untag'){if(!S.tg){toast('Δεν έχεις tags.');return}if(!spend(1,2))return;S.tg--;log('Βγάζει 1 tag');changed()}
  else if(a==='purge'){if(!spend(3))return;log('Purge: σβήνουν όλα τα virus counters');changed()}
@@ -5259,6 +5265,8 @@ const EN=[
 ["Τελείωσαν τα clicks σου για αυτόν τον γύρο.","You've used all your clicks this turn."],
 ["Δεν υπάρχει κίνηση για να πάρεις πίσω.","There's no move to take back."],
 [" σε "," on "],["Επιλογές","Options"],
+["Rez! Πλήρωσε το rez cost με − στα credits της Corp.","Rez! Pay the rez cost with − on the Corp's credits."],["Η Corp δεν έκανε rez.","The Corp didn't rez."],["Η Corp αποφασίζει για rez…","The Corp is deciding whether to rez…"],["Χωρίς rez","No rez"],["Corp, κάνεις rez αυτό το ice;","Corp, do you rez this ice?"],
+
 ["Το trash cost το πληρώνεις με − στα credits.","Pay the trash cost with − on your credits."],["Δεν υπάρχει κάρτα για access.","There's no card to access."],
 ["Ο runner κάνει access στο","The Runner accesses"],["Ο runner κάνει run στο","The Runner runs on"],["Ο runner πέταξε:","The Runner trashed:"],["Ο runner έκλεψε:","The Runner stole:"],
 ["Περιμένω την Corp…","Waiting for the Corp…"],["Δες το access","See the access"],["Επιτυχία → access","Success → access"],["Επιτυχία!","Success!"],["Πέρασα το ice","Passed the ice"],
