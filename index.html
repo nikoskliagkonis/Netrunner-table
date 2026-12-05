@@ -111,7 +111,7 @@ body:not(.dragging) .playz{display:none}
 .tok{position:absolute;right:3px;bottom:3px;min-width:1.9em;height:1.9em;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 1.1em "Chakra Petch",sans-serif;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.6);z-index:2}
 .tok.adv{background:#2c7be5}.tok.cnt{background:#d9534f;right:auto;left:3px}
 .card.big{--cw:min(240px,60vw);font-size:20px;cursor:default}.card.big.img{--cw:min(380px,86vw,calc(64vh / 1.4))}
-#zoom{position:fixed;left:0;top:0;z-index:70;pointer-events:none;display:none;filter:drop-shadow(0 14px 30px rgba(0,0,0,.6))}#zoom .card{--cw:260px;font-size:26px}#zoom .card.ice{--cw:260px}
+#zoom{position:fixed;left:0;top:0;z-index:70;pointer-events:none;display:none;filter:drop-shadow(0 14px 30px rgba(0,0,0,.6))}#zoom .card,#zoom .card.ice{--cw:var(--zw,260px);font-size:calc(var(--zw,260px)*.1)}
 body.dragging #zoom{display:none!important}
 #advpop{position:fixed;z-index:75;display:none;align-items:center;gap:6px;background:var(--rail);border:1px solid var(--gold);border-radius:12px;padding:5px 7px;box-shadow:0 8px 22px rgba(0,0,0,.55)}#advpop button{min-height:34px;min-width:38px;padding:0;font:700 20px "Chakra Petch",sans-serif}#advpop b{font:700 22px "Chakra Petch",sans-serif;min-width:26px;text-align:center;color:#8fc4ff}#advpop span{font-size:12px;color:var(--mut)}
 body.dragging #advpop{display:none!important}
@@ -2509,7 +2509,12 @@ const ro=new ResizeObserver(()=>fitHand());ro.observe(document.body);
 let zEl=null;
 document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||drag)return;const el=e.target.closest('[data-z]');if(el===zEl)return;zEl=el;const z=$('zoom');if(!el){z.style.display='none';return}
  const i=+el.dataset.z;if(!CARDS[i]){z.style.display='none';return}z.innerHTML=face(i);z.style.display='block'});
-document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!zEl)return;const z=$('zoom');const w=z.offsetWidth,h=z.offsetHeight;let x=e.clientX+24,y=e.clientY-h/2;if(x+w>innerWidth-8)x=e.clientX-w-24;y=Math.max(8,Math.min(innerHeight-h-8,y));z.style.transform=`translate(${x}px,${y}px)`});
+let zS=+ls.get('zoomS',1)||1,zX=0,zY=0;
+function zPos(){const z=$('zoom');const w=z.offsetWidth,h=z.offsetHeight;let x=zX+24,y=zY-h/2;if(x+w>innerWidth-8)x=zX-w-24;x=Math.max(8,x);y=Math.max(8,Math.min(innerHeight-h-8,y));z.style.transform=`translate(${x}px,${y}px)`}
+function zApply(){const m=Math.min(innerWidth,innerHeight*0.714)*0.95;$('zoom').style.setProperty('--zw',Math.round(Math.min(260*zS,m))+'px')}
+zApply();
+document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!zEl)return;zX=e.clientX;zY=e.clientY;zPos()});
+document.addEventListener('wheel',e=>{if(!zEl||$('zoom').style.display==='none'||e.ctrlKey)return;e.preventDefault();zS=Math.max(.6,Math.min(3,zS*(e.deltaY<0?1.12:1/1.12)));ls.set('zoomS',zS);zApply();zPos()},{passive:false});
 document.addEventListener('pointerout',e=>{if(e.pointerType!=='mouse')return;if(!e.relatedTarget||!e.relatedTarget.closest||!e.relatedTarget.closest('[data-z]')){zEl=null;$('zoom').style.display='none'}});
 /* ---------- advance popup on remote-server cards (mouse hover) ---------- */
 let advU=null,advT=null;
