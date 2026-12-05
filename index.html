@@ -2402,7 +2402,7 @@ function doDrop(u,t){const c=find(u);if(!c||!t)return;const k=CARDS[c.i],from=wh
 
 /* ---------- tap menus ---------- */
 const act=(t,f,cls)=>[t,()=>{f();close();changed()},cls];
-function peek(i,items,title){const c=CARDS[i];sheet(title||(c?c.n:'Κλειστή κάρτα'),items||[],`<div class="shw">${face(c?i:-1,{big:1})}<div>${c?`<p class="note">${TN[c.t]} · ${FN[c.f]}${c.t==='A'?' · '+c.p+' πόντοι':''}${c.i&&!neutral(c.f)?' · influence '+c.i:''}</p><p><a href="${nrdb(c.n)}" target="_blank" rel="noopener">Δες την κανονική κάρτα στο NetrunnerDB</a></p><label class="note">${IMG[c.n]?'Άλλαξε':'Βάλε'} εικόνα για αυτή την κάρτα<br><input type="file" data-act="imgone" data-n="${esc(c.n)}" style="max-width:100%"></label>`:'<p class="note">Ο αντίπαλος δεν την έχει αποκαλύψει.</p>'}</div></div>`,!!c)}
+function peek(i,items,title){const c=CARDS[i];sheet(title||(c?c.n:'Κλειστή κάρτα'),items||[],`<div class="shw">${face(c?i:-1,{big:1})}<div>${c?`<p class="note">${TN[c.t]} · ${FN[c.f]}${c.t==='A'?' · '+c.p+' πόντοι':''}${c.i&&!neutral(c.f)?' · influence '+c.i:''}</p><p><a href="${nrdb(c.n)}" target="_blank" rel="noopener">Δες την κανονική κάρτα στο NetrunnerDB</a></p>`:'<p class="note">Ο αντίπαλος δεν την έχει αποκαλύψει.</p>'}</div></div>`,!!c)}
 function tapCard(u){const c=find(u);if(!c)return;const w=where(u),k=CARDS[c.i],corp=S.side==='c',it=[];
  const show=act('Δείξε στον αντίπαλο',()=>{S.rev=S.rev.concat(c.i).slice(-3);log('Δείχνει: '+k.n)});
  if(w==='hand'){
