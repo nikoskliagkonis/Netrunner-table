@@ -109,8 +109,11 @@ body.dragging .zone.hot{border-color:var(--gold);background:rgba(240,194,75,.12)
 .pm.run{grid-template-columns:auto auto auto minmax(0,1fr)}
 .area.opp,.area.mine{padding:0;overflow-x:auto}
 .help details{margin:8px 0}.help summary{font:600 15px "Chakra Petch",sans-serif;cursor:pointer}.help h4{margin:10px 0 2px}.help ol{margin:2px 0;padding-left:22px}.help li{margin:2px 0}.hl{padding-left:18px}
+#toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:90;background:#3a1416;border:1px solid var(--acc);color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:90vw;text-align:center}
+#toast.go{animation:tin .18s ease-out}@keyframes tin{from{opacity:0;transform:translate(-50%,-8px)}}
+.actbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;flex:1}.actbar button{min-height:32px;font-size:13px;padding:2px 10px}.actbar .pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}.actbar .undo{border-color:var(--gold);color:var(--gold)}
 .playz{flex:1;max-width:520px;text-align:center;padding:8px;font-size:13px;color:var(--mut)}
-body:not(.dragging) .playz{display:none}
+body:not(.dragging) .playz{display:none}body.dragging .actbar,body.dragging .matb{display:none}.playz{align-self:stretch;display:flex;align-items:center;justify-content:center}
 .srv{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:calc(var(--ch) + 10px)}
 .opp .srv{flex-direction:column-reverse}
 .srv .sn{font:600 12px "Chakra Petch",sans-serif;color:var(--mut);white-space:nowrap}
@@ -201,7 +204,7 @@ textarea{width:100%;min-height:220px}
   <section id="v-table"></section>
 </main>
 <div id="cover" hidden><div><h2 id="cover-t"></h2><p>Πάτα οπουδήποτε για να δεις το χέρι σου</p></div></div>
-<div id="zoom" aria-hidden="true"></div>
+<div id="zoom" aria-hidden="true"></div><div id="toast" role="status" hidden></div>
 <div id="advpop" role="group" aria-label="Advance"></div>
 <div id="sheet" class="sheet" hidden><div class="sheet-in" role="dialog" aria-modal="true"><h3 id="sh-t"></h3><div id="sh-x"></div><div id="sh-b"></div></div></div>
 <script>
@@ -4510,7 +4513,16 @@ function find(u){for(const[,a]of lists()){const c=a.find(c=>c.u===u);if(c)return
 function where(u){for(const[w,a]of lists())if(a.some(c=>c.u===u))return w;return null}
 function take(u){for(const[,a]of lists()){const k=a.findIndex(c=>c.u===u);if(k>=0)return a.splice(k,1)[0]}return null}
 const reset=c=>{c.r=false;c.a=0;c.c=0;c.v=false};
-function changed(){if(MODE==='solo'){ls.set('game',S);renderTable();return}if(MODE==='hs'){if(HS){ls.set('hs',HS);hsSync()}renderTable();return}ls.set('game',S);dbWrite('game',{s:S});pub();renderTable()}
+/* ---------- clicks & undo ---------- */
+let UNDO=[],PREV=null,UOBJ=null,NOUNDO=false,AUTOCL=ls.get('autocl',true);
+function undoTrack(){if(!S){UOBJ=null;return}const cur=JSON.stringify(S);if(S!==UOBJ){UOBJ=S;UNDO=[];PREV=cur;return}if(!NOUNDO&&PREV&&PREV!==cur){UNDO.push(PREV);if(UNDO.length>40)UNDO.shift()}PREV=cur}
+let toastT=null;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;e.classList.remove('go');void e.offsetWidth;e.classList.add('go');clearTimeout(toastT);toastT=setTimeout(()=>{e.hidden=true},3200)}
+function spend(n,cr){if(!S)return false;if(!AUTOCL){S.cr=Math.max(0,S.cr-(cr||0));return true}
+ if(S.cl<n){toast(S.cl?`Χρειάζεσαι ${n} clicks, διαθέσιμα: ${S.cl}.`:'Δεν έχεις άλλα clicks. Πάτα «Αρχή γύρου» στον επόμενο γύρο σου.');return false}
+ if(cr&&S.cr<cr){toast(`Χρειάζεσαι ${cr} credits, διαθέσιμα: ${S.cr}.`);return false}
+ S.cl-=n;S.cr-=cr||0;if(S.cl===0)setTimeout(()=>toast('Τελείωσαν τα clicks σου για αυτόν τον γύρο.'),50);return true}
+function undo(){if(!S||!UNDO.length){toast('Δεν υπάρχει κίνηση για να πάρεις πίσω.');return}const o=JSON.parse(UNDO.pop());for(const k of Object.keys(S))delete S[k];Object.assign(S,o);log('Πήρε πίσω την τελευταία κίνηση');NOUNDO=true;changed();NOUNDO=false;PREV=JSON.stringify(S);advU=null;advPlace()}
+function changed(){undoTrack();if(MODE==='solo'){ls.set('game',S);renderTable();return}if(MODE==='hs'){if(HS){ls.set('hs',HS);hsSync()}renderTable();return}ls.set('game',S);dbWrite('game',{s:S});pub();renderTable()}
 function pubObj(st,nk){st=st||S;nk=nk==null?nick:nk;const pc=c=>[(c.r||c.v)?c.i:-1,c.a||0,c.c||0,c.r?1:0];
  return{mu:st.mu??4,lk:st.lk??0,mat:st===S?myMatUrl():'',nick:String(nk).slice(0,20),side:st.side,idn:st.idn,cr:st.cr,cl:st.cl,tg:st.tg,bd:st.bd,bp:st.bp,sc:st.sc,h:st.hand.length,d:st.stack.length,
  sv:st.side==='c'?st.servers.map(s=>[s.n.slice(0,14),s.ice.map(pc),s.root.map(pc)]):[],rig:st.rig.map(c=>[c.i,c.c||0]),
@@ -4521,6 +4533,7 @@ function pub(){if(!G)return;try{G.presence({g:S&&MODE==='online'?pubObj():null,l
 /* ---------- drops ---------- */
 function doDrop(u,t){const c=find(u);if(!c||!t)return;const k=CARDS[c.i],from=where(u),corp=S.side==='c';
  if(from==='hand'&&(k.t==='O'||k.t==='E')&&t!=='disc'&&t!=='deck'&&t!=='hand')t='play';
+ if(from==='hand'&&(t==='play'||(t==='rig'&&!corp)||(corp&&(t==='new'||t==='newice'||/^(ice|root):\d+$/.test(t))))){if(k.t==='I')return;if(t.includes(':')&&!S.servers[+t.split(':')[1]])return;if(!spend(1))return}
  if(t==='hand'){if(from==='hand')return;take(u);reset(c);S.hand.push(c);log('Μια κάρτα πίσω στο χέρι')}
  else if(t==='play'){if(from!=='hand')return;take(u);reset(c);c.f=1;S.disc.push(c);log('Παίζει: '+k.n)}
  else if(t==='disc'){if(from==='disc')return;const open=!corp||c.r||from==='scored';take(u);reset(c);c.f=open?1:0;S.disc.push(c);log(open?'Στα πεταμένα: '+k.n:'Μια κλειστή κάρτα στα Archives')}
@@ -4684,11 +4697,12 @@ en:{c:['Corp',[['Corp actions',`<ul class="hl"><li><b>Click:</b> draw 1 card fro
 function helpSheet(s){const H=HELP[LANG==='en'?'en':'el'],x=H[s];const sec=([t,b],k)=>`<details${k?'':' open'}><summary>${t}</summary>${b}</details>`;
  sheet('Help · '+x[0],[],`<div class="help">${x[1].map(sec).join('')}${sec(H.run,1)}${H.key}<p class="note">NISEI rules v1.5</p></div>`)}
 
+function actBar(){const c=S.side==='c';return `<div class="actbar"><button class="pri" data-act="turn">Αρχή γύρου</button><button data-act="draw">Τράβηξε (1 click)</button><button data-act="cash">+1 credit (1 click)</button>${c?'<button data-act="purge">Purge (3 clicks)</button><button data-act="trres">Πέτα resource (1 click, 2 credits)</button>':'<button data-act="run">Run (1 click)</button><button data-act="untag">Βγάλε tag (1 click, 2 credits)</button>'}<button data-act="endt">Τέλος γύρου</button><button class="undo" data-act="undo"${UNDO.length?'':' disabled'}>↶ Πάρε πίσω</button></div>`}
 function renderTable(){
  let f;
  if(!S)f=`<div class="field"><div class="empty" style="margin:auto;font-size:15px">Διάλεξε deck αριστερά και πάτα «Νέα παρτίδα».</div></div>`;
  else{const rv=opp&&Array.isArray(opp.rev)?opp.rev.slice(0,3):[];
-  f=`<div class="field">${matLayers()}${oppArea()}<div class="mid">${rv.length?`<span class="lbl">Σου δείχνει:</span>${rv.map(i=>`<span data-act="peek" data-i="${CI(i)}">${face(CI(i),{rev:1})}</span>`).join('')}`:''}<div class="playz zone" data-drop="play">Άφησε εδώ για να παίξεις event / operation</div><button class="matb" data-act="mat">Playmat</button></div>${myArea()}
+  f=`<div class="field">${matLayers()}${oppArea()}<div class="mid">${rv.length?`<span class="lbl">Σου δείχνει:</span>${rv.map(i=>`<span data-act="peek" data-i="${CI(i)}">${face(CI(i),{rev:1})}</span>`).join('')}`:''}<div class="playz zone" data-drop="play">Άφησε εδώ για να παίξεις event / operation</div>${actBar()}<button class="matb" data-act="mat">Playmat</button></div>${myArea()}
   <div class="handbar zone mine" data-drop="hand"><div class="hand">${S.hand.map(x=>face(x.i,{u:x.u,own:1,rev:S.rev.includes(x.i)})).join('')||'<span class="empty">Άδειο χέρι</span>'}</div></div></div>`}
  const ae=document.activeElement,fk=ae&&ae.dataset&&ae.dataset.act&&ae.matches('input')?[ae.dataset.act,ae.value,ae.selectionStart]:null;const rs=document.querySelector('.rail');const rsc=rs?rs.scrollTop:0;
  $('v-table').innerHTML=`<div class="mat"><aside class="rail">${railHTML()}</aside>${f}</div>`;const r2=document.querySelector('.rail');if(r2)r2.scrollTop=rsc;if(fk){const n=document.querySelector(`#v-table input[data-act="${fk[0]}"]`);if(n){n.value=fk[1];n.focus();try{n.setSelectionRange(fk[2],fk[2])}catch(e){}}}fitHand()}
@@ -4798,7 +4812,7 @@ document.addEventListener('click',e=>{if(suppress)return;const b=e.target.closes
  else if(a==='ready'){RDY=!RDY;pub();renderHome()}
  else if(a==='enter'){const dk=getDeck(gdeck);if(MODE!=='online'){MODE='online';ls.set('mode','online')}RDY=false;newGame(dk);pub();tab('table')}
  else if(a==='solo'){const dk=getDeck(gdeck);if(G){const g=G;G=null;opp=null;oppL=null;g.leave().catch(()=>{})}MODE='solo';ls.set('mode','solo');S=mkState(dk);opp=null;changed();tab('table')}
- else if(a==='adv'&&advU&&S){const c=find(advU);if(c){c.a=Math.max(0,(c.a||0)+ +b.dataset.v);log('Advance σε κάρτα ('+c.a+')');changed();advPlace()}}
+ else if(a==='adv'&&advU&&S){const c=find(advU);if(c){if(+b.dataset.v>0&&!spend(1,1))return;c.a=Math.max(0,(c.a||0)+ +b.dataset.v);log('Advance σε κάρτα ('+c.a+')');changed();advPlace()}}
  else if(a==='install'&&instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;$('installb').hidden=true})}
  else if(a==='hsnew'){const go=()=>{close();if(MODE!=='hs'){MODE='hs';ls.set('mode','hs');if(G){const g=G;G=null;g.leave().catch(()=>{})}}hsNew();tab('table')};if(HS)sheet('Νέα παρτίδα για δύο;',[['Ναι, ξεκίνα',go,'pri']]);else go()}
  else if(a==='pass'&&HS){HS.active=1-HS.active;ls.set('hs',HS);hsSync();cover();renderTable()}
@@ -4815,10 +4829,16 @@ document.addEventListener('click',e=>{if(suppress)return;const b=e.target.closes
  else if(a==='list'){listSheet(b.dataset.v==='disc'?(S.side==='c'?'Archives':'Heap'):'Σκορ',S[b.dataset.v])}
  else if(a==='inc'){const k=b.dataset.k;S[k]=Math.max(0,S[k]+ +b.dataset.v);changed()}
  else if(a==='turn'){S.cl=S.side==='c'?3:4;if(S.side==='c'){draw(1);log('Αρχή γύρου, τραβάει κάρτα')}else log('Αρχή γύρου');changed()}
- else if(a==='draw'){if(draw(1)){if(S.cl>0)S.cl--;log('Τραβάει κάρτα')}else msg='Η στοίβα σου τελείωσε.';changed()}
- else if(a==='cash'){if(S.cl>0)S.cl--;S.cr++;log('Click για 1 credit');changed()}
+ else if(a==='draw'){if(!S.stack.length){toast('Η στοίβα σου τελείωσε.');return}if(!spend(1))return;draw(1);log('Τραβάει κάρτα');changed()}
+ else if(a==='undo')undo();
+ else if(a==='run'){if(!spend(1))return;log('Κάνει run');changed()}
+ else if(a==='untag'){if(!S.tg){toast('Δεν έχεις tags.');return}if(!spend(1,2))return;S.tg--;log('Βγάζει 1 tag');changed()}
+ else if(a==='purge'){if(!spend(3))return;log('Purge: σβήνουν όλα τα virus counters');changed()}
+ else if(a==='trres'){if(!spend(1,2))return;log('Πετάει 1 resource του runner (έχει tag)');changed()}
+ else if(a==='endt'){S.cl=0;log('Τέλος γύρου');changed()}
+ else if(a==='cash'){if(!spend(1))return;S.cr++;log('Click για 1 credit');changed()}
  else if(a==='rnd'){if(!S.hand.length)return;const c=S.hand.splice(Math.floor(Math.random()*S.hand.length),1)[0];S.disc.push(c);log('Τυχαία απόρριψη: '+cn(c));changed()}
- else if(a==='rdm')sheet('R&D',[act('Τράβηξε κάρτα',()=>{if(draw(1)){if(S.cl>0)S.cl--;log('Τραβάει κάρτα')}},'pri'),['Access πάνω κάρτας',()=>{if(S.stack.length)accessSheet(S.stack[0],'R&D')}],act('Ανακάτεμα',()=>{shuffle(S.stack);log('Ανακατεύει το R&D')})]);
+ else if(a==='rdm')sheet('R&D',[act('Τράβηξε κάρτα',()=>{if(S.stack.length&&spend(1)){draw(1);log('Τραβάει κάρτα')}},'pri'),['Access πάνω κάρτας',()=>{if(S.stack.length)accessSheet(S.stack[0],'R&D')}],act('Ανακάτεμα',()=>{shuffle(S.stack);log('Ανακατεύει το R&D')})]);
  else if(a==='rd'){if(S.stack.length)accessSheet(S.stack[0],'R&D')}
  else if(a==='hq'){if(S.side==='c'&&S.hand.length)accessSheet(S.hand[Math.floor(Math.random()*S.hand.length)],'HQ');else peek(S.idn)}
  else if(a==='mat')matSheet();
@@ -4826,11 +4846,11 @@ document.addEventListener('click',e=>{if(suppress)return;const b=e.target.closes
  else if(a==='setv'){const k=b.dataset.k;if(S){S[k]=+b.dataset.v;changed()}}
  else if(a==='matp')setMat(b.dataset.s,+b.dataset.v?'p:'+b.dataset.v:'');
  else if(a==='matuok'){const i=document.querySelector(`[data-act=matu][data-s="${b.dataset.s}"]`);const u=(i&&i.value||'').trim();if(!u)setMat(b.dataset.s,'');else if(okUrl(u))setMat(b.dataset.s,'u:'+u);else{matMsg='Αυτή δεν είναι διεύθυνση εικόνας. Πρέπει να ξεκινά με https://';matSheet()}}
- else if(a==='more')sheet('Περισσότερα',[['Playmat',()=>matSheet()],['Ψάξε στη στοίβα',()=>listSheet('Στοίβα (αλφαβητικά)',[...S.stack].sort((x,y)=>cn(x).localeCompare(cn(y))))],act('Ανακάτεμα στοίβας',()=>{shuffle(S.stack);log('Ανακατεύει')}),act('Mulligan (νέο χέρι 5 καρτών)',()=>{S.stack.push(...S.hand);S.hand=[];shuffle(S.stack);draw(5);log('Mulligan')}),act('Κρύψε όσα δείχνεις',()=>{S.rev=[]}),act('Τέλος γύρου (μηδένισε clicks)',()=>{S.cl=0;log('Τέλος γύρου')})]);
+ else if(a==='more')sheet('Περισσότερα',[['Playmat',()=>matSheet()],[AUTOCL?'Αυτόματα clicks: ναι (πάτα για όχι)':'Αυτόματα clicks: όχι (πάτα για ναι)',()=>{AUTOCL=!AUTOCL;ls.set('autocl',AUTOCL);close();toast(AUTOCL?'Οι κινήσεις χρεώνουν clicks.':'Οι κινήσεις δεν χρεώνουν clicks.')}],['Ψάξε στη στοίβα',()=>listSheet('Στοίβα (αλφαβητικά)',[...S.stack].sort((x,y)=>cn(x).localeCompare(cn(y))))],act('Ανακάτεμα στοίβας',()=>{shuffle(S.stack);log('Ανακατεύει')}),act('Mulligan (νέο χέρι 5 καρτών)',()=>{S.stack.push(...S.hand);S.hand=[];shuffle(S.stack);draw(5);log('Mulligan')}),act('Κρύψε όσα δείχνεις',()=>{S.rev=[]}),act('Τέλος γύρου (μηδένισε clicks)',()=>{S.cl=0;log('Τέλος γύρου')})]);
  else if(a==='rmsrv'){S.servers.splice(+b.dataset.k,1);changed()}
 });
 $('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))close()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden){close();return}if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.mine .card[data-u]')){e.preventDefault();tapCard(e.target.dataset.u)}});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|TEXTAREA/.test(e.target.tagName)&&$('sheet').hidden&&S&&document.querySelector('#v-table:not([hidden])')){e.preventDefault();undo();return}if(e.key==='Escape'&&!$('sheet').hidden){close();return}if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.mine .card[data-u]')){e.preventDefault();tapCard(e.target.dataset.u)}});
 document.addEventListener('change',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,d=getDeck(cur);
  if(a==='matf'){const f=b.files&&b.files[0];if(f){matMsg='Φορτώνω την εικόνα…';matSheet();bigShrink(f).then(bl=>setMat(b.dataset.s,'f',bl))}return}
  if(a==='pick'){cur=b.value;ls.set('cur',cur);renderDecks()}
@@ -5166,6 +5186,20 @@ const EN=[
 ["Νέο","New"],
 ["από","of"],
 ["π.)","pts)"],
+["Δεν έχεις άλλα clicks. Πάτα «Αρχή γύρου» στον επόμενο γύρο σου.","You have no clicks left. Press “Start turn” on your next turn."],
+["Τελείωσαν τα clicks σου για αυτόν τον γύρο.","You've used all your clicks this turn."],
+["Δεν υπάρχει κίνηση για να πάρεις πίσω.","There's no move to take back."],
+["Πήρε πίσω την τελευταία κίνηση","Took back the last move"],
+["Αυτόματα clicks: ναι (πάτα για όχι)","Automatic clicks: on (tap to turn off)"],
+["Αυτόματα clicks: όχι (πάτα για ναι)","Automatic clicks: off (tap to turn on)"],
+["Οι κινήσεις δεν χρεώνουν clicks.","Moves don't cost clicks."],["Οι κινήσεις χρεώνουν clicks.","Moves cost clicks."],
+["Purge: σβήνουν όλα τα virus counters","Purge: all virus counters removed"],
+["Πετάει 1 resource του runner (έχει tag)","Trashes 1 Runner resource (tagged)"],
+["Πέτα resource (1 click, 2 credits)","Trash resource (1 click, 2 credits)"],
+["Βγάλε tag (1 click, 2 credits)","Remove tag (1 click, 2 credits)"],
+["Τράβηξε (1 click)","Draw (1 click)"],["+1 credit (1 click)","+1 credit (1 click)"],
+["Χρειάζεσαι","You need"],["διαθέσιμα","available"],["Βγάζει 1 tag","Removes 1 tag"],["Δεν έχεις tags.","You have no tags."],
+["Κάνει run","Makes a run"],["Πάρε πίσω","Take back"],
 ["Διάλεξε φόντο για τη μεριά του κάθε παίκτη. Για εικόνες του παιχνιδιού από το ίντερνετ: πάτα «Ψάξε στο ίντερνετ», κράτα πατημένη μια εικόνα και διάλεξε «Αντιγραφή διεύθυνσης εικόνας» για να την επικολλήσεις εδώ, ή «Λήψη» για να τη διαλέξεις ως αρχείο.","Choose a background for each player's side. For game images from the internet: press “Search the internet”, long-press an image and choose “Copy image address” to paste it here, or “Download” to pick it as a file."],
 ["Online: αν βάλεις διεύθυνση εικόνας, τη βλέπει και ο αντίπαλος στη μεριά σου. Μια εικόνα από τη συσκευή τη βλέπεις μόνο εσύ.","Online: if you use an image address, your opponent sees it on your side too. An image from your device is only visible to you."],
 ["Στη σελίδα του claude.ai οι εικόνες από διευθύνσεις μπορεί να μην εμφανίζονται. Στην εφαρμογή εμφανίζονται κανονικά. Εικόνα από τη συσκευή δουλεύει παντού.","On the claude.ai page, images from addresses may not show. In the app they show normally. An image from your device works everywhere."],
