@@ -70,6 +70,15 @@ summary{cursor:pointer;font-weight:600;min-height:30px}
 .area.mine{align-items:flex-end}
 .mid{display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px}
 .mid .lbl{font-size:12px;color:var(--mut)}
+.field{position:relative}.field>.area,.field>.mid{position:relative;z-index:1}.handbar{z-index:2}
+.matbg{position:absolute;left:0;right:0;background-size:cover!important;background-position:center!important;background-repeat:no-repeat;pointer-events:none;z-index:0}
+.matbg::after{content:'';position:absolute;inset:0;background:rgba(8,12,16,.38)}.matbg.t{top:0;height:50%}.matbg.b{bottom:0;height:50%}
+.mid .matb{margin-left:auto;min-height:30px;font-size:12px;padding:2px 10px}
+.matgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:10px}
+.matblk h3{margin:0 0 6px}.matprev{height:90px;border-radius:10px;border:1px solid var(--line);background-size:cover!important;background-position:center!important;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:13px;margin-bottom:8px;background-color:var(--mat)}
+.matsw{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}.matsw button{height:52px;padding:0;display:flex;align-items:flex-end;justify-content:center;background-size:cover;overflow:hidden}
+.matsw button span{font-size:10px;background:rgba(0,0,0,.55);width:100%;padding:2px 0}.matsw button.on{outline:2px solid var(--gold);outline-offset:1px}
+.btnl{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--mat2);border-radius:8px;min-height:40px;padding:4px 12px;color:var(--ink);text-decoration:none}
 .zone{border:2px dashed transparent;border-radius:10px;transition:border-color .1s,background .1s}
 body.dragging .zone{border-color:rgba(240,194,75,.35)}
 body.dragging .zone.hot{border-color:var(--gold);background:rgba(240,194,75,.12)}
@@ -4409,6 +4418,39 @@ function imgSheet(){const have=Object.keys(IMG).filter(k=>!k.startsWith('__')).l
  <label class="pick" style="margin:8px 0"><b>Διάλεξε αρχείο</b><span class="note">Από τα «Αρχεία» / Λήψεις: ένα .zip με εικόνες ή εικόνες καρτών.</span><input type="file" multiple data-act="imgin"></label>${imgMsg?`<p class="status">${esc(imgMsg)}</p>`:''}
  ${PEND.length&&canRead()&&!reading?`<div class="bar"><button class="pri" data-act="readc">Διάβασε τις κάρτες με Claude</button></div>`:''}${PEND.length?`<h3 style="margin-top:12px">Χωρίς αντιστοίχιση (${PEND.length})</h3><div class="pend">${PEND.slice(0,24).map((p,k)=>`<div class="pd"><img src="${p.url}" alt=""><small>${esc(p.fn)}</small><select data-act="assign" data-k="${k}">${opts}</select><button data-act="skip" data-k="${k}">Παράλειψη</button></div>`).join('')}</div>`:''}`)}
 function rerender(){renderTable();renderDecks()}
+/* ---------- playmats (one per player; presets, own file, or an image address from the internet) ---------- */
+const MATP=[['Απλό',''],
+ ['Corp grid','linear-gradient(rgba(58,155,209,.18) 1px,transparent 1px) 0 0/34px 34px,linear-gradient(90deg,rgba(58,155,209,.18) 1px,transparent 1px) 0 0/34px 34px,radial-gradient(90% 90% at 50% 40%,#16324a,#0a1520)'],
+ ['Runner neon','repeating-linear-gradient(135deg,rgba(229,72,77,.10) 0 2px,transparent 2px 22px),radial-gradient(70% 90% at 20% 30%,rgba(229,72,77,.35),transparent 60%),radial-gradient(70% 90% at 85% 70%,rgba(32,201,180,.30),transparent 60%),#120d18'],
+ ['Circuit','repeating-linear-gradient(0deg,transparent 0 46px,rgba(80,220,140,.16) 46px 48px),repeating-linear-gradient(90deg,transparent 0 70px,rgba(80,220,140,.12) 70px 72px),radial-gradient(circle at 50% 50%,#0f2a1e,#07130d)'],
+ ['Carbon','conic-gradient(#1b1f24 25%,#14171b 0 50%,#1b1f24 0 75%,#14171b 0) 0 0/14px 14px'],
+ ['Sunset city','linear-gradient(180deg,#2b1240 0%,#7a2350 45%,#d9643a 75%,#f0b14b 100%)'],
+ ['Deep space','radial-gradient(1px 1px at 20% 30%,#fff8,transparent),radial-gradient(1px 1px at 70% 60%,#fff8,transparent),radial-gradient(1.5px 1.5px at 40% 80%,#fffa,transparent),radial-gradient(1px 1px at 85% 15%,#fff8,transparent),radial-gradient(120% 100% at 50% 0%,#1d2550,#05060f)']];
+let MATS=ls.get('mats',{}),MATF={};
+const okUrl=u=>typeof u==='string'&&/^https?:\/\/[^\s"'()\\<>]+$/i.test(u)&&u.length<1500;
+async function loadMats(){if(!idb)idb=await idbOpen();if(!idb)return;const all=await idbAll(idb);for(const k in all)if(k.startsWith('__mat_')&&all[k] instanceof Blob)MATF[k.slice(6)]=URL.createObjectURL(all[k]);renderTable()}
+const matSlots=()=>MODE==='hs'&&HS?['h'+HS.active,'h'+(1-HS.active)]:['me','opp'];
+function matCss(slot,shared){const v=MATS[slot]||(slot==='opp'&&okUrl(shared)?'u:'+shared:'');
+ if(v.startsWith('p:')){const p=MATP[+v.slice(2)];return p&&p[1]?`background:${p[1]}`:''}
+ if(v.startsWith('u:')&&okUrl(v.slice(2)))return `background-image:url("${v.slice(2)}")`;
+ if(v==='f'&&MATF[slot])return `background-image:url("${MATF[slot]}")`;return ''}
+function matLayers(){const[me,op]=matSlots();const a=matCss(op,opp&&opp.mat),b=matCss(me);return (a?`<div class="matbg t" style='${esc(a)}'></div>`:'')+(b?`<div class="matbg b" style='${esc(b)}'></div>`:'')}
+function myMatUrl(){const v=MATS.me||'';return v.startsWith('u:')&&okUrl(v.slice(2))?v.slice(2):''}
+async function setMat(slot,v,blob){if(MATF[slot]&&v!=='f'){URL.revokeObjectURL(MATF[slot]);delete MATF[slot];if(idb)idbDo(idb,s=>s.delete('__mat_'+slot))}
+ if(blob){if(!idb)idb=await idbOpen();if(MATF[slot])URL.revokeObjectURL(MATF[slot]);MATF[slot]=URL.createObjectURL(blob);if(idb)await idbDo(idb,s=>s.put(blob,'__mat_'+slot))}
+ if(v)MATS[slot]=v;else delete MATS[slot];ls.set('mats',MATS);renderTable();matSheet();if(slot==='me'&&typeof pub==='function')pub()}
+async function bigShrink(file){try{const bm=await createImageBitmap(file);const sc=Math.min(1,1920/Math.max(bm.width,bm.height));const cv=document.createElement('canvas');cv.width=Math.round(bm.width*sc);cv.height=Math.round(bm.height*sc);cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);return await new Promise(r=>cv.toBlob(b=>r(b||file),'image/jpeg',.85))}catch(e){return file}}
+let matMsg='';
+function matSheet(){const[me,op]=matSlots();const nm=MODE==='hs'&&HS?[HS.names[HS.active],HS.names[1-HS.active]]:['Εσύ','Αντίπαλος'];
+ const blk=(slot,title)=>{const v=MATS[slot]||'';const cur=matCss(slot,slot==='opp'&&opp&&opp.mat);
+  return `<div class="matblk"><h3>${esc(title)}</h3><div class="matprev"${cur?` style='${esc(cur)}'`:''}>${cur?'':'<span>Απλό</span>'}</div>
+  <div class="matsw">${MATP.map((p,k)=>`<button data-act="matp" data-s="${slot}" data-v="${k}" class="${(v==='p:'+k||(!v&&!k))?'on':''}" style='${esc(p[1]?'background:'+p[1]:'')}' title="${esc(p[0])}"><span>${esc(p[0])}</span></button>`).join('')}</div>
+  <label class="pick"><b>Εικόνα από τη συσκευή</b><span class="note">Μια εικόνα που κατέβασες (jpg, png). Μένει μόνο σε αυτή τη συσκευή.</span><input type="file" data-act="matf" data-s="${slot}"></label>
+  <div class="bar" style="margin-top:6px"><input data-act="matu" data-s="${slot}" placeholder="Διεύθυνση εικόνας (https://…)" value="${v.startsWith('u:')?esc(v.slice(2)):''}" style="flex:1;min-width:0"><button data-act="matuok" data-s="${slot}">Βάλ' την</button></div></div>`};
+ sheet('Playmat',[],`<p class="note">Διάλεξε φόντο για τη μεριά του κάθε παίκτη. Για εικόνες του παιχνιδιού από το ίντερνετ: πάτα «Ψάξε στο ίντερνετ», κράτα πατημένη μια εικόνα και διάλεξε «Αντιγραφή διεύθυνσης εικόνας» για να την επικολλήσεις εδώ, ή «Λήψη» για να τη διαλέξεις ως αρχείο.</p>
+ <div class="bar"><a class="btnl" href="https://www.google.com/search?tbm=isch&q=android+netrunner+playmat" target="_blank" rel="noopener">Ψάξε στο ίντερνετ ↗</a></div>${matMsg?`<p class="status">${esc(matMsg)}</p>`:''}
+ <div class="matgrid">${blk(me,nm[0])}${blk(op,nm[1])}</div>${MODE==='online'?'<p class="note">Online: αν βάλεις διεύθυνση εικόνας, τη βλέπει και ο αντίπαλος στη μεριά σου. Μια εικόνα από τη συσκευή τη βλέπεις μόνο εσύ.</p>':''}${!OFF?'<p class="note">Στη σελίδα του claude.ai οι εικόνες από διευθύνσεις μπορεί να μην εμφανίζονται. Στην εφαρμογή εμφανίζονται κανονικά. Εικόνα από τη συσκευή δουλεύει παντού.</p>':''}`);matMsg=''}
+
 function face(i,o){o=o||{};const c=CARDS[i];const side=o.side||(c?c.s:'c');const hid=!c||o.down;
  const im=!hid&&IMG[c.n];const cls='card'+(c?' f-'+c.f:'')+(im||(hid&&IMG['__back_'+side])?' img':'')+(o.ice?' ice':'')+(hid?' down':'')+(o.rev?' rev':'')+(side==='r'?' rs':'')+(o.big?' big':'');
  const at=(c&&(!hid||o.own)&&!o.big?` data-z="${i}"`:'')+(o.u?` data-u="${esc(o.u)}"`:'')+(o.peek?` data-act="peek" data-i="${c&&!hid?i:-1}"`:'')+(o.drop?` data-drop="${o.drop}"`:'');
@@ -4442,7 +4484,7 @@ function take(u){for(const[,a]of lists()){const k=a.findIndex(c=>c.u===u);if(k>=
 const reset=c=>{c.r=false;c.a=0;c.c=0;c.v=false};
 function changed(){if(MODE==='solo'){ls.set('game',S);renderTable();return}if(MODE==='hs'){if(HS){ls.set('hs',HS);hsSync()}renderTable();return}ls.set('game',S);dbWrite('game',{s:S});pub();renderTable()}
 function pubObj(st,nk){st=st||S;nk=nk==null?nick:nk;const pc=c=>[(c.r||c.v)?c.i:-1,c.a||0,c.c||0,c.r?1:0];
- return{nick:String(nk).slice(0,20),side:st.side,idn:st.idn,cr:st.cr,cl:st.cl,tg:st.tg,bd:st.bd,bp:st.bp,sc:st.sc,h:st.hand.length,d:st.stack.length,
+ return{mat:st===S?myMatUrl():'',nick:String(nk).slice(0,20),side:st.side,idn:st.idn,cr:st.cr,cl:st.cl,tg:st.tg,bd:st.bd,bp:st.bp,sc:st.sc,h:st.hand.length,d:st.stack.length,
  sv:st.side==='c'?st.servers.map(s=>[s.n.slice(0,14),s.ice.map(pc),s.root.map(pc)]):[],rig:st.rig.map(c=>[c.i,c.c||0]),
  disc:st.disc.slice(-30).map(c=>(st.side==='r'||c.f)?c.i:-1),dn:st.disc.length,scd:st.scored.map(c=>c.i),rev:st.rev.slice(-3),log:st.log.slice(-5),chat:st===S?CH.slice(-4):[]}}
 function myLobby(){const d=getDeck(gdeck),c=BY[d.idn];return{nick:nick.slice(0,20),deck:d.name.slice(0,40),idn:c?c.x:-1,side:c?c.s:'',ready:RDY,ok:!stats(d).err.length,inGame:MODE==='online'&&!!S}}
@@ -4544,7 +4586,7 @@ function renderTable(){
  let f;
  if(!S)f=`<div class="field"><div class="empty" style="margin:auto;font-size:15px">Διάλεξε deck αριστερά και πάτα «Νέα παρτίδα».</div></div>`;
  else{const rv=opp&&Array.isArray(opp.rev)?opp.rev.slice(0,3):[];
-  f=`<div class="field">${oppArea()}<div class="mid">${rv.length?`<span class="lbl">Σου δείχνει:</span>${rv.map(i=>`<span data-act="peek" data-i="${CI(i)}">${face(CI(i),{rev:1})}</span>`).join('')}`:''}<div class="playz zone" data-drop="play">Άφησε εδώ για να παίξεις event / operation</div></div>${myArea()}
+  f=`<div class="field">${matLayers()}${oppArea()}<div class="mid">${rv.length?`<span class="lbl">Σου δείχνει:</span>${rv.map(i=>`<span data-act="peek" data-i="${CI(i)}">${face(CI(i),{rev:1})}</span>`).join('')}`:''}<div class="playz zone" data-drop="play">Άφησε εδώ για να παίξεις event / operation</div><button class="matb" data-act="mat">Playmat</button></div>${myArea()}
   <div class="handbar zone mine" data-drop="hand"><div class="hand">${S.hand.map(x=>face(x.i,{u:x.u,own:1,rev:S.rev.includes(x.i)})).join('')||'<span class="empty">Άδειο χέρι</span>'}</div></div></div>`}
  const ae=document.activeElement,fk=ae&&ae.dataset&&ae.dataset.act&&ae.matches('input')?[ae.dataset.act,ae.value,ae.selectionStart]:null;const rs=document.querySelector('.rail');const rsc=rs?rs.scrollTop:0;
  $('v-table').innerHTML=`<div class="mat"><aside class="rail">${railHTML()}</aside>${f}</div>`;const r2=document.querySelector('.rail');if(r2)r2.scrollTop=rsc;if(fk){const n=document.querySelector(`#v-table input[data-act="${fk[0]}"]`);if(n){n.value=fk[1];n.focus();try{n.setSelectionRange(fk[2],fk[2])}catch(e){}}}fitHand()}
@@ -4677,12 +4719,16 @@ document.addEventListener('click',e=>{if(suppress)return;const b=e.target.closes
  else if(a==='rdm')sheet('R&D',[act('Τράβηξε κάρτα',()=>{if(draw(1)){if(S.cl>0)S.cl--;log('Τραβάει κάρτα')}},'pri'),['Access πάνω κάρτας',()=>{if(S.stack.length)accessSheet(S.stack[0],'R&D')}],act('Ανακάτεμα',()=>{shuffle(S.stack);log('Ανακατεύει το R&D')})]);
  else if(a==='rd'){if(S.stack.length)accessSheet(S.stack[0],'R&D')}
  else if(a==='hq'){if(S.side==='c'&&S.hand.length)accessSheet(S.hand[Math.floor(Math.random()*S.hand.length)],'HQ');else peek(S.idn)}
- else if(a==='more')sheet('Περισσότερα',[['Ψάξε στη στοίβα',()=>listSheet('Στοίβα (αλφαβητικά)',[...S.stack].sort((x,y)=>cn(x).localeCompare(cn(y))))],act('Ανακάτεμα στοίβας',()=>{shuffle(S.stack);log('Ανακατεύει')}),act('Mulligan (νέο χέρι 5 καρτών)',()=>{S.stack.push(...S.hand);S.hand=[];shuffle(S.stack);draw(5);log('Mulligan')}),act('Κρύψε όσα δείχνεις',()=>{S.rev=[]}),act('Τέλος γύρου (μηδένισε clicks)',()=>{S.cl=0;log('Τέλος γύρου')})]);
+ else if(a==='mat')matSheet();
+ else if(a==='matp')setMat(b.dataset.s,+b.dataset.v?'p:'+b.dataset.v:'');
+ else if(a==='matuok'){const i=document.querySelector(`[data-act=matu][data-s="${b.dataset.s}"]`);const u=(i&&i.value||'').trim();if(!u)setMat(b.dataset.s,'');else if(okUrl(u))setMat(b.dataset.s,'u:'+u);else{matMsg='Αυτή δεν είναι διεύθυνση εικόνας. Πρέπει να ξεκινά με https://';matSheet()}}
+ else if(a==='more')sheet('Περισσότερα',[['Playmat',()=>matSheet()],['Ψάξε στη στοίβα',()=>listSheet('Στοίβα (αλφαβητικά)',[...S.stack].sort((x,y)=>cn(x).localeCompare(cn(y))))],act('Ανακάτεμα στοίβας',()=>{shuffle(S.stack);log('Ανακατεύει')}),act('Mulligan (νέο χέρι 5 καρτών)',()=>{S.stack.push(...S.hand);S.hand=[];shuffle(S.stack);draw(5);log('Mulligan')}),act('Κρύψε όσα δείχνεις',()=>{S.rev=[]}),act('Τέλος γύρου (μηδένισε clicks)',()=>{S.cl=0;log('Τέλος γύρου')})]);
  else if(a==='rmsrv'){S.servers.splice(+b.dataset.k,1);changed()}
 });
 $('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden){close();return}if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.mine .card[data-u]')){e.preventDefault();tapCard(e.target.dataset.u)}});
 document.addEventListener('change',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,d=getDeck(cur);
+ if(a==='matf'){const f=b.files&&b.files[0];if(f){matMsg='Φορτώνω την εικόνα…';matSheet();bigShrink(f).then(bl=>setMat(b.dataset.s,'f',bl))}return}
  if(a==='pick'){cur=b.value;ls.set('cur',cur);renderDecks()}
  else if(a==='idn'&&!d.pre){const old=BY[d.idn];d.idn=b.value;if(BY[d.idn].s!==old.s)d.cards={};saveDecks();renderDecks()}
  else if(a==='rename'&&!d.pre){d.name=b.value.slice(0,60)||'Deck';saveDecks();renderDecks()}
@@ -5015,6 +5061,17 @@ const EN=[
 ["Νέο","New"],
 ["από","of"],
 ["π.)","pts)"],
+["Διάλεξε φόντο για τη μεριά του κάθε παίκτη. Για εικόνες του παιχνιδιού από το ίντερνετ: πάτα «Ψάξε στο ίντερνετ», κράτα πατημένη μια εικόνα και διάλεξε «Αντιγραφή διεύθυνσης εικόνας» για να την επικολλήσεις εδώ, ή «Λήψη» για να τη διαλέξεις ως αρχείο.","Choose a background for each player's side. For game images from the internet: press “Search the internet”, long-press an image and choose “Copy image address” to paste it here, or “Download” to pick it as a file."],
+["Online: αν βάλεις διεύθυνση εικόνας, τη βλέπει και ο αντίπαλος στη μεριά σου. Μια εικόνα από τη συσκευή τη βλέπεις μόνο εσύ.","Online: if you use an image address, your opponent sees it on your side too. An image from your device is only visible to you."],
+["Στη σελίδα του claude.ai οι εικόνες από διευθύνσεις μπορεί να μην εμφανίζονται. Στην εφαρμογή εμφανίζονται κανονικά. Εικόνα από τη συσκευή δουλεύει παντού.","On the claude.ai page, images from addresses may not show. In the app they show normally. An image from your device works everywhere."],
+["Μια εικόνα που κατέβασες (jpg, png). Μένει μόνο σε αυτή τη συσκευή.","An image you downloaded (jpg, png). It stays only on this device."],
+["Αυτή δεν είναι διεύθυνση εικόνας. Πρέπει να ξεκινά με https://","That's not an image address. It must start with https://"],
+["Διεύθυνση εικόνας (https://…)","Image address (https://…)"],
+["Εικόνα από τη συσκευή","Image from device"],
+["Ψάξε στο ίντερνετ","Search the internet"],
+["Φορτώνω την εικόνα…","Loading the image…"],
+["Βάλ' την","Use it"],["Απλό","Plain"],
+
 ["π.χ.","e.g."],["Εισαγωγή ","Import "],["Αρχή γύρου","Start of turn"],["Τέλος γύρου","End of turn"],
 ["συν","plus"],
 ["π.","pts"],
@@ -5035,7 +5092,7 @@ let instEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefau
 if(OFF&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 if(OFF&&MODE==='online'&&S&&code)setTimeout(()=>joinRoom(),300);
 if(MODE==='hs')hsSync();$('cover').addEventListener('click',()=>{$('cover').hidden=true});
-setLang(LANG);tab((MODE==='hs'?HS:S)?ls.get('tab','table'):'home');renderDecks();renderTable();init();loadImgs();if(window.claude&&window.claude.use)initSample();
+setLang(LANG);tab((MODE==='hs'?HS:S)?ls.get('tab','table'):'home');renderDecks();renderTable();init();loadImgs().then(loadMats);if(window.claude&&window.claude.use)initSample();
 }
 </script>
 </body>
