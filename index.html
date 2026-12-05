@@ -82,7 +82,7 @@ summary{cursor:pointer;font-weight:600;min-height:30px}
 .zone{border:2px dashed transparent;border-radius:10px;transition:border-color .1s,background .1s}
 body.dragging .zone{border-color:rgba(240,194,75,.35)}
 body.dragging .zone.hot{border-color:var(--gold);background:rgba(240,194,75,.12)}
-.pm{--cw:clamp(50px,min(6.4vw,8.6vh),104px);display:grid;gap:10px 10px;padding:6px 4px;flex:1 0 auto;align-items:stretch;width:100%}
+.pm{--cw:clamp(50px,min(6.4vw,8.6vh),104px);display:grid;gap:10px 8px;padding:6px 4px;flex:1 0 auto;align-items:stretch;width:100%}
 .pm .card{font-size:calc(var(--cw)*.11)}
 .pm .deco{border:2px solid rgba(255,255,255,.55);border-radius:14px;position:relative;pointer-events:none;min-height:40px}
 .pm .bl{position:absolute;left:4px;top:10px;writing-mode:vertical-rl;transform:rotate(180deg);font:600 11px "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.85);white-space:nowrap;pointer-events:none}
@@ -90,7 +90,7 @@ body.dragging .zone.hot{border-color:var(--gold);background:rgba(240,194,75,.12)
 .pm .ices,.pm .rcol,.pm .newsrv{margin:8px 2px;z-index:1}.pm .ices{align-self:center;justify-content:center}
 .pm .rcol{display:flex;flex-direction:column;align-items:center;gap:2px}.pm.corp .rcol .sn{font-size:11px}
 .opp .pm .rcol{flex-direction:column-reverse}
-.pm .rmb{min-height:22px;padding:0 6px}
+.pm .rmb{min-height:22px;padding:0 6px}.pm .newsrv{min-width:calc(var(--cw) + 4px);max-width:calc(var(--cw) * 1.5);font-size:11px;padding:4px}.pm .side{min-width:0}.hx{width:30px;height:34px;font-size:14px}
 .pm .cen{flex-direction:column;flex-wrap:nowrap;padding-bottom:18px}.pm .rootl{position:absolute;bottom:2px;left:0;right:0;text-align:center;font:600 10px "Chakra Petch",sans-serif;letter-spacing:.12em;color:rgba(255,255,255,.7);text-transform:uppercase}
 .pm .pile{display:flex;flex-direction:column;align-items:center;gap:2px}
 .pm .pc{font:600 12px "Chakra Petch",sans-serif;color:var(--ink)}
@@ -4527,8 +4527,8 @@ function doDrop(u,t){const c=find(u);if(!c||!t)return;const k=CARDS[c.i],from=wh
  else if(t==='deck'){take(u);reset(c);S.stack.unshift(c);log('Μια κάρτα πάνω στη στοίβα')}
  else if(t==='score'){if(k.t!=='A'||from==='scored')return;take(u);reset(c);S.scored.push(c);S.sc+=k.p;log((corp?'Σκοράρει: ':'Κλέβει: ')+k.n)}
  else if(t==='rig'){if(corp||from==='rig')return;take(u);reset(c);S.rig.push(c);log('Εγκαθιστά: '+k.n)}
- else if(corp&&(t==='new'||/^(ice|root):\d+$/.test(t))){let s,asIce;
-  if(t==='new'){S.rn++;s={n:'Remote '+S.rn,ice:[],root:[]};S.servers.push(s);asIce=k.t==='C'}else{const p=t.split(':');s=S.servers[+p[1]];asIce=p[0]==='ice'}
+ else if(corp&&(t==='new'||t==='newice'||/^(ice|root):\d+$/.test(t))){let s,asIce;
+  if(t==='new'||t==='newice'){S.rn++;s={n:'Remote '+S.rn,ice:[],root:[]};S.servers.push(s);asIce=t==='newice'||k.t==='C'}else{const p=t.split(':');s=S.servers[+p[1]];asIce=p[0]==='ice'}
   if(!s)return;take(u);if(from!=='srv')reset(c);(asIce?s.ice:s.root).push(c);log((from==='srv'?'Μετακινεί κάρτα σε ':'Εγκαθιστά σε ')+s.n)}
  else return;
  changed()}
@@ -4605,7 +4605,7 @@ function corpMat(o){const rem=o.sv.filter(s=>s.j>2),R=rem.length,rI=o.flip?2:1,r
  const ic=(s,c)=>`<div class="ices${o.own?' zone':''}"${o.own?` data-drop="ice:${s.j}"`:''}${P(rI,c)}>${s.ice}</div>`;
  let h=`<div class="deco"${P(rI,1,side)}>${BL('Ice')}</div><div class="deco"${P(rR,1,R+3)}>${BL('Remote servers')}</div>`;
  rem.forEach((s,k)=>{h+=ic(s,2+k)+`<div class="rcol"${P(rR,2+k)}><span class="sn">${esc(s.n)}${o.own&&!s.iceN&&!s.rootN?` <button data-act="rmsrv" data-k="${s.j}" class="rmb">×</button>`:''}</span><div class="roots${o.own?' zone':''}"${o.own?` data-drop="root:${s.j}"`:''}>${s.root}</div></div>`});
- h+=o.own?`<div class="newsrv zone" data-drop="new"${P(rR,R+2)}>Σύρε εδώ για νέο remote</div>`:`<div${P(rR,R+2)}></div>`;
+ h+=o.own?`<div class="newsrv zone" data-drop="newice"${P(rI,R+2)}>Σύρε εδώ ice για νέο remote</div><div class="newsrv zone" data-drop="new"${P(rR,R+2)}>Σύρε εδώ για νέο remote</div>`:`<div${P(rR,R+2)}></div>`;
  ['Headquarters','R&amp;D','Archives'].forEach((n,k)=>{const s=o.sv.find(x=>x.j===k)||{j:k,ice:'',root:''};h+=ic(s,R+3+k)+`<div class="box cen${o.own?' zone':''}"${o.own?` data-drop="root:${k}"`:''}${P(rR,R+3+k)}>${BL(n)}${o.cen[k]}${s.root}<span class="rootl">▼ root ▼</span></div>`});
  h+=`<div class="side"${P(rI,side)}><div class="box scb${o.own?' zone':''}"${o.own?' data-drop="score" data-act="list" data-v="scored"':' data-act="olist" data-v="scd"'}>${BL('Score area')}${o.score}</div>${hexes(3,o.cl,o.own)}${helpB('c')}</div>`;
  h+=credBox(o.own,o.cr,o.sub,P(rR,side));
@@ -4980,6 +4980,7 @@ const EN=[
 ["Έτοιμος με αυτό το deck","Ready with this deck"],
 ["Μια κάρτα πίσω στο χέρι","A card back to hand"],
 ["Συνδέομαι στο τραπέζι «","Connecting to table “"],
+["Σύρε εδώ ice για νέο remote","Drag ice here for a new remote"],
 ["Σύρε εδώ για νέο remote","Drag here for a new remote"],
 ["Το influence ξεπερνά το","Influence is over"],
 ["κάρτα της άλλης πλευράς","card from the other side"],
