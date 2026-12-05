@@ -156,7 +156,7 @@ body.dragging .handbar{transform:translateY(calc(100% - 46px));opacity:.85}.hand
 body.dragging #zoom{display:none!important}
 #advpop{position:fixed;z-index:75;display:none;align-items:center;gap:6px;background:var(--rail);border:1px solid var(--gold);border-radius:12px;padding:5px 7px;box-shadow:0 8px 22px rgba(0,0,0,.55)}#advpop button{min-height:34px;min-width:38px;padding:0;font:700 20px "Chakra Petch",sans-serif}#advpop b{font:700 22px "Chakra Petch",sans-serif;min-width:26px;text-align:center;color:#8fc4ff}#advpop span{font-size:12px;color:var(--mut)}
 body.dragging #advpop{display:none!important}
-#advpop.k-v{border-color:#3fbf6f}#advpop.k-v b{color:#5fe08f}#advpop.k-p{border-color:#a36bdb}#advpop.k-p b{color:#c79bff}#advpop.k-c{border-color:var(--gold)}#advpop.k-c b{color:var(--gold)}#advpop.k-o b{color:#ff8a8a}
+#advpop .am{font-size:18px!important;margin-left:4px}#advpop.k-v{border-color:#3fbf6f}#advpop.k-v b{color:#5fe08f}#advpop.k-p{border-color:#a36bdb}#advpop.k-p b{color:#c79bff}#advpop.k-c{border-color:var(--gold)}#advpop.k-c b{color:var(--gold)}#advpop.k-o b{color:#ff8a8a}
 .tok.cnt.k-v{background:#2e9e5b}.tok.cnt.k-p{background:#8650c0}.tok.cnt.k-c{background:#c99a1e;color:#1a1400}
 .card.img{background:#000}.card.img img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
 .card.ice.img img{position:absolute;width:var(--cw);height:calc(var(--cw)*1.4);left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg)}
@@ -4730,7 +4730,7 @@ const TOKK={};'01005:c,01006:v,01008:v,01010:v,01012:v,01029:c,01030:c,01041:c,0
 const TOKN={v:'Virus',p:'Power',c:'Credits',o:'Counters'};
 const tokOf=el=>{if(!S||S.side!=='r'||!el)return null;const c=find(el.dataset.u);return c&&TOKK[c.i]&&S.rig.includes(c)?TOKK[c.i]:null};
 function advPlace(){const p=$('advpop');if(!advU){p.style.display='none';return}const el=document.querySelector(`.mine .card[data-u="${CSS.escape(advU)}"]`);const c=find(advU);const tk=tokOf(el);if(!el||!c||!S||(S.side!=='c'&&!tk)){advU=null;p.style.display='none';return}
- p.className=tk?'k-'+tk:'';p.innerHTML=tk?`<span>${TOKN[tk]}</span><button data-act="tokc" data-v="-1" aria-label="${TOKN[tk]} −1">−</button><b>${c.c||0}</b><button data-act="tokc" data-v="1" aria-label="${TOKN[tk]} +1">+</button>`:`<span>Advance</span><button data-act="adv" data-v="-1" aria-label="Advance μείον">−</button><b>${c.a||0}</b><button data-act="adv" data-v="1" aria-label="Advance συν">+</button>`;p.style.display='flex';
+ p.className=tk?'k-'+tk:'';p.innerHTML=tk?`<span>${TOKN[tk]}</span><button data-act="tokc" data-v="-1" aria-label="${TOKN[tk]} −1">−</button><b>${c.c||0}</b><button data-act="tokc" data-v="1" aria-label="${TOKN[tk]} +1">+</button><button data-act="advmenu" class="am" aria-label="Επιλογές">⋯</button>`:`<span>Advance</span><button data-act="adv" data-v="-1" aria-label="Advance μείον">−</button><b>${c.a||0}</b><button data-act="adv" data-v="1" aria-label="Advance συν">+</button><button data-act="advmenu" class="am" aria-label="Επιλογές">⋯</button>`;p.style.display='flex';
  const r=el.getBoundingClientRect();const w=p.offsetWidth,h=p.offsetHeight;let x=r.left+r.width/2-w/2,y=r.top-h-6;if(y<6)y=r.bottom+6;x=Math.max(6,Math.min(innerWidth-w-6,x));p.style.left=x+'px';p.style.top=y+'px'}
 function advHideSoon(){clearTimeout(advT);advT=setTimeout(()=>{advU=null;advPlace()},250)}
 document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||drag)return;if(e.target.closest('#advpop')){clearTimeout(advT);return}
@@ -4739,14 +4739,14 @@ document.addEventListener('pointerout',e=>{if(e.pointerType!=='mouse'||!advU)ret
 /* ---------- drag ---------- */
 let drag=null;
 function zoneAt(x,y){const t=document.elementFromPoint(x,y);return t&&t.closest('[data-drop]')}
-document.addEventListener('pointerdown',e=>{if(e.button>0)return;const el=e.target.closest('.mine .card[data-u]');if(!el)return;drag={el,u:el.dataset.u,x:e.clientX,y:e.clientY,on:false,z:null}});
+document.addEventListener('pointerdown',e=>{if(e.button>0)return;if(e.pointerType!=='mouse'&&advU&&!e.target.closest('#advpop')&&!e.target.closest(`.mine .card[data-u="${CSS.escape(advU)}"]`)){advU=null;advPlace()}const el=e.target.closest('.mine .card[data-u]');if(!el)return;drag={el,u:el.dataset.u,x:e.clientX,y:e.clientY,on:false,z:null,pt:e.pointerType}});
 document.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
  if(!drag.on){if(dx*dx+dy*dy<64)return;drag.on=true;const r=drag.el.getBoundingClientRect();drag.ox=drag.x-r.left;drag.oy=drag.y-r.top;const g=drag.el.cloneNode(true);g.classList.add('ghost');g.style.width=r.width+'px';g.style.height=r.height+'px';g.style.rotate='0deg';g.style.translate='0 0';g.style.margin='0';document.body.appendChild(g);drag.g=g;advU=null;advPlace();drag.el.classList.add('lifted');document.body.classList.add('dragging')}
  drag.g.style.transform=`translate(${e.clientX-drag.ox}px,${e.clientY-drag.oy}px) rotate(3deg)`;if(e.clientY<70)scrollBy(0,-14);else if(e.clientY>innerHeight-70)scrollBy(0,14);
  const z=zoneAt(e.clientX,e.clientY);if(z!==drag.z){if(drag.z)drag.z.classList.remove('hot');if(z)z.classList.add('hot');drag.z=z}e.preventDefault()},{passive:false});
 function endDrag(cancel){if(!drag)return;const d=drag;drag=null;
  if(d.on){d.g.remove();d.el.classList.remove('lifted');document.body.classList.remove('dragging');if(d.z)d.z.classList.remove('hot');if(!cancel&&d.z)doDrop(d.u,d.z.dataset.drop);suppress=true;setTimeout(()=>{suppress=false},0)}
- else if(!cancel){suppress=true;setTimeout(()=>{suppress=false},0);tapCard(d.u)}}
+ else if(!cancel){suppress=true;setTimeout(()=>{suppress=false},0);if(d.pt!=='mouse'&&advU!==d.u&&(remoteOf(d.el)>=0||tokOf(d.el))){advU=d.u;advPlace();return}if(advU===d.u){advU=null;advPlace()}tapCard(d.u)}}
 let suppress=false;
 document.addEventListener('pointerup',()=>endDrag(false));document.addEventListener('pointercancel',()=>endDrag(true));
 
@@ -4817,6 +4817,7 @@ document.addEventListener('click',e=>{if(suppress)return;const b=e.target.closes
  else if(a==='ready'){RDY=!RDY;pub();renderHome()}
  else if(a==='enter'){const dk=getDeck(gdeck);if(MODE!=='online'){MODE='online';ls.set('mode','online')}RDY=false;newGame(dk);pub();tab('table')}
  else if(a==='solo'){const dk=getDeck(gdeck);if(G){const g=G;G=null;opp=null;oppL=null;g.leave().catch(()=>{})}MODE='solo';ls.set('mode','solo');S=mkState(dk);opp=null;changed();tab('table')}
+ else if(a==='advmenu'&&advU){const u=advU;advU=null;advPlace();tapCard(u)}
  else if(a==='tokc'&&advU&&S){const c=find(advU);if(c){const k=TOKK[c.i];c.c=Math.max(0,(c.c||0)+ +b.dataset.v);log(TOKN[k]+' σε '+CARDS[c.i].n+': '+c.c);changed();advPlace()}}
  else if(a==='adv'&&advU&&S){const c=find(advU);if(c){if(+b.dataset.v>0&&!spend(1,1))return;c.a=Math.max(0,(c.a||0)+ +b.dataset.v);log('Advance σε κάρτα ('+c.a+')');changed();advPlace()}}
  else if(a==='install'&&instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;$('installb').hidden=true})}
@@ -5195,7 +5196,7 @@ const EN=[
 ["Δεν έχεις άλλα clicks. Πάτα «Αρχή γύρου» στον επόμενο γύρο σου.","You have no clicks left. Press “Start turn” on your next turn."],
 ["Τελείωσαν τα clicks σου για αυτόν τον γύρο.","You've used all your clicks this turn."],
 ["Δεν υπάρχει κίνηση για να πάρεις πίσω.","There's no move to take back."],
-[" σε "," on "],["Πήρε πίσω την τελευταία κίνηση","Took back the last move"],
+[" σε "," on "],["Επιλογές","Options"],["Πήρε πίσω την τελευταία κίνηση","Took back the last move"],
 ["Αυτόματα clicks: ναι (πάτα για όχι)","Automatic clicks: on (tap to turn off)"],
 ["Αυτόματα clicks: όχι (πάτα για ναι)","Automatic clicks: off (tap to turn on)"],
 ["Οι κινήσεις δεν χρεώνουν clicks.","Moves don't cost clicks."],["Οι κινήσεις χρεώνουν clicks.","Moves cost clicks."],
