@@ -113,6 +113,8 @@ body:not(.dragging) .playz{display:none}
 .card.big{--cw:min(240px,60vw);font-size:20px;cursor:default}.card.big.img{--cw:min(380px,86vw,calc(64vh / 1.4))}
 #zoom{position:fixed;left:0;top:0;z-index:70;pointer-events:none;display:none;filter:drop-shadow(0 14px 30px rgba(0,0,0,.6))}#zoom .card{--cw:260px;font-size:26px}#zoom .card.ice{--cw:260px}
 body.dragging #zoom{display:none!important}
+#advpop{position:fixed;z-index:75;display:none;align-items:center;gap:6px;background:var(--rail);border:1px solid var(--gold);border-radius:12px;padding:5px 7px;box-shadow:0 8px 22px rgba(0,0,0,.55)}#advpop button{min-height:34px;min-width:38px;padding:0;font:700 20px "Chakra Petch",sans-serif}#advpop b{font:700 22px "Chakra Petch",sans-serif;min-width:26px;text-align:center;color:#8fc4ff}#advpop span{font-size:12px;color:var(--mut)}
+body.dragging #advpop{display:none!important}
 .card.img{background:#000}.card.img img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
 .card.ice.img img{position:absolute;width:var(--cw);height:calc(var(--cw)*1.4);left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg)}
 .pend{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}.pd{display:flex;flex-direction:column;gap:4px}.pd img{width:100%;max-height:180px;object-fit:contain;background:#000;border-radius:6px}.pd small{color:var(--mut);overflow-wrap:anywhere}
@@ -147,6 +149,7 @@ textarea{width:100%;min-height:220px}
 </main>
 <div id="cover" hidden><div><h2 id="cover-t"></h2><p>Πάτα οπουδήποτε για να δεις το χέρι σου</p></div></div>
 <div id="zoom" aria-hidden="true"></div>
+<div id="advpop" role="group" aria-label="Advance"></div>
 <div id="sheet" class="sheet" hidden><div class="sheet-in" role="dialog" aria-modal="true"><h3 id="sh-t"></h3><div id="sh-x"></div><div id="sh-b"></div></div></div>
 <script>
 {
@@ -2492,12 +2495,22 @@ document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||drag)ret
  const i=+el.dataset.z;if(!CARDS[i]){z.style.display='none';return}z.innerHTML=face(i);z.style.display='block'});
 document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!zEl)return;const z=$('zoom');const w=z.offsetWidth,h=z.offsetHeight;let x=e.clientX+24,y=e.clientY-h/2;if(x+w>innerWidth-8)x=e.clientX-w-24;y=Math.max(8,Math.min(innerHeight-h-8,y));z.style.transform=`translate(${x}px,${y}px)`});
 document.addEventListener('pointerout',e=>{if(e.pointerType!=='mouse')return;if(!e.relatedTarget||!e.relatedTarget.closest||!e.relatedTarget.closest('[data-z]')){zEl=null;$('zoom').style.display='none'}});
+/* ---------- advance popup on remote-server cards (mouse hover) ---------- */
+let advU=null,advT=null;
+const remoteOf=el=>{const z=el&&el.closest('.mine [data-drop^="ice:"],.mine [data-drop^="root:"]');if(!z)return -1;const j=+z.dataset.drop.split(':')[1];return j>2?j:-1};
+function advPlace(){const p=$('advpop');if(!advU){p.style.display='none';return}const el=document.querySelector(`.mine .card[data-u="${CSS.escape(advU)}"]`);const c=find(advU);if(!el||!c||!S||S.side!=='c'){advU=null;p.style.display='none';return}
+ p.innerHTML=`<span>Advance</span><button data-act="adv" data-v="-1" aria-label="Advance μείον">−</button><b>${c.a||0}</b><button data-act="adv" data-v="1" aria-label="Advance συν">+</button>`;p.style.display='flex';
+ const r=el.getBoundingClientRect();const w=p.offsetWidth,h=p.offsetHeight;let x=r.left+r.width/2-w/2,y=r.top-h-6;if(y<6)y=r.bottom+6;x=Math.max(6,Math.min(innerWidth-w-6,x));p.style.left=x+'px';p.style.top=y+'px'}
+function advHideSoon(){clearTimeout(advT);advT=setTimeout(()=>{advU=null;advPlace()},250)}
+document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||drag)return;if(e.target.closest('#advpop')){clearTimeout(advT);return}
+ const el=e.target.closest('.mine .card[data-u]');if(el&&remoteOf(el)>=0){clearTimeout(advT);if(advU!==el.dataset.u){advU=el.dataset.u;advPlace()}}});
+document.addEventListener('pointerout',e=>{if(e.pointerType!=='mouse'||!advU)return;const to=e.relatedTarget;if(to&&to.closest&&(to.closest('#advpop')||to.closest(`.mine .card[data-u="${CSS.escape(advU)}"]`)))return;advHideSoon()});
 /* ---------- drag ---------- */
 let drag=null;
 function zoneAt(x,y){const t=document.elementFromPoint(x,y);return t&&t.closest('[data-drop]')}
 document.addEventListener('pointerdown',e=>{if(e.button>0)return;const el=e.target.closest('.mine .card[data-u]');if(!el)return;drag={el,u:el.dataset.u,x:e.clientX,y:e.clientY,on:false,z:null}});
 document.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
- if(!drag.on){if(dx*dx+dy*dy<64)return;drag.on=true;const r=drag.el.getBoundingClientRect();drag.ox=drag.x-r.left;drag.oy=drag.y-r.top;const g=drag.el.cloneNode(true);g.classList.add('ghost');g.style.width=r.width+'px';g.style.height=r.height+'px';g.style.rotate='0deg';g.style.translate='0 0';g.style.margin='0';document.body.appendChild(g);drag.g=g;drag.el.classList.add('lifted');document.body.classList.add('dragging')}
+ if(!drag.on){if(dx*dx+dy*dy<64)return;drag.on=true;const r=drag.el.getBoundingClientRect();drag.ox=drag.x-r.left;drag.oy=drag.y-r.top;const g=drag.el.cloneNode(true);g.classList.add('ghost');g.style.width=r.width+'px';g.style.height=r.height+'px';g.style.rotate='0deg';g.style.translate='0 0';g.style.margin='0';document.body.appendChild(g);drag.g=g;advU=null;advPlace();drag.el.classList.add('lifted');document.body.classList.add('dragging')}
  drag.g.style.transform=`translate(${e.clientX-drag.ox}px,${e.clientY-drag.oy}px) rotate(3deg)`;
  const z=zoneAt(e.clientX,e.clientY);if(z!==drag.z){if(drag.z)drag.z.classList.remove('hot');if(z)z.classList.add('hot');drag.z=z}e.preventDefault()},{passive:false});
 function endDrag(cancel){if(!drag)return;const d=drag;drag=null;
@@ -2519,6 +2532,7 @@ document.addEventListener('click',e=>{if(suppress)return;const b=e.target.closes
  else if(a==='shx')close();
  else if(a==='peek'){peek(CI(b.dataset.i))}
  else if(a==='imgs')imgSheet();
+ else if(a==='adv'&&advU&&S){const c=find(advU);if(c){c.a=Math.max(0,(c.a||0)+ +b.dataset.v);log('Advance σε κάρτα ('+c.a+')');changed();advPlace()}}
  else if(a==='install'&&instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;$('installb').hidden=true})}
  else if(a==='hsnew'){if(HS)sheet('Νέα παρτίδα για δύο;',[['Ναι, ξεκίνα',()=>{close();hsNew()},'pri']]);else hsNew()}
  else if(a==='pass'&&HS){HS.active=1-HS.active;ls.set('hs',HS);hsSync();cover();renderTable()}
