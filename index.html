@@ -64,7 +64,7 @@ summary{cursor:pointer;font-weight:600;min-height:30px}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:6px}.acts button{font-size:13px;min-height:38px;padding:2px 6px}
 .acts .w{grid-column:1/-1}
 .log{list-style:none;margin:0;padding:0;font-size:12px;color:var(--mut);display:grid;gap:3px}.log b{color:var(--ink)}
-.field{display:flex;flex-direction:column;padding:8px 10px 0;gap:6px;min-height:calc(100vh - 57px);background:radial-gradient(120% 80% at 50% 50%,var(--mat2),var(--mat));overflow:hidden}
+.field{display:flex;flex-direction:column;padding:8px 10px 0;gap:6px;min-height:calc(100vh - 57px);background:radial-gradient(120% 80% at 50% 50%,var(--mat2),var(--mat));overflow-x:clip;min-width:0}
 .area{flex:1 0 auto;display:flex;gap:10px;align-items:flex-start;padding:6px;border-radius:12px;overflow-x:auto;min-height:calc(var(--ch) + 24px)}
 .area.opp{flex-direction:row;align-items:flex-start;border:1px dashed transparent}
 .area.mine{align-items:flex-end}
@@ -82,6 +82,33 @@ summary{cursor:pointer;font-weight:600;min-height:30px}
 .zone{border:2px dashed transparent;border-radius:10px;transition:border-color .1s,background .1s}
 body.dragging .zone{border-color:rgba(240,194,75,.35)}
 body.dragging .zone.hot{border-color:var(--gold);background:rgba(240,194,75,.12)}
+.pm{--cw:clamp(50px,min(6.4vw,8.6vh),104px);display:grid;gap:10px 10px;padding:6px 4px;flex:1 0 auto;align-items:stretch;width:100%}
+.pm .card{font-size:calc(var(--cw)*.11)}
+.pm .deco{border:2px solid rgba(255,255,255,.55);border-radius:14px;position:relative;pointer-events:none;min-height:40px}
+.pm .bl{position:absolute;left:4px;top:10px;writing-mode:vertical-rl;transform:rotate(180deg);font:600 11px "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.85);white-space:nowrap;pointer-events:none}
+.pm .box{position:relative;border:2px solid rgba(255,255,255,.55);border-radius:14px;padding:8px 8px 8px 24px;min-height:calc(var(--ch) + 20px);display:flex;flex-wrap:wrap;gap:6px;align-items:center;align-content:center;min-width:calc(var(--cw) + 34px)}
+.pm .ices,.pm .rcol,.pm .newsrv{margin:8px 2px;z-index:1}.pm .ices{align-self:center;justify-content:center}
+.pm .rcol{display:flex;flex-direction:column;align-items:center;gap:2px}.pm.corp .rcol .sn{font-size:11px}
+.opp .pm .rcol{flex-direction:column-reverse}
+.pm .rmb{min-height:22px;padding:0 6px}
+.pm .cen{flex-direction:column;flex-wrap:nowrap;padding-bottom:18px}.pm .rootl{position:absolute;bottom:2px;left:0;right:0;text-align:center;font:600 10px "Chakra Petch",sans-serif;letter-spacing:.12em;color:rgba(255,255,255,.7);text-transform:uppercase}
+.pm .pile{display:flex;flex-direction:column;align-items:center;gap:2px}
+.pm .pc{font:600 12px "Chakra Petch",sans-serif;color:var(--ink)}
+.pm .side{display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:150px}
+.pm .scb{flex-direction:column;flex-wrap:nowrap}
+.ctrk{display:flex;flex-direction:column;align-items:center;gap:6px}.ctt{border:2px solid rgba(255,255,255,.55);border-radius:999px;padding:2px 12px;font:600 11px "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.hxs{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:160px}
+.hx{width:34px;height:38px;min-height:0;padding:0;border:0;display:flex;align-items:center;justify-content:center;font:700 15px "Chakra Petch",sans-serif;color:var(--ink);background:rgba(255,255,255,.55);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);position:relative}
+.hx::before{content:'';position:absolute;inset:2px;background:#0d1114;clip-path:inherit;z-index:-1}.hx{isolation:isolate}
+.hx.on{background:var(--gold);color:#1a1400}.hx.on::before{background:var(--gold)}
+.helpb{min-height:32px;font:600 12px "Chakra Petch",sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.pm .crb{flex-direction:column;flex-wrap:nowrap;min-height:0}.crv{display:flex;align-items:center;gap:8px}.crv b{font:700 30px "Chakra Petch",sans-serif;min-width:1.4em;text-align:center}.crv button{min-height:32px;width:34px;padding:0}.crb small{font-size:11px;color:var(--mut)}
+.rigt{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-bottom:2px solid rgba(255,255,255,.55);padding:2px 6px 6px}.rigt>b{font:700 26px "Chakra Petch",sans-serif;letter-spacing:.04em}
+.trk{display:flex;align-items:center;gap:3px}.tl2{font:600 11px "Chakra Petch",sans-serif;color:var(--mut);margin-right:4px;min-width:30px}
+.ci{width:26px;height:26px;min-height:0;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:transparent;font:600 12px "Chakra Petch",sans-serif;color:var(--ink);display:flex;align-items:center;justify-content:center}.ci.on{background:var(--gold);border-color:var(--gold);color:#1a1400}
+.pm.run{grid-template-columns:auto auto auto minmax(0,1fr)}
+.area.opp,.area.mine{padding:0;overflow-x:auto}
+.help details{margin:8px 0}.help summary{font:600 15px "Chakra Petch",sans-serif;cursor:pointer}.help h4{margin:10px 0 2px}.help ol{margin:2px 0;padding-left:22px}.help li{margin:2px 0}.hl{padding-left:18px}
 .playz{flex:1;max-width:520px;text-align:center;padding:8px;font-size:13px;color:var(--mut)}
 body:not(.dragging) .playz{display:none}
 .srv{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:calc(var(--ch) + 10px)}
@@ -96,8 +123,9 @@ body:not(.dragging) .playz{display:none}
 .rigrow .rl{writing-mode:vertical-rl;transform:rotate(180deg);font:600 11px "Chakra Petch",sans-serif;color:var(--mut)}
 .piles{display:flex;gap:8px;flex:none}
 .pile{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mut)}
-.hand .card{--cw:clamp(96px,12vw,170px)}
-.handbar{position:sticky;bottom:0;display:flex;justify-content:center;padding:10px 10px 12px;min-height:calc(clamp(96px,12vw,170px) * 1.4 + 26px);background:linear-gradient(transparent,rgba(0,0,0,.45) 35%)}
+.hand .card{--cw:clamp(80px,min(12vw,17vh),170px)}
+body.dragging .handbar{transform:translateY(calc(100% - 46px));opacity:.85}.handbar{transition:transform .15s}
+.handbar{position:sticky;bottom:0;display:flex;justify-content:center;padding:10px 10px 12px;min-height:calc(clamp(80px,min(12vw,17vh),170px) * 1.4 + 26px);background:linear-gradient(transparent,rgba(0,0,0,.45) 35%)}
 .hand{display:flex;align-items:flex-end;justify-content:center;width:100%;max-width:1000px}
 .hand .card{transform-origin:50% 120%}
 .hand .card:hover{transform:translateY(-22px) scale(1.08);z-index:5}
@@ -4484,7 +4512,7 @@ function take(u){for(const[,a]of lists()){const k=a.findIndex(c=>c.u===u);if(k>=
 const reset=c=>{c.r=false;c.a=0;c.c=0;c.v=false};
 function changed(){if(MODE==='solo'){ls.set('game',S);renderTable();return}if(MODE==='hs'){if(HS){ls.set('hs',HS);hsSync()}renderTable();return}ls.set('game',S);dbWrite('game',{s:S});pub();renderTable()}
 function pubObj(st,nk){st=st||S;nk=nk==null?nick:nk;const pc=c=>[(c.r||c.v)?c.i:-1,c.a||0,c.c||0,c.r?1:0];
- return{mat:st===S?myMatUrl():'',nick:String(nk).slice(0,20),side:st.side,idn:st.idn,cr:st.cr,cl:st.cl,tg:st.tg,bd:st.bd,bp:st.bp,sc:st.sc,h:st.hand.length,d:st.stack.length,
+ return{mu:st.mu??4,lk:st.lk??0,mat:st===S?myMatUrl():'',nick:String(nk).slice(0,20),side:st.side,idn:st.idn,cr:st.cr,cl:st.cl,tg:st.tg,bd:st.bd,bp:st.bp,sc:st.sc,h:st.hand.length,d:st.stack.length,
  sv:st.side==='c'?st.servers.map(s=>[s.n.slice(0,14),s.ice.map(pc),s.root.map(pc)]):[],rig:st.rig.map(c=>[c.i,c.c||0]),
  disc:st.disc.slice(-30).map(c=>(st.side==='r'||c.f)?c.i:-1),dn:st.disc.length,scd:st.scored.map(c=>c.i),rev:st.rev.slice(-3),log:st.log.slice(-5),chat:st===S?CH.slice(-4):[]}}
 function myLobby(){const d=getDeck(gdeck),c=BY[d.idn];return{nick:nick.slice(0,20),deck:d.name.slice(0,40),idn:c?c.x:-1,side:c?c.s:'',ready:RDY,ok:!stats(d).err.length,inGame:MODE==='online'&&!!S}}
@@ -4565,23 +4593,97 @@ function railHTML(){const o=x=>`<option value="${esc(x.id)}"${x.id===gdeck?' sel
   ${ctr('Πόντοι','sc')}${c?ctr('Bad pub.','bp'):ctr('Tags','tg')+ctr('Brain','bd')}
   <div class="acts">${MODE==='hs'&&HS?`<button class="w" data-act="pass" style="background:var(--gold);color:#1a1400;border-color:var(--gold);font-weight:600">Σειρά του ${esc(HS.names[1-HS.active])} →</button>`:''}<button class="pri w" data-act="turn">Αρχή γύρου</button><button data-act="draw">Τράβηξε</button><button data-act="cash">+1 credit</button>${c?'<button data-act="rd">R&D access</button><button data-act="hq">HQ access</button>':'<button data-act="rnd" class="w">Τυχαία απόρριψη (damage)</button>'}<button data-act="more" class="w">Περισσότερα</button></div></div>`}
  return h}
-function oppArea(){if(!opp)return `<div class="area opp"><div class="empty" style="margin:auto">Ο αντίπαλος θα εμφανιστεί εδώ.</div></div>`;
- const g=opp,c=g.side==='c',L=a=>Array.isArray(a)?a.slice(0,60):[];const id=CI(g.idn);const disc=L(g.disc);
- const piles=`<div class="piles"><div class="pile" data-act="peek" data-i="${id}">${face(id)}<span>Ταυτότητα</span></div><div class="pile">${face(-1,{side:g.side})}<span>${c?'R&D':'Στοίβα'} ${N(g.d)}</span></div><div class="pile" data-act="olist" data-v="disc">${disc.length?face(CI(disc[disc.length-1])):face(-1,{side:g.side})}<span>${c?'Archives':'Heap'} ${N(g.dn)}</span></div><div class="pile" data-act="olist" data-v="scd">${L(g.scd).length?face(CI(L(g.scd)[0])):'<div class="card down"><div class="back">0</div></div>'}<span>Σκορ ${N(g.sc)}</span></div></div>`;
- let b='';
- if(c)b=L(g.sv).map(s=>{const ice=L(s&&s[1]),root=L(s&&s[2]);const cd=(x,isIce)=>{const i=CI(x[0]);return `<span data-act="peek" data-i="${i}">${face(i,{ice:isIce,a:x[1],c:x[2],rev:i>=0&&!x[3],side:'c'})}</span>`};return `<div class="srv"><span class="sn">${esc(String(s&&s[0]||'').slice(0,14))}</span><div class="ices">${[...ice].reverse().map(x=>cd(x,1)).join('')}</div><div class="roots">${root.map(x=>cd(x,0)).join('')}</div></div>`}).join('');
- else{const rig=L(g.rig);b=`<div class="rig">${['P','H','R'].map(t=>`<div class="rigrow"><span class="rl">${TN[t]}</span>${rig.filter(x=>{const i=CI(x[0]);return i>=0&&CARDS[i].t===t}).map(x=>`<span data-act="peek" data-i="${CI(x[0])}">${face(CI(x[0]),{c:x[1]})}</span>`).join('')}</div>`).join('')}</div>`}
- return `<div class="area opp">${piles}${b}</div>`}
+const CONS=new Set('01006 01024 01041 02002 02048 02064 03036 04042 04085 05037 06055 06079 06093 07047 08027 08043 08065 09032 09039 09047 10007 10041 11005 11041 11063 11101 12002 12063 12066 13005 13016 20007 20025 20045 21003 21062 22004 22010 22017 25009 25032 25049 26002 26015 26023 26070 26078 26084 27002 30003 30014 30023 33006 33015 33025 34014 34023 34069 35006 35018 35028 36014 36020'.split(' ').map(x=>CODE[x]?CODE[x].x:null).filter(x=>x!=null));
+/* ---------- player mats laid out like the NISEI v1.5 playmats ---------- */
+const BL=t=>`<span class="bl">${t}</span>`;
+function hexes(n,cur,own){let h='';for(let k=0;k<=n;k++)h+=`<${own?'button':'span'} class="hx${k===cur?' on':''}"${own?` data-act="setv" data-k="cl" data-v="${k}" aria-label="Clicks ${k}"`:''}>${k}</${own?'button':'span'}>`;return `<div class="ctrk"><div class="ctt">Click tracker</div><div class="hxs">${h}</div></div>`}
+function credBox(own,cr,sub,st){return `<div class="box crb"${st}>${BL('Credits')}<div class="crv">${own?`<button data-act="inc" data-k="cr" data-v="-1" aria-label="Credits −1">−</button>`:''}<b>${N(cr)}</b>${own?`<button data-act="inc" data-k="cr" data-v="1" aria-label="Credits +1">+</button>`:''}</div>${sub?`<small>${sub}</small>`:''}</div>`}
+function trk(k,lab,cur,own){let h='';for(let v=0;v<=8;v++)h+=`<${own?'button':'span'} class="ci${v===cur?' on':''}"${own?` data-act="setv" data-k="${k}" data-v="${v}"`:''}>${v}</${own?'button':'span'}>`;return `<div class="trk"><span class="tl2">${lab}</span>${h}</div>`}
+const helpB=s=>`<button class="helpb" data-act="help" data-s="${s}">Help</button>`;
+/* o: own, flip, sv:[{j,n,ice,root}], cen:[hq,rd,ar] extra html, score, cl, cr, sub, rm(j) */
+function corpMat(o){const rem=o.sv.filter(s=>s.j>2),R=rem.length,rI=o.flip?2:1,rR=o.flip?1:2,side=R+7,P=(r,c,c2)=>` style="grid-row:${r};grid-column:${c}${c2?'/'+c2:''}"`;
+ const ic=(s,c)=>`<div class="ices${o.own?' zone':''}"${o.own?` data-drop="ice:${s.j}"`:''}${P(rI,c)}>${s.ice}</div>`;
+ let h=`<div class="deco"${P(rI,1,side)}>${BL('Ice')}</div><div class="deco"${P(rR,1,R+3)}>${BL('Remote servers')}</div>`;
+ rem.forEach((s,k)=>{h+=ic(s,2+k)+`<div class="rcol"${P(rR,2+k)}><span class="sn">${esc(s.n)}${o.own&&!s.iceN&&!s.rootN?` <button data-act="rmsrv" data-k="${s.j}" class="rmb">×</button>`:''}</span><div class="roots${o.own?' zone':''}"${o.own?` data-drop="root:${s.j}"`:''}>${s.root}</div></div>`});
+ h+=o.own?`<div class="newsrv zone" data-drop="new"${P(rR,R+2)}>Σύρε εδώ για νέο remote</div>`:`<div${P(rR,R+2)}></div>`;
+ ['Headquarters','R&amp;D','Archives'].forEach((n,k)=>{const s=o.sv.find(x=>x.j===k)||{j:k,ice:'',root:''};h+=ic(s,R+3+k)+`<div class="box cen${o.own?' zone':''}"${o.own?` data-drop="root:${k}"`:''}${P(rR,R+3+k)}>${BL(n)}${o.cen[k]}${s.root}<span class="rootl">▼ root ▼</span></div>`});
+ h+=`<div class="side"${P(rI,side)}><div class="box scb${o.own?' zone':''}"${o.own?' data-drop="score" data-act="list" data-v="scored"':' data-act="olist" data-v="scd"'}>${BL('Score area')}${o.score}</div>${hexes(3,o.cl,o.own)}${helpB('c')}</div>`;
+ h+=credBox(o.own,o.cr,o.sub,P(rR,side));
+ return `<div class="pm corp" style="grid-template-columns:22px repeat(${R+4},auto) minmax(0,1fr) auto">${h}</div>`}
+/* o: own, flip, id, con, prog, hw, res, heap, stack, score, cl, cr, mu, lk, sub */
+function runMat(o){const r=x=>o.flip?5-x:x,P=(x,c,c2)=>` style="grid-row:${r(x)};grid-column:${c}${c2?'/'+c2:''}"`,Z=(d,on)=>o.own&&on!==false?` zone" data-drop="${d}`:'';
+ return `<div class="pm run">
+ <div class="rigt"${P(1,2,5)}><b>RIG</b>${trk('mu','MU',o.mu,o.own)}${trk('lk','Link',o.lk,o.own)}</div>
+ <div class="side"${P(2,1)}><div class="box scb${o.own?' zone':''}"${o.own?' data-drop="score" data-act="list" data-v="scored"':' data-act="olist" data-v="scd"'}>${BL('Score area')}${o.score}</div></div>
+ <div class="side"${P(3,1)}>${hexes(4,o.cl,o.own)}${helpB('r')}</div>
+ ${credBox(o.own,o.cr,o.sub,P(4,1))}
+ <div class="box${o.own?' zone':''}"${P(2,2)}>${BL('Runner ID')}${o.id}</div>
+ <div class="box${Z('rig')}"${P(2,3,5)}>${BL('Programs')}${o.prog}</div>
+ <div class="box${Z('rig')}"${P(3,2)}>${BL('Console')}${o.con}</div>
+ <div class="box${Z('rig')}"${P(3,3,5)}>${BL('Hardware')}${o.hw}</div>
+ <div class="box${Z('disc')}"${o.own?' data-act="list" data-v="disc"':' data-act="olist" data-v="disc"'}${P(4,2)}>${BL('Heap')}${o.heap}</div>
+ <div class="box${Z('deck')}"${o.own?' data-act="draw"':''}${P(4,3)}>${BL('Stack')}${o.stack}</div>
+ <div class="box${Z('rig')}"${P(4,4)}>${BL('Resources')}${o.res}</div></div>`}
+const cnt=(n,t)=>`<span class="pc">${t?t+' ':''}${n}</span>`;
 function myArea(){const c=S.side==='c';const top=S.disc[S.disc.length-1];
- const discT=`<div class="pile zone" data-drop="disc" data-act="list" data-v="disc">${top?face(top.i,{down:c&&!top.f,own:1}):`<div class="card down"><div class="back">—</div></div>`}<span>${c?'Archives':'Heap'} ${S.disc.length}</span></div>`;
- const deckT=`<div class="pile zone" data-drop="deck" data-act="${c?'rdm':'draw'}">${face(-1,{side:S.side})}<span>${c?'R&D':'Στοίβα'} ${S.stack.length}</span></div>`;
- const scoreT=`<div class="pile zone" data-drop="score" data-act="list" data-v="scored">${S.scored.length?face(S.scored[S.scored.length-1].i):'<div class="card down"><div class="back">0</div></div>'}<span>Σκορ ${S.sc}</span></div>`;
- const idT=`<div class="pile" data-act="${c?'hq':'peek'}" data-i="${S.idn}">${face(S.idn)}<span>${c?'HQ · '+S.hand.length:'Ταυτότητα'}</span></div>`;
  const cd=(x,isIce)=>face(x.i,{u:x.u,ice:isIce,down:c&&!x.r,own:1,a:x.a,c:x.c,rev:x.v});
- let b;
- if(c){b=S.servers.map((s,j)=>{const central=j===0?idT:j===1?deckT:j===2?discT:'';return `<div class="srv"><div class="ices zone" data-drop="ice:${j}">${[...s.ice].reverse().map(x=>cd(x,1)).join('')}</div><div class="roots zone" data-drop="root:${j}">${central}${s.root.map(x=>cd(x,0)).join('')}</div><span class="sn">${esc(s.n)}${j>2&&!s.ice.length&&!s.root.length?` <button data-act="rmsrv" data-k="${j}" style="min-height:24px;padding:0 6px">×</button>`:''}</span></div>`}).join('')+`<div class="newsrv zone" data-drop="new">Σύρε εδώ για νέο remote</div><div class="piles">${scoreT}</div>`}
- else b=`<div class="piles" style="flex-direction:column">${idT}</div><div class="piles">${deckT}${discT}${scoreT}</div><div class="rig">${['P','H','R'].map(t=>`<div class="rigrow zone" data-drop="rig"><span class="rl">${TN[t]}</span>${S.rig.filter(x=>CARDS[x.i].t===t).map(x=>cd(x,0)).join('')}</div>`).join('')}</div>`;
- return `<div class="area mine">${b}</div>`}
+ const back=t=>`<div class="card down"><div class="back">${t}</div></div>`;
+ const disc=(top?face(top.i,{down:c&&!top.f,own:1}):back('—'))+cnt(S.disc.length);
+ const score=(S.scored.length?face(S.scored[S.scored.length-1].i):back('0'))+cnt(S.sc,'')+`<span class="pc">pts</span>`;
+ if(c){const cen=[`<span class="pile" data-act="hq">${face(S.idn)}${cnt(S.hand.length,'HQ')}</span>`,`<span class="pile" data-act="rdm">${face(-1,{side:'c'})}${cnt(S.stack.length)}</span>`,`<span class="pile" data-act="list" data-v="disc">${disc}</span>`];
+  const sv=S.servers.map((s,j)=>({j,n:s.n,iceN:s.ice.length,rootN:s.root.length,ice:[...s.ice].reverse().map(x=>cd(x,1)).join(''),root:s.root.map(x=>cd(x,0)).join('')}));
+  return `<div class="area mine">${corpMat({own:1,sv,cen,score,cl:S.cl,cr:S.cr,sub:`Bad pub. ${S.bp}`})}</div>`}
+ const rg=f=>S.rig.filter(x=>f(x.i)).map(x=>cd(x,0)).join('');
+ return `<div class="area mine">${runMat({own:1,id:`<span data-act="peek" data-i="${S.idn}">${face(S.idn)}</span>`,con:rg(i=>CONS.has(i)),prog:rg(i=>CARDS[i].t==='P'),hw:rg(i=>CARDS[i].t==='H'&&!CONS.has(i)),res:rg(i=>CARDS[i].t==='R'),
+  heap:disc,stack:face(-1,{side:'r'})+cnt(S.stack.length),score,cl:S.cl,cr:S.cr,mu:S.mu??4,lk:S.lk??0,sub:`Tags ${S.tg} · Brain ${S.bd}`})}</div>`}
+function oppArea(){if(!opp)return `<div class="area opp"><div class="empty" style="margin:auto">Ο αντίπαλος θα εμφανιστεί εδώ.</div></div>`;
+ const g=opp,c=g.side==='c',L=a=>Array.isArray(a)?a.slice(0,60):[];const id=CI(g.idn);const disc=L(g.disc),scd=L(g.scd);
+ const pk=i=>`<span data-act="peek" data-i="${i}">`;
+ const back=t=>`<div class="card down"><div class="back">${t}</div></div>`;
+ const dsc=(disc.length?pk(CI(disc[disc.length-1]))+face(CI(disc[disc.length-1]))+'</span>':face(-1,{side:g.side}))+cnt(N(g.dn));
+ const score=(scd.length?face(CI(scd[0])):back('0'))+cnt(N(g.sc),'')+`<span class="pc">pts</span>`;
+ if(c){const cd=(x,isIce)=>{const i=CI(x[0]);return pk(i)+face(i,{ice:isIce,a:x[1],c:x[2],rev:i>=0&&!x[3],side:'c'})+'</span>'};
+  const sv=L(g.sv).map((s,j)=>({j,n:String(s&&s[0]||'').slice(0,14),ice:[...L(s&&s[1])].reverse().map(x=>cd(x,1)).join(''),root:L(s&&s[2]).map(x=>cd(x,0)).join('')}));
+  const cen=[pk(id)+face(id)+'</span>'+cnt(N(g.h),'HQ'),face(-1,{side:'c'})+cnt(N(g.d)),`<span class="pile" data-act="olist" data-v="disc">${dsc}</span>`];
+  return `<div class="area opp">${corpMat({own:0,flip:1,sv,cen,score,cl:N(g.cl),cr:g.cr,sub:`Bad pub. ${N(g.bp)}`})}</div>`}
+ const rig=L(g.rig),rg=f=>rig.filter(x=>{const i=CI(x[0]);return i>=0&&f(i)}).map(x=>pk(CI(x[0]))+face(CI(x[0]),{c:x[1]})+'</span>').join('');
+ return `<div class="area opp">${runMat({own:0,flip:1,id:pk(id)+face(id)+'</span>'+cnt(N(g.h),'Χέρι'),con:rg(i=>CONS.has(i)),prog:rg(i=>CARDS[i].t==='P'),hw:rg(i=>CARDS[i].t==='H'&&!CONS.has(i)),res:rg(i=>CARDS[i].t==='R'),
+  heap:dsc,stack:face(-1,{side:'r'})+cnt(N(g.d)),score,cl:N(g.cl),cr:g.cr,mu:g.mu==null?4:N(g.mu),lk:N(g.lk),sub:`Tags ${N(g.tg)} · Brain ${N(g.bd)}`})}</div>`}
+/* ---------- rules reference (Help) ---------- */
+const HELP={
+el:{c:['Corp',[['Ενέργειες Corp',`<ul class="hl"><li><b>1 click:</b> τράβα 1 κάρτα από το R&amp;D</li><li><b>1 click:</b> κέρδισε 1 credit</li><li><b>1 click:</b> εγκατάστησε agenda, asset, upgrade ή ice</li><li><b>1 click:</b> παίξε ένα operation</li><li><b>1 click + 1 credit:</b> advance μια κάρτα</li><li><b>3 clicks:</b> purge όλα τα virus counters</li><li><b>1 click + 2 credits:</b> πέτα 1 resource αν ο runner έχει tag</li></ul>`],
+ ['Γύρος της Corp',`<h4>1) Φάση τραβήγματος</h4><ol type="a"><li>Η Corp παίρνει τα clicks της (κανονικά 3).</li><li>Παράθυρο για paid abilities: (P) (R) (S).</li><li>Γεμίζουν τα recurring credits της Corp.</li><li>Αρχίζει ο γύρος της Corp.</li><li>Η Corp τραβάει 1 κάρτα.</li><li>Συνέχεια στη φάση ενεργειών.</li></ol>
+ <h4>2) Φάση ενεργειών</h4><ol type="a"><li>Παράθυρο για paid abilities: (P) (R) (S).</li><li>Έχει η Corp clicks που δεν ξόδεψε; Αν ναι, κάνει μια ενέργεια. Αν όχι, πήγαινε στο (d).</li><li>Επιστροφή στο (a).</li><li>Συνέχεια στη φάση απόρριψης.</li></ol>
+ <h4>3) Φάση απόρριψης</h4><ol type="a"><li>Η Corp πετάει μία-μία κάρτες μέχρι το όριο χεριού (κανονικά 5).</li><li>Παράθυρο για paid abilities: (P) (R).</li><li>Η Corp χάνει τα clicks που έμειναν.</li><li>Τελειώνει ο γύρος της Corp.</li><li>Σειρά του runner.</li></ol>`],
+ ['Servers','<p>Το root κάθε remote server χωράει μία agenda ή ένα asset και όσα upgrades θέλεις.</p><p>Agendas και assets δεν μπαίνουν στο root ενός central server (HQ, R&amp;D, Archives).</p>']]],
+ r:['Runner',[['Ενέργειες Runner',`<ul class="hl"><li><b>1 click:</b> τράβα 1 κάρτα από τη στοίβα</li><li><b>1 click:</b> κέρδισε 1 credit</li><li><b>1 click:</b> εγκατάστησε program, hardware ή resource</li><li><b>1 click:</b> παίξε ένα event</li><li><b>1 click + 2 credits:</b> βγάλε 1 tag</li><li><b>1 click:</b> κάνε run</li></ul>`],
+ ['Γύρος του Runner',`<h4>1) Φάση ενεργειών</h4><ol type="a"><li>Ο runner παίρνει τα clicks του (κανονικά 4).</li><li>Παράθυρο για paid abilities: (P) (R).</li><li>Γεμίζουν τα recurring credits του runner.</li><li>Αρχίζει ο γύρος του runner.</li><li>Παράθυρο για paid abilities: (P) (R).</li><li>Έχει ο runner clicks που δεν ξόδεψε; Αν ναι, κάνει μια ενέργεια. Αν όχι, πήγαινε στο (h).</li><li>Επιστροφή στο (e).</li><li>Συνέχεια στη φάση απόρριψης.</li></ol>
+ <h4>2) Φάση απόρριψης</h4><ol type="a"><li>Ο runner πετάει μία-μία κάρτες μέχρι το όριο χεριού (κανονικά 5).</li><li>Παράθυρο για paid abilities: (P) (R).</li><li>Ο runner χάνει τα clicks που έμειναν.</li><li>Τελειώνει ο γύρος του runner.</li><li>Σειρά της Corp.</li></ol>`]]],
+ run:['Δομή ενός run',`<h4>1) Έναρξη</h4><ol type="a"><li>Ο runner λέει ποιον server χτυπάει.</li><li>Ο runner παίρνει credits από το bad publicity.</li><li>Αρχίζει το run.</li><li>Υπάρχει ice που προστατεύει τον server; Αν ναι, πήγαινε στο (2). Αν όχι, στο (4).</li></ol>
+ <h4>2) Πλησιάζει το ice</h4><ol type="a"><li>Αρχίζει η προσέγγιση.</li><li>Παράθυρο: (P) (R), και μπορεί να γίνει rez το ice.</li><li>Είναι rezzed το ice; Αν ναι, πήγαινε στο (3). Αν όχι, στο (4).</li></ol>
+ <h4>3) Συναντά το ice</h4><ol type="a"><li>Αρχίζει η συνάντηση.</li><li>Παράθυρο: (P), και μπορούν να σπάσουν subroutines.</li><li>Όσες subroutines δεν έσπασαν εκτελούνται με τη σειρά.</li><li>Πήγαινε στο (4).</li></ol>
+ <h4>4) Κίνηση</h4><ol type="a"><li>Ο runner περνάει το ice.</li><li>Παράθυρο: (P).</li><li>Ο runner μπορεί να κάνει jack out. Αν ναι, πήγαινε στο (6).</li><li>Ο runner πάει στην επόμενη θέση προς τα μέσα, αν υπάρχει.</li><li>Παράθυρο: (P) (R).</li><li>Πήγε σε νέο ice; Αν ναι, πήγαινε στο (2). Αν όχι, ο runner πλησιάζει τον server.</li><li>Πήγαινε στο (5).</li></ol>
+ <h4>5) Επιτυχία</h4><ol type="a"><li>Το run δηλώνεται επιτυχημένο.</li><li>Ο runner κάνει breach στον server.</li><li>Πήγαινε στο (6).</li></ol>
+ <h4>6) Τέλος του run</h4><ol type="a"><li>Κλείνουν όσα έμειναν από πριν το «end the run».</li><li>Ο runner χάνει τα credits του bad publicity που δεν ξόδεψε.</li><li>Αν δεν έφτασε στο (5), το run είναι αποτυχημένο.</li><li>Το run τελείωσε.</li></ol>`],
+ key:'<p class="note">(P) οι παίκτες μπορούν να χρησιμοποιήσουν paid abilities · (R) η Corp μπορεί να κάνει rez κάρτες που δεν είναι ice · (S) η Corp μπορεί να σκοράρει agendas</p>'},
+en:{c:['Corp',[['Corp actions',`<ul class="hl"><li><b>Click:</b> draw 1 card from R&amp;D</li><li><b>Click:</b> gain 1 credit</li><li><b>Click:</b> install an agenda, asset, upgrade or piece of ice</li><li><b>Click:</b> play an operation</li><li><b>Click + 1 credit:</b> advance a card</li><li><b>3 clicks:</b> purge virus counters</li><li><b>Click + 2 credits:</b> trash 1 resource if the Runner is tagged</li></ul>`],
+ ['Corporation turn',`<h4>1) Draw phase</h4><ol type="a"><li>The Corp gains its allotted clicks (default 3).</li><li>Paid ability window: (P) (R) (S).</li><li>The Corp's recurring credits refill.</li><li>The Corp's turn begins.</li><li>The Corp draws 1 card.</li><li>Play proceeds to the action phase.</li></ol>
+ <h4>2) Action phase</h4><ol type="a"><li>Paid ability window: (P) (R) (S).</li><li>Does the Corp have unspent clicks? If yes, it takes an action. If no, go to (d).</li><li>Return to (a).</li><li>Play proceeds to the discard phase.</li></ol>
+ <h4>3) Discard phase</h4><ol type="a"><li>The Corp discards one card at a time down to maximum hand size (default 5).</li><li>Paid ability window: (P) (R).</li><li>The Corp loses unspent clicks.</li><li>The Corp's turn ends.</li><li>Play proceeds to the Runner's turn.</li></ol>`],
+ ['Servers','<p>Each remote server’s root can contain one agenda or asset and any number of upgrades.</p><p>Assets and agendas cannot be installed in the root of a central server.</p>']]],
+ r:['Runner',[['Runner actions',`<ul class="hl"><li><b>Click:</b> draw a card from your stack</li><li><b>Click:</b> gain 1 credit</li><li><b>Click:</b> install a program, piece of hardware or resource</li><li><b>Click:</b> play an event</li><li><b>Click + 2 credits:</b> remove 1 tag</li><li><b>Click:</b> make a run</li></ul>`],
+ ['Runner turn',`<h4>1) Action phase</h4><ol type="a"><li>The Runner gains allotted clicks (default 4).</li><li>Paid ability window: (P) (R).</li><li>The Runner's recurring credits refill.</li><li>The Runner's turn begins.</li><li>Paid ability window: (P) (R).</li><li>Does the Runner have unspent clicks? If yes, the Runner takes an action. If no, go to (h).</li><li>Return to (e).</li><li>Play proceeds to the discard phase.</li></ol>
+ <h4>2) Discard phase</h4><ol type="a"><li>The Runner discards one card at a time down to maximum hand size (default 5).</li><li>Paid ability window: (P) (R).</li><li>The Runner loses unspent clicks.</li><li>The Runner's turn ends.</li><li>Play proceeds to the Corp's turn.</li></ol>`]]],
+ run:['Timing structure of a run',`<h4>1) Initiation phase</h4><ol type="a"><li>The Runner announces the attacked server.</li><li>The Runner gains bad publicity credits.</li><li>The run begins.</li><li>Is there ice protecting the server? If yes, go to (2). If no, go to (4).</li></ol>
+ <h4>2) Approach ice phase</h4><ol type="a"><li>The approach begins.</li><li>Paid ability window: (P) (R), and ice can be rezzed.</li><li>Is the approached ice rezzed? If yes, go to (3). If no, go to (4).</li></ol>
+ <h4>3) Encounter ice phase</h4><ol type="a"><li>The encounter begins.</li><li>Paid ability window: (P), and subroutines can be broken.</li><li>Unbroken subroutines resolve in order.</li><li>Go to (4).</li></ol>
+ <h4>4) Movement phase</h4><ol type="a"><li>The Runner passes the ice.</li><li>Paid ability window: (P).</li><li>The Runner may jack out. If yes, go to (6).</li><li>The Runner moves to the next position inward, if any.</li><li>Paid ability window: (P) (R).</li><li>Did the Runner move to a new piece of ice? If yes, go to (2). If no, the Runner approaches the attacked server.</li><li>Go to (5).</li></ol>
+ <h4>5) Success phase</h4><ol type="a"><li>The run is declared successful.</li><li>The Runner breaches the attacked server.</li><li>Go to (6).</li></ol>
+ <h4>6) Run ends phase</h4><ol type="a"><li>Close or resolve priority windows from before “end the run”.</li><li>The Runner loses unspent bad publicity credits.</li><li>If the run did not reach (5), it is declared unsuccessful.</li><li>The run is complete.</li></ol>`],
+ key:'<p class="note">(P) players may use paid abilities · (R) the Corp may rez non-ice cards · (S) the Corp may score agendas</p>'}};
+function helpSheet(s){const H=HELP[LANG==='en'?'en':'el'],x=H[s];const sec=([t,b],k)=>`<details${k?'':' open'}><summary>${t}</summary>${b}</details>`;
+ sheet('Help · '+x[0],[],`<div class="help">${x[1].map(sec).join('')}${sec(H.run,1)}${H.key}<p class="note">NISEI rules v1.5</p></div>`)}
+
 function renderTable(){
  let f;
  if(!S)f=`<div class="field"><div class="empty" style="margin:auto;font-size:15px">Διάλεξε deck αριστερά και πάτα «Νέα παρτίδα».</div></div>`;
@@ -4621,7 +4723,7 @@ function zoneAt(x,y){const t=document.elementFromPoint(x,y);return t&&t.closest(
 document.addEventListener('pointerdown',e=>{if(e.button>0)return;const el=e.target.closest('.mine .card[data-u]');if(!el)return;drag={el,u:el.dataset.u,x:e.clientX,y:e.clientY,on:false,z:null}});
 document.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
  if(!drag.on){if(dx*dx+dy*dy<64)return;drag.on=true;const r=drag.el.getBoundingClientRect();drag.ox=drag.x-r.left;drag.oy=drag.y-r.top;const g=drag.el.cloneNode(true);g.classList.add('ghost');g.style.width=r.width+'px';g.style.height=r.height+'px';g.style.rotate='0deg';g.style.translate='0 0';g.style.margin='0';document.body.appendChild(g);drag.g=g;advU=null;advPlace();drag.el.classList.add('lifted');document.body.classList.add('dragging')}
- drag.g.style.transform=`translate(${e.clientX-drag.ox}px,${e.clientY-drag.oy}px) rotate(3deg)`;
+ drag.g.style.transform=`translate(${e.clientX-drag.ox}px,${e.clientY-drag.oy}px) rotate(3deg)`;if(e.clientY<70)scrollBy(0,-14);else if(e.clientY>innerHeight-70)scrollBy(0,14);
  const z=zoneAt(e.clientX,e.clientY);if(z!==drag.z){if(drag.z)drag.z.classList.remove('hot');if(z)z.classList.add('hot');drag.z=z}e.preventDefault()},{passive:false});
 function endDrag(cancel){if(!drag)return;const d=drag;drag=null;
  if(d.on){d.g.remove();d.el.classList.remove('lifted');document.body.classList.remove('dragging');if(d.z)d.z.classList.remove('hot');if(!cancel&&d.z)doDrop(d.u,d.z.dataset.drop);suppress=true;setTimeout(()=>{suppress=false},0)}
@@ -4720,6 +4822,8 @@ document.addEventListener('click',e=>{if(suppress)return;const b=e.target.closes
  else if(a==='rd'){if(S.stack.length)accessSheet(S.stack[0],'R&D')}
  else if(a==='hq'){if(S.side==='c'&&S.hand.length)accessSheet(S.hand[Math.floor(Math.random()*S.hand.length)],'HQ');else peek(S.idn)}
  else if(a==='mat')matSheet();
+ else if(a==='help')helpSheet(b.dataset.s);
+ else if(a==='setv'){const k=b.dataset.k;if(S){S[k]=+b.dataset.v;changed()}}
  else if(a==='matp')setMat(b.dataset.s,+b.dataset.v?'p:'+b.dataset.v:'');
  else if(a==='matuok'){const i=document.querySelector(`[data-act=matu][data-s="${b.dataset.s}"]`);const u=(i&&i.value||'').trim();if(!u)setMat(b.dataset.s,'');else if(okUrl(u))setMat(b.dataset.s,'u:'+u);else{matMsg='Αυτή δεν είναι διεύθυνση εικόνας. Πρέπει να ξεκινά με https://';matSheet()}}
  else if(a==='more')sheet('Περισσότερα',[['Playmat',()=>matSheet()],['Ψάξε στη στοίβα',()=>listSheet('Στοίβα (αλφαβητικά)',[...S.stack].sort((x,y)=>cn(x).localeCompare(cn(y))))],act('Ανακάτεμα στοίβας',()=>{shuffle(S.stack);log('Ανακατεύει')}),act('Mulligan (νέο χέρι 5 καρτών)',()=>{S.stack.push(...S.hand);S.hand=[];shuffle(S.stack);draw(5);log('Mulligan')}),act('Κρύψε όσα δείχνεις',()=>{S.rev=[]}),act('Τέλος γύρου (μηδένισε clicks)',()=>{S.cl=0;log('Τέλος γύρου')})]);
