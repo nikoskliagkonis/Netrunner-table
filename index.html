@@ -125,6 +125,20 @@ body.dragging #advpop{display:none!important}
 .status{font-size:13px;padding:6px 10px;border-radius:8px;background:var(--mat2);border:1px solid var(--line)}
 .pick{display:flex;flex-direction:column;gap:4px;background:var(--mat2);border:1px solid var(--line);border-radius:10px;padding:10px;cursor:pointer}.pick input{margin-top:6px;max-width:100%}
 #cover{position:fixed;inset:0;z-index:80;background:radial-gradient(circle at 50% 40%,#22303a,#0c1014);display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer}#cover[hidden]{display:none}#cover h2{font-size:clamp(28px,6vw,52px);margin:0 0 8px}#cover p{color:var(--mut)}
+/* home / lobby */
+.home{max-width:980px;margin:0 auto}.home h2{font-size:clamp(26px,4vw,36px);margin:4px 0 14px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:12px 0}
+.mode{text-align:left;padding:14px;border-radius:12px;min-height:84px;display:flex;flex-direction:column;gap:4px}
+.mode b{font:600 18px "Chakra Petch",sans-serif}.mode span{color:var(--mut);font-size:13px}
+.mode[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);background:#22303a}
+.seats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:12px 0}
+.seat{background:var(--mat2);border:1px solid var(--line);border-radius:14px;padding:14px;border-top:5px solid var(--sc,var(--line));min-height:190px}
+.seat.r{--sc:var(--acc)}.seat.c{--sc:var(--corp)}.seat h3{margin:0 0 6px;font-size:20px;display:flex;justify-content:space-between;gap:8px}
+.badge{font:600 12px "IBM Plex Sans",sans-serif;padding:3px 10px;border-radius:999px;background:#2b353d;color:var(--mut);white-space:nowrap}
+.badge.on{background:#1f4d2f;color:#9be7b0}.seat select{width:100%}
+.dinfo{display:flex;gap:12px;align-items:center;margin:10px 0}.dinfo .card{--cw:64px;cursor:default}
+.go{width:100%;min-height:56px;font-size:18px}.go:disabled{opacity:.45;cursor:not-allowed}
+.warn{color:#ffb86b;font-size:13px}
 /* sheet */
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:60}
 .sheet[hidden]{display:none}
@@ -142,8 +156,9 @@ textarea{width:100%;min-height:220px}
 </style>
 </head>
 <body>
-<header class="top"><h1>Netrunner Τραπέζι</h1><nav class="tabs"><button data-act="install" id="installb" hidden>Εγκατάσταση</button><button data-act="imgs">Εικόνες</button><button data-act="tab" data-v="table" id="t-table">Τραπέζι</button><button data-act="tab" data-v="decks" id="t-decks">Decks</button></nav></header>
+<header class="top"><h1>Netrunner Τραπέζι</h1><nav class="tabs"><button data-act="install" id="installb" hidden>Εγκατάσταση</button><button data-act="imgs">Εικόνες</button><button data-act="tab" data-v="home" id="t-home">Αρχική</button><button data-act="tab" data-v="table" id="t-table">Τραπέζι</button><button data-act="tab" data-v="decks" id="t-decks">Decks</button></nav></header>
 <main>
+  <section id="v-home" class="band" hidden></section>
   <section id="v-decks" class="band" hidden></section>
   <section id="v-table"></section>
 </main>
@@ -2256,7 +2271,7 @@ function stats(d){const id=BY[d.idn]||CARDS[0];let tot=0,inf=0,pts=0;const err=[
  return{id,tot,inf,pts,need,min,err}}
 
 /* ---------- storage (db when available, else this browser) ---------- */
-let DB=null,uid=null,ROOM=null,G=null,conn=false,opp=null,oppNick='';
+let DB=null,uid=null,ROOM=null,G=null,conn=false,opp=null,oppNick='',oppL=null,RDY=false;
 const W={};
 function dbWrite(key,body){if(!DB||!uid)return;const w=W[key]||(W[key]={t:null,busy:false,again:false,body:null});w.body=body;clearTimeout(w.t);w.t=setTimeout(()=>flush(key),1200)}
 async function flush(key){const w=W[key];if(w.busy){w.again=true;return}w.busy=true;try{await DB.doc('data/users/'+uid+'/'+key).set(w.body)}catch(e){}w.busy=false;if(w.again){w.again=false;flush(key)}}
@@ -2378,12 +2393,13 @@ function find(u){for(const[,a]of lists()){const c=a.find(c=>c.u===u);if(c)return
 function where(u){for(const[w,a]of lists())if(a.some(c=>c.u===u))return w;return null}
 function take(u){for(const[,a]of lists()){const k=a.findIndex(c=>c.u===u);if(k>=0)return a.splice(k,1)[0]}return null}
 const reset=c=>{c.r=false;c.a=0;c.c=0;c.v=false};
-function changed(){if(MODE==='hs'){if(HS){ls.set('hs',HS);hsSync()}renderTable();return}ls.set('game',S);dbWrite('game',{s:S});pub();renderTable()}
+function changed(){if(MODE==='solo'){ls.set('game',S);renderTable();return}if(MODE==='hs'){if(HS){ls.set('hs',HS);hsSync()}renderTable();return}ls.set('game',S);dbWrite('game',{s:S});pub();renderTable()}
 function pubObj(st,nk){st=st||S;nk=nk==null?nick:nk;const pc=c=>[(c.r||c.v)?c.i:-1,c.a||0,c.c||0,c.r?1:0];
  return{nick:String(nk).slice(0,20),side:st.side,idn:st.idn,cr:st.cr,cl:st.cl,tg:st.tg,bd:st.bd,bp:st.bp,sc:st.sc,h:st.hand.length,d:st.stack.length,
  sv:st.side==='c'?st.servers.map(s=>[s.n.slice(0,14),s.ice.map(pc),s.root.map(pc)]):[],rig:st.rig.map(c=>[c.i,c.c||0]),
  disc:st.disc.slice(-30).map(c=>(st.side==='r'||c.f)?c.i:-1),dn:st.disc.length,scd:st.scored.map(c=>c.i),rev:st.rev.slice(-3),log:st.log.slice(-5),chat:st===S?CH.slice(-4):[]}}
-function pub(){if(!G||!S)return;try{G.presence({g:pubObj()}).catch(()=>{})}catch(e){}}
+function myLobby(){const d=getDeck(gdeck),c=BY[d.idn];return{nick:nick.slice(0,20),deck:d.name.slice(0,40),idn:c?c.x:-1,side:c?c.s:'',ready:RDY,ok:!stats(d).err.length,inGame:MODE==='online'&&!!S}}
+function pub(){if(!G)return;try{G.presence({g:S&&MODE==='online'?pubObj():null,lobby:myLobby()}).catch(()=>{})}catch(e){}}
 
 /* ---------- drops ---------- */
 function doDrop(u,t){const c=find(u);if(!c||!t)return;const k=CARDS[c.i],from=where(u),corp=S.side==='c';
@@ -2438,7 +2454,7 @@ function hsHTML(){const opt=sel=>`<optgroup label="Έτοιμα">${PRE.map(x=>`<
  <p class="note">Παίζετε στην ίδια συσκευή: όταν τελειώνεις τον γύρο σου, πατάς «Σειρά του…» και δίνεις το τάμπλετ. Το χέρι σου κρύβεται μέχρι να πατήσει ο άλλος.</p><div class="bar"><button data-act="mode" data-v="online">Online παιχνίδι</button></div></details>`}
 function railHTML(){const o=x=>`<option value="${esc(x.id)}"${x.id===gdeck?' selected':''}>${esc(x.name)}</option>`;
  const online=G?(conn?'συνδεδεμένος':'σύνδεση…'):'εκτός τραπεζιού';
- let h=MODE==='hs'?hsHTML():`<details${S?'':' open'}><summary>Τραπέζι ${esc(G?G.name.replace(/^nr-/,''):'')} · ${online}</summary>
+ let h=MODE==='hs'?hsHTML():MODE==='solo'?`<div class="pl"><h3>Δοκιμή μόνος</h3><p class="note">Παίζεις χωρίς αντίπαλο. Για νέα παρτίδα ή online, πήγαινε στην «Αρχική».</p><div class="bar"><button data-act="tab" data-v="home">Αρχική</button></div></div>`:`<details${S?'':' open'}><summary>Τραπέζι ${esc(G?G.name.replace(/^nr-/,''):'')} · ${online}</summary>
  <div class="note">Το όνομά σου</div><input data-act="nick" value="${esc(nick)}" maxlength="20" style="width:100%">
  <div class="note" style="margin-top:6px">Κωδικός (ίδιος και για τους δύο)</div><div class="bar" style="margin:2px 0"><input data-act="code" value="${esc(code)}" maxlength="30" placeholder="π.χ. niko-42"><button data-act="rcode">Τυχαίος</button></div>
  <div class="bar"><button class="pri" data-act="join">Μπες</button>${G?'<button data-act="leave">Φύγε</button>':''}</div>
@@ -2520,7 +2536,35 @@ let suppress=false;
 document.addEventListener('pointerup',()=>endDrag(false));document.addEventListener('pointercancel',()=>endDrag(true));
 
 /* ---------- events ---------- */
-function tab(v){$('v-decks').hidden=v!=='decks';$('v-table').hidden=v!=='table';$('t-decks').setAttribute('aria-pressed',v==='decks');$('t-table').setAttribute('aria-pressed',v==='table');ls.set('tab',v);if(v==='table')fitHand()}
+/* ---------- home / lobby ---------- */
+let HM=ls.get('hm',OFF?'online':'online');
+function deckOpts(sel){return `<optgroup label="Έτοιμα">${PRE.map(x=>`<option value="${esc(x.id)}"${x.id===sel?' selected':''}>${esc(x.name)}</option>`).join('')}</optgroup>${MY.length?`<optgroup label="Δικά μου">${MY.map(x=>`<option value="${esc(x.id)}"${x.id===sel?' selected':''}>${esc(x.name)}</option>`).join('')}</optgroup>`:''}`}
+function dinfo(d){const st=stats(d),c=st.id;return `<div class="dinfo">${face(c.x)}<div><b>${esc(c.n)}</b><div class="note">${c.s==='c'?'Corp':'Runner'} · ${FN[c.f]} · ${st.tot} κάρτες${c.s==='c'?' · '+st.pts+' πόντοι':''}</div>${st.err.length?`<div class="warn">${esc(st.err[0])}${st.err.length>1?' (+'+(st.err.length-1)+')':''}</div>`:'<div class="ok" style="font-size:13px">Έτοιμο για παιχνίδι</div>'}</div></div>`}
+function renderHome(){const h=$('v-home');if(!h)return;const ae=document.activeElement,fk=ae&&ae.dataset&&ae.dataset.act&&ae.matches('input')?[ae.dataset.act,ae.value,ae.selectionStart]:null;
+ const d=getDeck(gdeck),me=BY[d.idn];const L=oppL;const oc=L&&CARDS[CI(L.idn)];const both=RDY&&L&&(L.ready||L.inGame)&&conn!==false&&G;
+ const sameSide=L&&oc&&me&&oc.s===me.s;
+ const mode=(k,t,sub)=>`<button class="mode" data-act="hm" data-v="${k}" aria-pressed="${HM===k}"><b>${t}</b><span>${sub}</span></button>`;
+ let body='';
+ if(HM==='online'){const linked=!!G;
+  body=`<div class="bar"><input data-act="code" value="${esc(code)}" maxlength="30" placeholder="Κωδικός τραπεζιού, π.χ. niko-42" aria-label="Κωδικός τραπεζιού"><button data-act="rcode">Τυχαίος</button>${linked?'<button data-act="leave">Αποσύνδεση</button>':'<button class="pri" data-act="join">Σύνδεση</button>'}</div>
+  <p class="note">${OFF?'Στείλε τον κωδικό στον φίλο σου. Γράφει τον ίδιο κωδικό στην εφαρμογή και πατάει «Σύνδεση».':'Μοιράσου τη σελίδα με τον φίλο σου, γράψτε τον ίδιο κωδικό και πατήστε «Σύνδεση».'}</p>${msg?`<p class="status">${esc(msg)}</p>`:''}
+  <div class="seats"><div class="seat ${me?me.s:''}"><h3><span>${esc(nick||'Εσύ')}</span><span class="badge${RDY?' on':''}">${RDY?'Έτοιμος':'Διαλέγει deck'}</span></h3>
+   <select data-act="gdeck" aria-label="Το deck σου"${RDY?' disabled':''}>${deckOpts(gdeck)}</select>${dinfo(d)}
+   <button class="${RDY?'':'pri'}" data-act="ready" style="width:100%">${RDY?'Αλλαγή deck':'Έτοιμος με αυτό το deck'}</button></div>
+  <div class="seat ${oc?oc.s:''}"><h3><span>${L?esc(String(L.nick||'Αντίπαλος').slice(0,20)):'Αντίπαλος'}</span><span class="badge${L&&L.ready?' on':''}">${!linked?'Εκτός σύνδεσης':!L?'Περιμένουμε…':L.inGame?'Στο τραπέζι':L.ready?'Έτοιμος':'Διαλέγει deck'}</span></h3>
+   ${!linked?'<p class="note">Συνδέσου με έναν κωδικό για να εμφανιστεί εδώ ο αντίπαλος.</p>':!L?'<p class="note">Περιμένουμε τον αντίπαλο να μπει με τον ίδιο κωδικό.</p>':L.ready&&oc?`<div class="dinfo">${face(oc.x)}<div><b>${esc(oc.n)}</b><div class="note">${oc.s==='c'?'Corp':'Runner'} · ${esc(String(L.deck||''))}</div></div></div>`:'<p class="note">Ο αντίπαλος διαλέγει την τράπουλά του…</p>'}</div></div>
+  ${sameSide?'<p class="warn">Προσοχή: διαλέξατε και οι δύο '+(me.s==='c'?'Corp':'Runner')+'. Ο ένας πρέπει να παίξει την άλλη πλευρά.</p>':''}
+  <button class="pri go" data-act="enter"${both&&!sameSide?'':' disabled'}>${both?(sameSide?'Διαλέξτε αντίθετες πλευρές':'Μπες στο τραπέζι'):'Μπες στο τραπέζι (όταν είστε και οι δύο έτοιμοι)'}</button>`}
+ else if(HM==='hs'){body=`${[0,1].map(k=>`<div class="note" style="margin-top:8px">Παίκτης ${k+1}</div><div class="bar" style="margin:2px 0"><input data-act="hsn" data-k="${k}" value="${esc(hsN[k])}" maxlength="20" aria-label="Όνομα παίκτη ${k+1}"><select data-act="hsd" data-k="${k}">${deckOpts(hsD[k])}</select></div>`).join('')}
+  <p class="note">Παίζετε στην ίδια συσκευή: όταν τελειώνεις τον γύρο σου πατάς «Σειρά του…» και δίνεις το τάμπλετ. Το χέρι σου κρύβεται μέχρι να πατήσει ο άλλος.</p><button class="pri go" data-act="hsnew">Μπες στο τραπέζι</button>`}
+ else{body=`<div class="seats"><div class="seat ${me?me.s:''}"><h3><span>Το deck σου</span></h3><select data-act="gdeck" aria-label="Το deck σου">${deckOpts(gdeck)}</select>${dinfo(d)}</div>
+  <div class="seat"><h3><span>Δοκιμή μόνος</span></h3><p class="note">Μπαίνεις στο τραπέζι χωρίς αντίπαλο για να δοκιμάσεις το deck σου: τράβηγμα, mulligan, εγκαταστάσεις, πόσο γρήγορα βγαίνουν τα λεφτά. Δεν συνδέεται με κανέναν.</p></div></div>
+  <button class="pri go" data-act="solo">Μπες μόνος στο τραπέζι</button>`}
+ h.innerHTML=`<div class="home"><h2>Νέα παρτίδα</h2><div class="bar"><input data-act="nick" value="${esc(nick)}" maxlength="20" placeholder="Το όνομά σου" aria-label="Το όνομά σου"></div>
+ <div class="modes">${mode('online','Online με φίλο','Κάθε παίκτης στη δική του συσκευή')}${mode('hs','Στο ίδιο τάμπλετ','Δύο παίκτες, εναλλάξ στη σειρά')}${mode('solo','Δοκιμή μόνος','Χωρίς αντίπαλο, για να δοκιμάσεις deck')}</div>
+ ${body}${(MODE==='hs'?HS:S)?'<div class="bar" style="margin-top:14px"><button data-act="tab" data-v="table">Συνέχισε την παρτίδα που είναι ήδη στο τραπέζι</button></div>':''}</div>`;
+ if(fk){const n=h.querySelector(`input[data-act="${fk[0]}"]`);if(n){n.value=fk[1];n.focus();try{n.setSelectionRange(fk[2],fk[2])}catch(e){}}}}
+function tab(v){for(const k of['home','table','decks']){$('v-'+k).hidden=v!==k;$('t-'+k).setAttribute('aria-pressed',v===k)}ls.set('tab',v);if(v==='table')fitHand();if(v==='home')renderHome()}
 document.addEventListener('click',e=>{if(suppress)return;const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,d=getDeck(cur);
  if(a==='tab')tab(b.dataset.v);
  else if(a==='new'){const n={id:'d'+Date.now(),name:'Νέο deck',idn:d.idn,cards:{}};MY.push(n);cur=n.id;saveDecks();renderDecks()}
@@ -2532,17 +2576,21 @@ document.addEventListener('click',e=>{if(suppress)return;const b=e.target.closes
  else if(a==='shx')close();
  else if(a==='peek'){peek(CI(b.dataset.i))}
  else if(a==='imgs')imgSheet();
+ else if(a==='hm'){HM=b.dataset.v;ls.set('hm',HM);renderHome()}
+ else if(a==='ready'){RDY=!RDY;pub();renderHome()}
+ else if(a==='enter'){const dk=getDeck(gdeck);if(MODE!=='online'){MODE='online';ls.set('mode','online')}RDY=false;newGame(dk);pub();tab('table')}
+ else if(a==='solo'){const dk=getDeck(gdeck);if(G){const g=G;G=null;opp=null;oppL=null;g.leave().catch(()=>{})}MODE='solo';ls.set('mode','solo');S=mkState(dk);opp=null;changed();tab('table')}
  else if(a==='adv'&&advU&&S){const c=find(advU);if(c){c.a=Math.max(0,(c.a||0)+ +b.dataset.v);log('Advance σε κάρτα ('+c.a+')');changed();advPlace()}}
  else if(a==='install'&&instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;$('installb').hidden=true})}
- else if(a==='hsnew'){if(HS)sheet('Νέα παρτίδα για δύο;',[['Ναι, ξεκίνα',()=>{close();hsNew()},'pri']]);else hsNew()}
+ else if(a==='hsnew'){const go=()=>{close();if(MODE!=='hs'){MODE='hs';ls.set('mode','hs');if(G){const g=G;G=null;g.leave().catch(()=>{})}}hsNew();tab('table')};if(HS)sheet('Νέα παρτίδα για δύο;',[['Ναι, ξεκίνα',go,'pri']]);else go()}
  else if(a==='pass'&&HS){HS.active=1-HS.active;ls.set('hs',HS);hsSync();cover();renderTable()}
  else if(a==='mode'){MODE=b.dataset.v;ls.set('mode',MODE);if(MODE==='hs'){if(G){const g=G;G=null;g.leave().catch(()=>{})}hsSync()}else{S=ls.get('game',null);nick=ls.get('nick','');opp=null}renderTable()}
  else if(a==='readc'){PEND.forEach(p=>{p.tried=0});readCards()}
  else if(a==='skip'){const p=PEND.splice(+b.dataset.k,1)[0];if(p)URL.revokeObjectURL(p.url);imgSheet()}
  else if(a==='olist'&&opp){oppList(b.dataset.v==='scd'?'Σκορ αντιπάλου':'Πεταμένα αντιπάλου',Array.isArray(opp[b.dataset.v])?opp[b.dataset.v].slice(0,60):[])}
- else if(a==='rcode'){code='nr'+Math.random().toString(36).slice(2,7);ls.set('code',code);renderTable()}
+ else if(a==='rcode'){code='nr'+Math.random().toString(36).slice(2,7);ls.set('code',code);renderTable();renderHome()}
  else if(a==='join')joinRoom();
- else if(a==='leave'){if(G){const g=G;G=null;opp=null;g.leave().catch(()=>{})}msg='Βγήκες από το τραπέζι.';renderTable()}
+ else if(a==='leave'){if(G){const g=G;G=null;opp=null;oppL=null;g.leave().catch(()=>{})}RDY=false;conn=false;msg='Αποσυνδέθηκες.';renderTable();renderHome()}
  else if(a==='start'){const dk=getDeck(gdeck);const go=()=>{close();newGame(dk)};if(S)sheet('Νέα παρτίδα με «'+dk.name+'»;',[['Ναι, ξεκίνα',go,'pri']]);else go()}
  else if(!S)return;
  else if(a==='lc'){close();tapCard(b.dataset.u)}
@@ -2568,10 +2616,11 @@ document.addEventListener('change',e=>{const b=e.target.closest('[data-act]');if
  else if(a==='ft'){ft=b.value;renderDecks()}
  else if(a==='fin'){fin=b.checked;renderDecks()}
  else if(a==='fown'){fown=b.checked;ls.set('fown',fown);renderDecks()}
- else if(a==='gdeck'){gdeck=b.value;ls.set('gdeck',gdeck)}
- else if(a==='nick'){nick=b.value.slice(0,20);ls.set('nick',nick);pub();setTimeout(renderTable,400)}
+ else if(a==='gdeck'){gdeck=b.value;ls.set('gdeck',gdeck);pub();renderHome()}
+ else if(a==='nick'){nick=b.value.slice(0,20);ls.set('nick',nick);pub();setTimeout(()=>{renderTable();if(!$('v-home').hidden&&document.activeElement.dataset.act!=='code')renderHome()},400)}
  else if(a==='code'){code=b.value;ls.set('code',code)}
  else if(a==='hsn'){hsN[+b.dataset.k]=b.value.slice(0,20);ls.set('hsn',hsN)}
+ else if(a==='code'&&b.closest('#v-home')){}
  else if(a==='hsd'){hsD[+b.dataset.k]=b.value;ls.set('hsd',hsD)}
  else if(a==='imgin'&&b.files&&b.files.length)importFiles([...b.files]);
  else if(a==='imgone'&&b.files&&b.files[0]){const n=b.dataset.n;shrink(b.files[0]).then(bl=>setImg(n,bl)).then(()=>{close();rerender()})}
@@ -2580,15 +2629,16 @@ document.addEventListener('submit',e=>{const f=e.target.closest('[data-act="chat
 let qT=null;document.addEventListener('input',e=>{const b=e.target.closest('[data-act="q"]');if(!b)return;clearTimeout(qT);qT=setTimeout(()=>{fq=b.value;renderDecks();const q=document.querySelector('[data-act="q"]');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}},250)});
 
 /* ---------- online ---------- */
-function pickOpp(peers){opp=null;for(const p of peers||[]){if(p.sameTab)continue;const g=p.presence&&p.presence.g;if(g&&typeof g==='object'&&!Array.isArray(g)){if(!opp||(S&&g.side!==S.side))opp=g}}}
+const okObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
+function pickOpp(peers){opp=null;oppL=null;for(const p of peers||[]){if(p.sameTab)continue;const pr=p.presence||{};if(okObj(pr.lobby)&&!oppL)oppL=pr.lobby;const g=pr.g;if(okObj(g)){if(!opp||(S&&g.side!==S.side)){opp=g;if(okObj(pr.lobby))oppL=pr.lobby}}}renderHome()}
 /* ---------- online outside claude.ai: peer-to-peer (PeerJS) ---------- */
 let PEER=null,PC=null;
 function loadPeerLib(){if(window.Peer)return Promise.resolve(window.Peer);return new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';sc.onload=()=>window.Peer?ok(window.Peer):no(new Error('lib'));sc.onerror=()=>no(new Error('lib'));document.head.appendChild(sc)})}
 function p2pLeave(){const c=PC,p=PEER;PC=null;PEER=null;conn=false;try{c&&c.close()}catch(e){}try{p&&p.destroy()}catch(e){}}
 function p2pWire(cn){PC=cn;
- cn.on('open',()=>{if(PC!==cn)return;conn=true;msg='Συνδέθηκες με τον αντίπαλο.';pub();renderTable()});
- cn.on('data',d=>{if(PC!==cn||!d||typeof d!=='object')return;if(d.g&&typeof d.g==='object'&&!Array.isArray(d.g)){opp=d.g;renderTable()}if(d.hi)pub()});
- cn.on('close',()=>{if(PC!==cn)return;PC=null;conn=false;opp=null;msg='Ο αντίπαλος αποσυνδέθηκε. Μόλις μπει ξανά με τον ίδιο κωδικό, συνεχίζετε.';renderTable()});
+ cn.on('open',()=>{if(PC!==cn)return;conn=true;msg='Συνδέθηκες με τον αντίπαλο.';pub();renderTable();renderHome()});
+ cn.on('data',d=>{if(PC!==cn||!d||typeof d!=='object')return;if(okObj(d.lobby))oppL=d.lobby;if(okObj(d.g))opp=d.g;else if('g' in d)opp=null;renderTable();renderHome()});
+ cn.on('close',()=>{if(PC!==cn)return;PC=null;conn=false;opp=null;oppL=null;renderHome();msg='Ο αντίπαλος αποσυνδέθηκε. Μόλις μπει ξανά με τον ίδιο κωδικό, συνεχίζετε.';renderTable()});
  cn.on('error',()=>{})}
 async function p2pJoin(c){const P=await loadPeerLib();p2pLeave();const hostId='nrt-'+c;
  const host=await new Promise(res=>{const p=new P(hostId);p.on('open',()=>res(p));p.on('error',e=>{try{p.destroy()}catch(x){}res(e&&e.type==='unavailable-id'?null:{err:e})})});
@@ -2600,7 +2650,7 @@ async function p2pJoin(c){const P=await loadPeerLib();p2pLeave();const hostId='n
  G={name:'nr-'+c,presence:patch=>{try{if(PC&&PC.open)PC.send(patch)}catch(e){}return Promise.resolve()},leave:()=>{p2pLeave();return Promise.resolve()}};conn=false}
 async function joinRoom(){const c=String(code||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,30);
  if(!c){msg='Γράψε έναν κωδικό τραπεζιού.';renderTable();return}code=c;ls.set('code',c);
- if(OFF){if(!S){msg='Ξεκίνα πρώτα μια παρτίδα με το deck σου («Νέα παρτίδα») και μετά πάτα «Μπες».';renderTable();return}msg='Συνδέομαι…';renderTable();try{await p2pJoin(c)}catch(e){G=null;p2pLeave();msg='Δεν μπόρεσα να συνδεθώ. Έλεγξε ότι έχεις ίντερνετ και δοκίμασε ξανά.'}renderTable();return}
+ if(OFF){msg='Συνδέομαι…';renderTable();renderHome();try{await p2pJoin(c)}catch(e){G=null;p2pLeave();msg='Δεν μπόρεσα να συνδεθώ. Έλεγξε ότι έχεις ίντερνετ και δοκίμασε ξανά.'}renderTable();renderHome();return}
  if(!ROOM){msg='Το online παιχνίδι δεν είναι διαθέσιμο σε αυτή την προβολή. Άνοιξε τη σελίδα από το claude.ai. Μέχρι τότε παίζεις τοπικά.';renderTable();return}
  try{if(G){await G.leave().catch(()=>{})}G=await ROOM.join('nr-'+c);
   G.onPeers(ch=>{pickOpp(ch.peers);renderTable()},()=>{msg='Η σύνδεση με το τραπέζι χάθηκε. Πάτα ξανά «Μπες».';G=null;renderTable()});
@@ -2620,7 +2670,7 @@ let instEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefau
 if(OFF&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 if(OFF&&MODE==='online'&&S&&code)setTimeout(()=>joinRoom(),300);
 if(MODE==='hs')hsSync();$('cover').addEventListener('click',()=>{$('cover').hidden=true});
-tab(ls.get('tab','table'));renderDecks();renderTable();init();loadImgs();if(window.claude&&window.claude.use)initSample();
+tab((MODE==='hs'?HS:S)?ls.get('tab','table'):'home');renderDecks();renderTable();init();loadImgs();if(window.claude&&window.claude.use)initSample();
 }
 </script>
 </body>
