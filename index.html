@@ -2359,7 +2359,7 @@ function face(i,o){o=o||{};const c=CARDS[i];const side=o.side||(c?c.s:'c');const
  return `<div class="${cls}"${at} role="button" tabindex="0" aria-label="${c&&!hid?esc(c.n):'Κλειστή κάρτα'}">${h}</div>`}
 
 /* ---------- game state ---------- */
-const OFF=!(window.claude&&window.claude.use);let MODE=OFF?'hs':ls.get('mode','online');let HS=ls.get('hs',null);let hsD=ls.get('hsd',['p0','p6']);let hsN=ls.get('hsn',['Παίκτης 1','Παίκτης 2']);
+const OFF=!(window.claude&&window.claude.use);let MODE=ls.get('mode',OFF?'hs':'online');let HS=ls.get('hs',null);let hsD=ls.get('hsd',['p0','p6']);let hsN=ls.get('hsn',['Παίκτης 1','Παίκτης 2']);
 if(ls.get('dbv',0)!==DBV){ls.set('game',null);ls.set('hs',null);ls.set('dbv',DBV);HS=null}
 let S=MODE==='hs'?null:ls.get('game',null);let nick=ls.get('nick','');let code=ls.get('code','');let gdeck=ls.get('gdeck','p0');let msg='';
 let CH=[];let U=0;const mk=i=>({u:Date.now().toString(36)+'-'+(U++),i});
@@ -2435,7 +2435,7 @@ const pips=(n,max)=>`<div class="clk">${Array.from({length:Math.max(max,n)},(_,k
 function hsHTML(){const opt=sel=>`<optgroup label="Έτοιμα">${PRE.map(x=>`<option value="${esc(x.id)}"${x.id===sel?' selected':''}>${esc(x.name)}</option>`).join('')}</optgroup>${MY.length?`<optgroup label="Δικά μου">${MY.map(x=>`<option value="${esc(x.id)}"${x.id===sel?' selected':''}>${esc(x.name)}</option>`).join('')}</optgroup>`:''}`;
  return `<details${S?'':' open'}><summary>Παιχνίδι στο ίδιο τάμπλετ</summary>${[0,1].map(k=>`<div class="note" style="margin-top:6px">Παίκτης ${k+1}</div><input data-act="hsn" data-k="${k}" value="${esc(hsN[k])}" maxlength="20" style="width:100%"><select data-act="hsd" data-k="${k}" style="width:100%;margin-top:4px">${opt(hsD[k])}</select>`).join('')}
  <div class="bar"><button class="pri" data-act="hsnew">Νέα παρτίδα για δύο</button></div>
- <p class="note">Παίζετε στην ίδια συσκευή: όταν τελειώνεις τον γύρο σου, πατάς «Σειρά του…» και δίνεις το τάμπλετ. Το χέρι σου κρύβεται μέχρι να πατήσει ο άλλος.</p>${OFF?'<p class="note">Online παιχνίδι και ανάγνωση καρτών με Claude υπάρχουν μόνο όταν ανοίγεις τη σελίδα από το claude.ai.</p>':'<div class="bar"><button data-act="mode" data-v="online">Online παιχνίδι</button></div>'}</details>`}
+ <p class="note">Παίζετε στην ίδια συσκευή: όταν τελειώνεις τον γύρο σου, πατάς «Σειρά του…» και δίνεις το τάμπλετ. Το χέρι σου κρύβεται μέχρι να πατήσει ο άλλος.</p><div class="bar"><button data-act="mode" data-v="online">Online παιχνίδι</button></div></details>`}
 function railHTML(){const o=x=>`<option value="${esc(x.id)}"${x.id===gdeck?' selected':''}>${esc(x.name)}</option>`;
  const online=G?(conn?'συνδεδεμένος':'σύνδεση…'):'εκτός τραπεζιού';
  let h=MODE==='hs'?hsHTML():`<details${S?'':' open'}><summary>Τραπέζι ${esc(G?G.name.replace(/^nr-/,''):'')} · ${online}</summary>
@@ -2444,7 +2444,7 @@ function railHTML(){const o=x=>`<option value="${esc(x.id)}"${x.id===gdeck?' sel
  <div class="bar"><button class="pri" data-act="join">Μπες</button>${G?'<button data-act="leave">Φύγε</button>':''}</div>
  <div class="note">Deck για νέα παρτίδα</div><select data-act="gdeck" style="width:100%"><optgroup label="Έτοιμα">${PRE.map(o).join('')}</optgroup>${MY.length?`<optgroup label="Δικά μου">${MY.map(o).join('')}</optgroup>`:''}</select>
  <div class="bar"><button data-act="start">Νέα παρτίδα</button></div>${msg?`<p class="status">${esc(msg)}</p>`:''}
- <p class="note">Μοιράσου τη σελίδα με τον φίλο σου, γράψτε τον ίδιο κωδικό και πατήστε «Μπες». Σέρνεις τις κάρτες στο τραπέζι ή τις πατάς για επιλογές. Οι κανόνες δεν ελέγχονται αυτόματα.</p><div class="bar"><button data-act="mode" data-v="hs">Παιχνίδι στο ίδιο τάμπλετ</button></div></details>`;
+ <p class="note">${OFF?'Στείλε τον κωδικό στον φίλο σου: ανοίγει την εφαρμογή, γράφει τον ίδιο κωδικό και πατάτε και οι δύο «Μπες». Χρειάζεται ίντερνετ.':'Μοιράσου τη σελίδα με τον φίλο σου, γράψτε τον ίδιο κωδικό και πατήστε «Μπες».'} Σέρνεις τις κάρτες στο τραπέζι ή τις πατάς για επιλογές. Οι κανόνες δεν ελέγχονται αυτόματα.</p><div class="bar"><button data-act="mode" data-v="hs">Παιχνίδι στο ίδιο τάμπλετ</button></div></details>`;
  if(opp){const g=opp,id=CARDS[CI(g.idn)],c=g.side==='c';h+=`<div class="pl ${c?'c':'r'}"><h3><span>${esc(String(g.nick||'Αντίπαλος').slice(0,20))}</span><span class="num">${N(g.sc)} π.</span></h3><span class="idn">${id?esc(id.n):''}</span>
   <div class="sv"><span>Credits</span><b>${N(g.cr)}</b></div><div class="sv"><span>Clicks</span><b>${N(g.cl)}</b></div>${pips(N(g.cl),c?3:4)}
   <div class="sv"><span>Χέρι</span><b>${N(g.h)}</b></div><div class="sv"><span>${c?'R&D':'Στοίβα'}</span><b>${N(g.d)}</b></div>
@@ -2569,7 +2569,7 @@ document.addEventListener('change',e=>{const b=e.target.closest('[data-act]');if
  else if(a==='fin'){fin=b.checked;renderDecks()}
  else if(a==='fown'){fown=b.checked;ls.set('fown',fown);renderDecks()}
  else if(a==='gdeck'){gdeck=b.value;ls.set('gdeck',gdeck)}
- else if(a==='nick'){nick=b.value.slice(0,20);ls.set('nick',nick);pub();renderTable()}
+ else if(a==='nick'){nick=b.value.slice(0,20);ls.set('nick',nick);pub();setTimeout(renderTable,400)}
  else if(a==='code'){code=b.value;ls.set('code',code)}
  else if(a==='hsn'){hsN[+b.dataset.k]=b.value.slice(0,20);ls.set('hsn',hsN)}
  else if(a==='hsd'){hsD[+b.dataset.k]=b.value;ls.set('hsd',hsD)}
@@ -2581,8 +2581,26 @@ let qT=null;document.addEventListener('input',e=>{const b=e.target.closest('[dat
 
 /* ---------- online ---------- */
 function pickOpp(peers){opp=null;for(const p of peers||[]){if(p.sameTab)continue;const g=p.presence&&p.presence.g;if(g&&typeof g==='object'&&!Array.isArray(g)){if(!opp||(S&&g.side!==S.side))opp=g}}}
+/* ---------- online outside claude.ai: peer-to-peer (PeerJS) ---------- */
+let PEER=null,PC=null;
+function loadPeerLib(){if(window.Peer)return Promise.resolve(window.Peer);return new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';sc.onload=()=>window.Peer?ok(window.Peer):no(new Error('lib'));sc.onerror=()=>no(new Error('lib'));document.head.appendChild(sc)})}
+function p2pLeave(){const c=PC,p=PEER;PC=null;PEER=null;conn=false;try{c&&c.close()}catch(e){}try{p&&p.destroy()}catch(e){}}
+function p2pWire(cn){PC=cn;
+ cn.on('open',()=>{if(PC!==cn)return;conn=true;msg='Συνδέθηκες με τον αντίπαλο.';pub();renderTable()});
+ cn.on('data',d=>{if(PC!==cn||!d||typeof d!=='object')return;if(d.g&&typeof d.g==='object'&&!Array.isArray(d.g)){opp=d.g;renderTable()}if(d.hi)pub()});
+ cn.on('close',()=>{if(PC!==cn)return;PC=null;conn=false;opp=null;msg='Ο αντίπαλος αποσυνδέθηκε. Μόλις μπει ξανά με τον ίδιο κωδικό, συνεχίζετε.';renderTable()});
+ cn.on('error',()=>{})}
+async function p2pJoin(c){const P=await loadPeerLib();p2pLeave();const hostId='nrt-'+c;
+ const host=await new Promise(res=>{const p=new P(hostId);p.on('open',()=>res(p));p.on('error',e=>{try{p.destroy()}catch(x){}res(e&&e.type==='unavailable-id'?null:{err:e})})});
+ if(host&&host.err)throw host.err;
+ if(host){PEER=host;host.on('connection',cn=>{if(PC&&PC.open){cn.close();return}p2pWire(cn)});host.on('disconnected',()=>{try{host.reconnect()}catch(e){}});host.on('error',()=>{});msg='Είσαι στο τραπέζι «'+c+'». Περιμένεις τον αντίπαλο να μπει με τον ίδιο κωδικό…'}
+ else{const p=await new Promise((res,rej)=>{const q=new P();q.on('open',()=>res(q));q.on('error',rej)});PEER=p;
+  p.on('error',e=>{if(e&&e.type==='peer-unavailable'){msg='Δεν βρέθηκε το τραπέζι. Πάτα ξανά «Μπες» σε λίγο.';renderTable()}});
+  p2pWire(p.connect(hostId,{reliable:true}));msg='Συνδέομαι στο τραπέζι «'+c+'»…'}
+ G={name:'nr-'+c,presence:patch=>{try{if(PC&&PC.open)PC.send(patch)}catch(e){}return Promise.resolve()},leave:()=>{p2pLeave();return Promise.resolve()}};conn=false}
 async function joinRoom(){const c=String(code||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,30);
  if(!c){msg='Γράψε έναν κωδικό τραπεζιού.';renderTable();return}code=c;ls.set('code',c);
+ if(OFF){if(!S){msg='Ξεκίνα πρώτα μια παρτίδα με το deck σου («Νέα παρτίδα») και μετά πάτα «Μπες».';renderTable();return}msg='Συνδέομαι…';renderTable();try{await p2pJoin(c)}catch(e){G=null;p2pLeave();msg='Δεν μπόρεσα να συνδεθώ. Έλεγξε ότι έχεις ίντερνετ και δοκίμασε ξανά.'}renderTable();return}
  if(!ROOM){msg='Το online παιχνίδι δεν είναι διαθέσιμο σε αυτή την προβολή. Άνοιξε τη σελίδα από το claude.ai. Μέχρι τότε παίζεις τοπικά.';renderTable();return}
  try{if(G){await G.leave().catch(()=>{})}G=await ROOM.join('nr-'+c);
   G.onPeers(ch=>{pickOpp(ch.peers);renderTable()},()=>{msg='Η σύνδεση με το τραπέζι χάθηκε. Πάτα ξανά «Μπες».';G=null;renderTable()});
@@ -2600,6 +2618,7 @@ async function init(){if(!window.claude||!window.claude.use)return;
 /* installable app (GitHub Pages / any https host, not inside claude.ai) */
 let instEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('installb').hidden=false});
 if(OFF&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+if(OFF&&MODE==='online'&&S&&code)setTimeout(()=>joinRoom(),300);
 if(MODE==='hs')hsSync();$('cover').addEventListener('click',()=>{$('cover').hidden=true});
 tab(ls.get('tab','table'));renderDecks();renderTable();init();loadImgs();if(window.claude&&window.claude.use)initSample();
 }
