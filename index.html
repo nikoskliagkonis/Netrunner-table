@@ -4479,12 +4479,12 @@ async function addMatImgs(files,slot){if(!idb)idb=await idbOpen();const flat=[];
  let last=null,n=0;for(const f of flat){matMsg='Φορτώνω εικόνες… '+(++n)+' / '+flat.length;matSheet();const bl=await bigShrink(f);const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);MATGU[id]=URL.createObjectURL(bl);if(idb)await idbDo(idb,s=>s.put(bl,'__matg_'+id));MATG.push({id,n:String(f.name||'').replace(/\.[^.]+$/,'').slice(0,40)});last=id}
  ls.set('matg',MATG);matMsg=n?'Μπήκαν '+n+' εικόνες στη συλλογή σου.':'Δεν βρέθηκαν εικόνες.';if(last&&n===1&&slot)setMat(slot,'g:'+last);else matSheet()}
 function delMatG(id){MATG=MATG.filter(g=>g.id!==id);ls.set('matg',MATG);if(MATGU[id])URL.revokeObjectURL(MATGU[id]);delete MATGU[id];if(idb)idbDo(idb,s=>s.delete('__matg_'+id));for(const k in MATS)if(MATS[k]==='g:'+id)delete MATS[k];ls.set('mats',MATS);renderTable();matSheet()}
-const matSlots=()=>MODE==='hs'&&HS?['h'+HS.active,'h'+(1-HS.active)]:['me','opp'];
+const matSlots=()=>MODE==='hs'&&HS&&HS.bot==null?['h'+HS.active,'h'+(1-HS.active)]:['me','opp'];
 function matCss(slot,shared){const v=MATS[slot]||(slot==='opp'&&okUrl(shared)?'u:'+shared:'');
  if(v.startsWith('p:')){const p=MATP[+v.slice(2)];return p&&p[1]?`background:${p[1]}`:''}
  if(v.startsWith('u:')&&okUrl(v.slice(2)))return `background-image:url("${v.slice(2)}")`;
  if(v==='f'&&MATF[slot])return `background-image:url("${MATF[slot]}")`;if(v.startsWith('g:')&&MATGU[v.slice(2)])return `background-image:url("${MATGU[v.slice(2)]}")`;return ''}
-function matLayers(){const[me,op]=matSlots();const a=matCss(op,opp&&opp.mat),b=matCss(me);return (a?`<div class="matbg t" style='${esc(a)}'></div>`:'')+(b?`<div class="matbg b" style='${esc(b)}'></div>`:'')}
+function matLayers(){const[me,op]=matSlots();const a=matCss(op,opp&&opp.mat)||matCss('opp',opp&&opp.mat),b=matCss(me)||matCss('me');return (a?`<div class="matbg t" style='${esc(a)}'></div>`:'')+(b?`<div class="matbg b" style='${esc(b)}'></div>`:'')}
 function myMatUrl(){const v=MATS.me||'';return v.startsWith('u:')&&okUrl(v.slice(2))?v.slice(2):''}
 async function setMat(slot,v,blob){if(MATF[slot]&&v!=='f'){URL.revokeObjectURL(MATF[slot]);delete MATF[slot];if(idb)idbDo(idb,s=>s.delete('__mat_'+slot))}
  if(blob){if(!idb)idb=await idbOpen();if(MATF[slot])URL.revokeObjectURL(MATF[slot]);MATF[slot]=URL.createObjectURL(blob);if(idb)await idbDo(idb,s=>s.put(blob,'__mat_'+slot))}
