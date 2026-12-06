@@ -4729,7 +4729,7 @@ let ACCSHOWN=null,ACCCH={},RUNH=null;
 const corpOpp=()=>opp&&opp.side==='c'&&Array.isArray(opp.sv)?opp:null;
 function runInfo(){if(!S)return null;if(S.side==='r'&&okObj(S.run)&&S.run.st!=='done')return S.run;if(S.side==='c'&&opp&&opp.side==='r'&&okObj(opp.run)&&opp.run.st!=='done')return opp.run;return null}
 function runStart(){const g=corpOpp();if(!g){if(!spend(1))return;log('Κάνει run');changed();return}
- sheet('Run: ποιον server;',g.sv.map((s,j)=>{const n=String(s&&s[0]||'').slice(0,14),k=Array.isArray(s&&s[1])?s[1].length:0;return [n+(k?' · ice: '+k:' · χωρίς ice'),()=>{close();if(!spend(1))return;S.run={id:Date.now().toString(36),j,n,pos:k-1,st:'run'};log('Run στο '+n);changed()}]}))}
+ sheet('Run: ποιον server;',g.sv.map((s,j)=>{const n=String(s&&s[0]||'').slice(0,14),k=Array.isArray(s&&s[1])?s[1].length:0;return [n+(k?' · ice: '+k:' · χωρίς ice'),()=>{close();if(!spend(1))return;S.run={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),j,n,pos:k-1,st:'run'};log('Run στο '+n);changed()}]}))}
 function takeFrom(cs,u){const L=[cs.hand,cs.stack,cs.disc];for(const s of cs.servers||[])L.push(s.root,s.ice);for(const a of L){const k=a.findIndex(c=>c.u===u);if(k>=0)return a.splice(k,1)[0]}return null}
 function corpProc(cs,r){if(!cs||cs.side!=='c'||!okObj(r)||typeof r.id!=='string')return false;const lg=t=>{cs.log.push([t.slice(0,80),Date.now()]);cs.log=cs.log.slice(-8)};
  if(r.st==='acc'&&!(okObj(cs.acc)&&cs.acc.id===r.id)&&cs.ack!==r.id){const j=N(r.j),s=cs.servers[j];if(!s)return false;let cards=[];
@@ -8911,36 +8911,67 @@ const brkFor=(i,iceK)=>{const k=CST[i].k;return k.includes('A')||(iceK.includes(
 function botDiscard(X,max){while(X.hand.length>max){const pr=c=>{const t=CARDS[c.i].t;return t==='A'?9:t==='C'?3:t==='O'||t==='E'?(CST[c.i].g?4:1):2};X.hand.sort((a,b)=>pr(a)-pr(b));const c=X.hand.shift();if(X.side==='r')c.f=1;X.disc.push(c);blog(X,'Απορρίπτει μια κάρτα')}}
 /* --- corp --- */
 function botScore(X){let n=0;for(const s of X.servers.slice(3))for(const c of [...s.root])if(CARDS[c.i].t==='A'&&(c.a||0)>=(CST[c.i].a||99)){s.root.splice(s.root.indexOf(c),1);c.r=true;X.scored.push(c);X.sc+=CARDS[c.i].p;blog(X,'Σκοράρει: '+CARDS[c.i].n+' (+'+CARDS[c.i].p+' π.)');toast('Το bot σκόραρε: '+CARDS[c.i].n);n++}return n}
+/* bot strategy (from common Netrunner strategy advice): Corp protects centrals early, keeps money for rez,
+   builds a scoring remote, scores when it can finish an agenda; Runner builds economy, gets one breaker of
+   each type, runs early and often (R&D first, remotes with advanced cards), removes tags, trashes econ assets. */
+const runnerTypes=R=>{const k=R.rig.filter(c=>CARDS[c.i].t==='P').map(c=>CST[c.i].k).join('');return{b:/[FA]/.test(k),c:/[DA]/.test(k),s:/[KA]/.test(k)}};
+const iceType=i=>{const k=CST[i].k;return k.includes('b')?'b':k.includes('c')?'c':k.includes('s')?'s':''};
+const isEcon=i=>{const f=FX[i];return !!(f&&(f.l||f.k||f.b||(f.c&&f.c.some(l=>l.some(e=>/^[gx]/.test(e))))))};
+function botFxApply(X,list,card){const H=HUMX();for(const e of list){const n=fxN(e);switch(e[0]){case'g':X.cr+=n;break;case'd':for(let q=0;q<n&&X.stack.length;q++)X.hand.push(X.stack.shift());break;case'k':X.cl+=n;break;
+ case't':applyFx(H,'tag',n);break;case'T':X.tg+=n;break;case'r':X.tg=Math.max(0,X.tg-n);break;case'n':applyFx(H,'net',n);break;case'm':applyFx(H,'meat',n);break;case'b':applyFx(H,'brain',n);break;
+ case'l':applyFx(H,'crl',n);break;case'L':applyFx(H,'crl',n);break;case'x':if(card){const v=Math.min(n,card.c||0);card.c-=v;X.cr+=v}break;case'y':if(card)card.c=(card.c||0)+n;break}}}
+function botPlay(X,c,why){X.hand.splice(X.hand.indexOf(c),1);X.cr-=CST[c.i].c||0;c.f=1;X.disc.push(c);X.cl--;const f=FX[c.i];if(f.p)botFxApply(X,f.p);blog(X,'Παίζει: '+CARDS[c.i].n+(f.p?' ('+fxText(f.p)+')':''))}
 function botCorpStep(X){
  if(botScore(X))return true;
- const inst=[];X.servers.forEach((s,j)=>{if(j>2)for(const c of s.root)if(CARDS[c.i].t==='A')inst.push([c,s])});
- if(inst.length&&X.cr>=1){inst.sort((a,b)=>(b[0].a||0)-(a[0].a||0));const[c,s]=inst[0];const need=(CST[c.i].a||3)-(c.a||0);if(need<=X.cl||s.ice.length){X.cl--;X.cr--;c.a=(c.a||0)+1;blog(X,'Advance σε κάρτα ('+c.a+')');return true}}
+ const H=HUMX(),rt=runnerTypes(H),agSrv=X.servers.find((s,j)=>j>2&&s.root.some(x=>CARDS[x.i].t==='A'));
+ for(const s of X.servers.slice(3))for(const c of s.root)if(!c.r&&/[SU]/.test(CARDS[c.i].t)&&isEcon(c.i)&&X.cr>=(CST[c.i].c||0)){X.cr-=CST[c.i].c||0;c.r=true;if(FX[c.i].l)c.c=FX[c.i].l;blog(X,'Rez: '+CARDS[c.i].n);return true}
+ const op=X.hand.filter(c=>CARDS[c.i].t==='O'&&FX[c.i].p&&X.cr>=(CST[c.i].c||0)).map(c=>{const p=FX[c.i].p,cost=CST[c.i].c||0;let v=0;for(const e of p){const n=fxN(e);if(e[0]==='g')v+=n-cost;else if(e[0]==='d')v+=n*.8;else if(/[tnmbl]/.test(e[0]))v+=n*1.5}return[v,c]}).filter(x=>x[0]>0.5).sort((a,b)=>b[0]-a[0])[0];
+ if(op&&(X.cr<9||X.hand.length>4)){botPlay(X,op[1]);return true}
+ const inst=agSrv?agSrv.root.filter(c=>CARDS[c.i].t==='A'):[];
+ if(inst.length&&X.cr>=1){const c=inst[0],need=(CST[c.i].a||3)-(c.a||0);if(need<=X.cl&&X.cr>=need||agSrv.ice.filter(x=>x.r).length>=1||agSrv.ice.length>=2||H.cr<4){X.cl--;X.cr--;c.a=(c.a||0)+1;blog(X,'Advance σε κάρτα ('+c.a+')');return true}}
+ if(H.tg>0&&X.cr>=4&&X.cl>=1){const res=H.rig.filter(c=>CARDS[c.i].t==='R').sort((a,b)=>(CST[b.i].c||0)-(CST[a.i].c||0))[0];if(res){H.rig.splice(H.rig.indexOf(res),1);res.f=1;H.disc.push(res);X.cr-=2;X.cl--;blog(X,'Πετάει resource του runner: '+CARDS[res.i].n);toast('Το bot πέταξε το '+CARDS[res.i].n+' (έχεις tag)');return true}}
+ if(X.cl>=3){const v=H.rig.reduce((a,c)=>a+(TOKK[c.i]==='v'?(c.c||0):0),0);if(v>=3){X.cl-=3;for(const c of H.rig)if(TOKK[c.i]==='v')c.c=0;blog(X,'Purge: σβήνουν όλα τα virus counters');return true}}
  const hAg=X.hand.filter(c=>CARDS[c.i].t==='A');
- if(hAg.length&&!inst.length){const c=hAg[0];X.hand.splice(X.hand.indexOf(c),1);let s=X.servers.slice(3).filter(s=>!s.root.some(x=>/[AS]/.test(CARDS[x.i].t))).sort((a,b)=>b.ice.length-a.ice.length)[0];if(!s){X.rn++;s={n:'Remote '+X.rn,ice:[],root:[]};X.servers.push(s)}s.root.push(c);X.cl--;blog(X,'Εγκαθιστά σε '+s.n);return true}
- const hIce=X.hand.filter(c=>CARDS[c.i].t==='C').sort((a,b)=>(CST[a.i].c||0)-(CST[b.i].c||0));
- if(hIce.length){const ag=X.servers.find((s,j)=>j>2&&s.root.some(x=>CARDS[x.i].t==='A'));const T=[[ag,3],[X.servers[1],2],[X.servers[0],2],[ag,4],...X.servers.slice(3).filter(s=>s.root.length).map(s=>[s,1])];
-  for(const[s,want]of T){if(!s||s.ice.length>=want)continue;const tax=s.ice.length;if(X.cr<tax)continue;const c=hIce[0];X.hand.splice(X.hand.indexOf(c),1);X.cr-=tax;s.ice.push(c);X.cl--;blog(X,'Εγκαθιστά ice στο '+s.n+(tax?' (−'+tax+')':''));return true}}
- const op=X.hand.find(c=>CARDS[c.i].t==='O'&&CST[c.i].g&&CST[c.i].g>(CST[c.i].c||0)&&X.cr>=(CST[c.i].c||0));
- if(op){X.hand.splice(X.hand.indexOf(op),1);X.cr+=CST[op.i].g-(CST[op.i].c||0);op.f=1;X.disc.push(op);X.cl--;blog(X,'Παίζει: '+CARDS[op.i].n);return true}
- const as=X.hand.find(c=>CARDS[c.i].t==='S');
- if(as&&X.servers.length<7&&X.cl>=2){X.hand.splice(X.hand.indexOf(as),1);X.rn++;const s={n:'Remote '+X.rn,ice:[],root:[as]};X.servers.push(s);X.cl--;blog(X,'Εγκαθιστά σε '+s.n);return true}
- if(X.hand.length<3&&X.stack.length){X.hand.push(X.stack.shift());X.cl--;blog(X,'Τραβάει κάρτα');return true}
+ if(hAg.length&&!inst.length){const c=hAg.sort((a,b)=>(CST[a.i].a||3)-(CST[b.i].a||3))[0],adv=CST[c.i].a||3;
+  let s=X.servers.slice(3).filter(s=>!s.root.some(x=>/[AS]/.test(CARDS[x.i].t))).sort((a,b)=>b.ice.length-a.ice.length)[0];
+  const ok=(s&&s.ice.length>=2&&X.cr>=Math.min(4,adv))||X.hand.length>=6||hAg.length>=3||(adv<=X.cl-1&&X.cr>=adv-1);
+  if(ok){X.hand.splice(X.hand.indexOf(c),1);if(!s){X.rn++;s={n:'Remote '+X.rn,ice:[],root:[]};X.servers.push(s)}s.root.push(c);X.cl--;blog(X,'Εγκαθιστά σε '+s.n);return true}}
+ const hIce=X.hand.filter(c=>CARDS[c.i].t==='C').map(c=>{const t=iceType(c.i);return[(t&&!rt[t]?-3:0)+(CST[c.i].c||0)*.3,c]}).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+ if(hIce.length){const T=[[X.servers[1],1],[X.servers[0],1],[agSrv,2],[X.servers[1],2],[X.servers[0],2],[agSrv,3],[X.servers[2],1],...X.servers.slice(3).filter(s=>s.root.length).map(s=>[s,1]),[X.servers[1],3]];
+  if(!agSrv&&hAg.length){const empty=X.servers.slice(3).find(s=>!s.root.length);T.splice(2,0,[empty||'new',1])}
+  for(const[s0,want]of T){let s=s0;if(!s)continue;const cur=s==='new'?0:s.ice.length;if(cur>=want)continue;const c=hIce[0],keep=Math.min(3,CST[c.i].c||0);if(X.cr<cur+keep&&cur>0)continue;
+   X.hand.splice(X.hand.indexOf(c),1);if(s==='new'){X.rn++;s={n:'Remote '+X.rn,ice:[],root:[]};X.servers.push(s)}X.cr-=cur;s.ice.push(c);X.cl--;blog(X,'Εγκαθιστά ice στο '+s.n+(cur?' (−'+cur+')':''));return true}}
+ const as=X.hand.filter(c=>/[S]/.test(CARDS[c.i].t)).sort((a,b)=>(isEcon(b.i)?1:0)-(isEcon(a.i)?1:0))[0];
+ if(as&&X.servers.length<8&&(isEcon(as.i)?X.cr>=(CST[as.i].c||0):X.cl>=2)){X.hand.splice(X.hand.indexOf(as),1);let s=X.servers.slice(3).find(x=>!x.root.length&&x.ice.length);if(!s){X.rn++;s={n:'Remote '+X.rn,ice:[],root:[]};X.servers.push(s)}s.root.push(as);X.cl--;blog(X,'Εγκαθιστά σε '+s.n);return true}
+ if(X.hand.length<3&&X.stack.length&&X.cr>=5){X.hand.push(X.stack.shift());X.cl--;blog(X,'Τραβάει κάρτα');return true}
  X.cl--;X.cr++;blog(X,'Click για 1 credit');return true}
-function botRez(X,r){const s=X.servers[N(r.j)],ice=s&&s.ice[N(r.pos)];if(!ice)return;const cost=CST[ice.i].c||0;if(!ice.r&&X.cr>=cost){X.cr-=cost;ice.r=true;blog(X,'Rez: '+CARDS[ice.i].n+' (−'+cost+')')}X.rz={id:r.id,pos:r.pos,d:ice.r?'rez':'no'}}
-/* --- runner --- */
+function botRez(X,r){const s=X.servers[N(r.j)],ice=s&&s.ice[N(r.pos)];if(!ice)return;const cost=CST[ice.i].c||0,H=HUMX(),rt=runnerTypes(H),t=iceType(ice.i);
+ const valuable=N(r.j)<=1||s.root.some(c=>CARDS[c.i].t==='A'||((c.a||0)>0))||s.root.some(c=>isEcon(c.i)&&c.r);
+ const stops=!t||!rt[t];const agN=s.root.filter(c=>CARDS[c.i].t==='A').length;
+ const want=(valuable||X.cr>=cost+6)&&(stops||agN>0||X.cr>=cost+1)&&X.cr>=cost;
+ if(!ice.r&&want){X.cr-=cost;ice.r=true;blog(X,'Rez: '+CARDS[ice.i].n+' (−'+cost+')')}X.rz={id:r.id,pos:r.pos,d:ice.r?'rez':'no'}}
 function muUsed(X){return X.rig.reduce((a,c)=>a+(CARDS[c.i].t==='P'?CST[c.i].m:0),0)}
-function botTarget(X,cs){const opts=cs.servers.map((s,j)=>{const rz=s.ice.filter(x=>x.r);let sc=j===1?5:j===0?4:j===2?(cs.disc.length?2:0):(s.root.length?7:0);sc-=s.ice.length*1.5;for(const x of rz)if(!X.rig.some(b=>brkFor(b.i,CST[x.i].k)))sc-=6;return[sc,j]}).filter(x=>x[0]>-3).sort((a,b)=>b[0]-a[0]);return opts.length?opts[0][1]:null}
+function breakCost(X,ice){const K=CST[ice.i].k,str=CST[ice.i].s||0,subs=Math.max(1,CST[ice.i].u||1);const b=X.rig.filter(c=>CARDS[c.i].t==='P'&&brkFor(c.i,K)).map(c=>[c,Math.max(0,str-(CST[c.i].s||0))+subs]).sort((a,b)=>a[1]-b[1])[0];return b||null}
+function botTarget(X,cs,st){const ran=(st&&st.ran)||{};let best=null;cs.servers.forEach((s,j)=>{let v=j===1?8:j===0?3.5+cs.hand.length*.5:j===2?(cs.disc.some(c=>!c.f)?2.5:cs.disc.length?1:-9):(s.root.length?(s.root.some(c=>(c.a||0)>0)?12:s.root.some(c=>c.r&&isEcon(c.i))?6:5+s.ice.length*2.2):-9);
+  let cost=0,risk=0;for(const ice of s.ice){if(ice.r){const b=breakCost(X,ice);if(!b){v-=20;break}cost+=b[1]}else risk+=Math.min(cs.cr,4)/2}
+  if(cost>X.cr)v-=20;v-=risk+cost*.3;if(ran[j])v-=j===1?7:j===0?1.5:j===2?9:8;if(!best||v>best[0])best=[v,j]});return best&&best[0]>0?best[1]:null}
 function botRunnerStep(X,st){
- const ev=X.hand.find(c=>CARDS[c.i].t==='E'&&CST[c.i].g&&CST[c.i].g>(CST[c.i].c||0)&&X.cr>=(CST[c.i].c||0));
- if(ev){X.hand.splice(X.hand.indexOf(ev),1);X.cr+=CST[ev.i].g-(CST[ev.i].c||0);ev.f=1;X.disc.push(ev);X.cl--;blog(X,'Παίζει: '+CARDS[ev.i].n);return 'act'}
- const has=k=>X.rig.some(c=>CST[c.i].k.includes(k)),mu=4-muUsed(X);
- const prog=X.hand.filter(c=>CARDS[c.i].t==='P'&&(CST[c.i].c||0)<=X.cr&&CST[c.i].m<=mu).sort((a,b)=>{const v=c=>isBrk(c.i)?([...CST[c.i].k].some(k=>/[FDKA]/.test(k)&&!has(k))?0:2):1;return v(a)-v(b)})[0];
- if(prog&&(isBrk(prog.i)||X.cr-(CST[prog.i].c||0)>=2)&&!(isBrk(prog.i)&&[...CST[prog.i].k].every(k=>has(k)))){X.hand.splice(X.hand.indexOf(prog),1);X.cr-=CST[prog.i].c||0;X.rig.push(prog);X.cl--;blog(X,'Εγκαθιστά: '+CARDS[prog.i].n);return 'act'}
- const oth=X.hand.find(c=>/[HR]/.test(CARDS[c.i].t)&&(CST[c.i].c||0)<=X.cr-2&&!(CONS.has(c.i)&&X.rig.some(x=>CONS.has(x.i))));
- if(oth){X.hand.splice(X.hand.indexOf(oth),1);X.cr-=CST[oth.i].c||0;X.rig.push(oth);X.cl--;blog(X,'Εγκαθιστά: '+CARDS[oth.i].n);return 'act'}
- const cs=HUMX();const j=botTarget(X,cs);
- if(j!=null&&st.runs<2&&X.cr>=2){const s=cs.servers[j];X.cl--;st.runs++;X.run={id:Date.now().toString(36),j,n:s.n,pos:s.ice.length-1,st:'run'};blog(X,'Run στο '+s.n);toast('Το bot κάνει run στο '+s.n);return 'run'}
- if(X.hand.length<4&&X.stack.length){X.hand.push(X.stack.shift());X.cl--;blog(X,'Τραβάει κάρτα');return 'act'}
+ const rt=runnerTypes(X),mu=4-muUsed(X),H=HUMX();
+ if(X.tg>0&&X.cr>=4&&X.rig.some(c=>CARDS[c.i].t==='R')){X.cl--;X.cr-=2;X.tg--;blog(X,'Βγάζει 1 tag');return 'act'}
+ const ev=X.hand.filter(c=>CARDS[c.i].t==='E'&&FX[c.i].p&&X.cr>=(CST[c.i].c||0)).map(c=>{const p=FX[c.i].p,cost=CST[c.i].c||0;let v=0;for(const e of p){const n=fxN(e);if(e[0]==='g')v+=n-cost;else if(e[0]==='d')v+=X.hand.length<4?n:n*.3;else if(e[0]==='k')v+=n*1.2;else if(e[0]==='r')v+=X.tg?n*2:0}return[v,c]}).filter(x=>x[0]>0.5).sort((a,b)=>b[0]-a[0])[0];
+ if(ev&&(X.cr<10||ev[0]>3)){botPlay(X,ev[1]);return 'act'}
+ const need=k=>!rt[k];
+ const brk=X.hand.filter(c=>CARDS[c.i].t==='P'&&isBrk(c.i)&&(CST[c.i].c||0)<=X.cr&&CST[c.i].m<=mu&&((CST[c.i].k.match(/F/)&&need('b'))||(CST[c.i].k.match(/D/)&&need('c'))||(CST[c.i].k.match(/K/)&&need('s'))||(CST[c.i].k.includes('A')&&(need('b')||need('c')||need('s')))))[0];
+ if(brk){X.hand.splice(X.hand.indexOf(brk),1);X.cr-=CST[brk.i].c||0;X.rig.push(brk);X.cl--;blog(X,'Εγκαθιστά: '+CARDS[brk.i].n);return 'act'}
+ const eco=X.hand.filter(c=>/[RH]/.test(CARDS[c.i].t)&&isEcon(c.i)&&(CST[c.i].c||0)<=X.cr&&!(CONS.has(c.i)&&X.rig.some(x=>CONS.has(x.i))))[0];
+ if(eco){X.hand.splice(X.hand.indexOf(eco),1);X.cr-=CST[eco.i].c||0;X.rig.push(eco);if(FX[eco.i].l)eco.c=FX[eco.i].l;X.cl--;blog(X,'Εγκαθιστά: '+CARDS[eco.i].n);return 'act'}
+ const j=botTarget(X,H,st);
+ if(j!=null&&st.runs<3&&(st.runs<1||X.cr>=3)){const s=H.servers[j];X.cl--;st.runs++;st.ran=st.ran||{};st.ran[j]=1;X.run={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),j,n:s.n,pos:s.ice.length-1,st:'run'};blog(X,'Run στο '+s.n);toast('Το bot κάνει run στο '+s.n);return 'run'}
+ const ab=X.rig.map(c=>[c,(FX[c.i].c||[]).find(l=>l.some(e=>e[0]==='g'||(e[0]==='x'&&(c.c||0)>0)))]).find(x=>x[1]);
+ if(ab){X.cl--;botFxApply(X,ab[1],ab[0]);blog(X,CARDS[ab[0].i].n+': '+fxText(ab[1]));return 'act'}
+ const oth=X.hand.filter(c=>/[PHR]/.test(CARDS[c.i].t)&&(CST[c.i].c||0)<=X.cr-2&&(CARDS[c.i].t!=='P'||(!isBrk(c.i)&&CST[c.i].m<=mu))&&!(CONS.has(c.i)&&X.rig.some(x=>CONS.has(x.i))))[0];
+ if(oth){X.hand.splice(X.hand.indexOf(oth),1);X.cr-=CST[oth.i].c||0;X.rig.push(oth);if(FX[oth.i].l)oth.c=FX[oth.i].l;X.cl--;blog(X,'Εγκαθιστά: '+CARDS[oth.i].n);return 'act'}
+ const miss=['b','c','s'].filter(k=>!rt[k]).length,hasB=X.hand.some(c=>isBrk(c.i));if((X.hand.length<3||(miss&&!hasB&&X.hand.length<7&&X.cr>=4))&&X.stack.length){X.hand.push(X.stack.shift());X.cl--;blog(X,'Τραβάει κάρτα');return 'act'}
  X.cl--;X.cr++;blog(X,'Click για 1 credit');return 'act'}
 async function botDoRun(X){const cs=HUMX();
  while(botOn()&&X.run&&X.run.st==='run'){const r=X.run;
@@ -8959,8 +8990,9 @@ async function botDoRun(X){const cs=HUMX();
   else if(/[SU]/.test(k.t)&&CST[i].t!=null&&X.cr-CST[i].t>=1){X.cr-=CST[i].t;blog(X,'Πετάει: '+k.n+' (−'+CST[i].t+')');res.push([u,'trash'])}}
  if(!res.length)blog(X,'Access χωρίς αλλαγές');X.run.st='done';X.run.res=res;brefresh();
  await waitFor(()=>cs.ack===id,8000);X.run=null;brefresh()}
+function botIncome(X){let g=0;const L=X.side==='c'?X.servers.flatMap(s=>s.root).filter(c=>c.r):X.rig;for(const c of L){const f=FX[c.i];if(f.b)g+=f.b;if(f.k&&c.c){const v=Math.min(f.k,c.c);c.c-=v;g+=v}}if(g){X.cr+=g;blog(X,'+'+g+' credits από κάρτες')}}
 async function botTurn(){if(!botOn()||BOTBUSY||HS.active!==HS.bot)return;BOTBUSY=true;try{const X=BOTX();
- if(X.side==='c'){X.cl=3;blog(X,'Αρχή γύρου');if(!X.stack.length){toast('Το R&D του bot άδειασε. Κέρδισες!');return}X.hand.push(X.stack.shift());brefresh();await sleep(900);
+ botIncome(X);if(X.side==='c'){X.cl=3;blog(X,'Αρχή γύρου');if(!X.stack.length){toast('Το R&D του bot άδειασε. Κέρδισες!');return}X.hand.push(X.stack.shift());brefresh();await sleep(900);
   while(botOn()&&X.cl>0&&HS.active===HS.bot){botCorpStep(X);brefresh();await sleep(800)}
   if(botOn()&&botScore(X)){brefresh();await sleep(500)}
   botDiscard(X,5)}
@@ -8972,6 +9004,18 @@ function botNew(){const me=getDeck(gdeck),ms=BY[me.idn]&&BY[me.idn].s;const pool
  if(G){const g=G;G=null;oppL=null;g.leave().catch(()=>{})}const a=mkState(me),b=mkState(bd);MODE='hs';ls.set('mode','hs');BOTWIN=false;
  HS={players:[a,b],names:[String(nick||'Εσύ').slice(0,20),'Bot'],bot:1,active:b.side==='c'?1:0};ls.set('hs',HS);hsSync();renderTable();tab('table');toast('Το bot παίζει: '+bd.name);if(HS.active===HS.bot)setTimeout(botTurn,1200);else setTimeout(startTurn,1500)}
 function botGive(k){const X=BOTX();if(k==='tag')X.tg++;else if(k==='bp')X.bp++;else if(k==='cr')X.cr=Math.max(0,X.cr-1);else if(k==='dmg'){if(!X.hand.length){toast('Το bot έπαθε flatline. Κέρδισες!');return}const c=X.hand.splice(Math.floor(Math.random()*X.hand.length),1)[0];c.f=1;X.disc.push(c);blog(X,'Damage: πετάει '+CARDS[c.i].n)}if(k!=='dmg')blog(X,{tag:'+1 tag',bp:'+1 bad publicity',cr:'−1 credit'}[k]);brefresh()}
+
+/* self-play for tuning the bot: open the page with ?selfplay and call window.__selfplay(n) */
+if(/selfplay/.test(location.search))window.__selfplay=function(n,opt){const res={c:0,r:0,draw:0,turns:0,why:{},runs:0,succ:0,stop:0,rcr:0,rig:0,cice:0,ccr:0},saveHS=HS,saveT=window.toast;const quiet=()=>{};
+ const corpDecks=PRE.filter(p=>BY[p.idn].s==='c'),runDecks=PRE.filter(p=>BY[p.idn].s==='r');
+ for(let g=0;g<n;g++){const C=mkState(corpDecks[g%corpDecks.length]),R=mkState(runDecks[(g*7+3)%runDecks.length]);HS={players:[C,R],names:['C','R'],bot:0,active:0};let win=null,t=0;
+  const sub=(ice)=>{for(const l of (FX[ice.i].s||[]).filter(Boolean))for(const e of l){const k=fxN(e);if(e[0]==='g')C.cr+=k;else if(e[0]==='t')R.tg+=k;else if(/[nmb]/.test(e[0])){for(let q=0;q<k;q++){if(!R.hand.length){win='c:flatline';break}R.disc.push(R.hand.splice(Math.floor(Math.random()*R.hand.length),1)[0])}if(e[0]==='b')R.bd+=k}else if(e[0]==='l')R.cr=Math.max(0,R.cr-k)}};
+  const run=()=>{res.runs++;const r=R.run;if(C.servers.some((x,j)=>j>2&&x.root.some(c=>CARDS[c.i].t==='A'))){res.agOn=(res.agOn||0)+1;if(C.servers[r.j].root.some(c=>CARDS[c.i].t==='A'))res.agHit=(res.agHit||0)+1}res['j'+Math.min(r.j,3)]=(res['j'+Math.min(r.j,3)]||0)+1;while(r.pos>=0){const ice=C.servers[r.j].ice[r.pos];HS.bot=0;botRez(C,r);HS.bot=1;if(ice.r){const b=breakCost(R,ice);if(b&&R.cr>=b[1])R.cr-=b[1];else{res.stop++;sub(ice);R.run=null;return}}r.pos--}
+   res.succ++;r.st='acc';corpProc(C,r);if(!C.acc){R.run=null;return}const out=[];for(const[u,i]of C.acc.cards){const k=CARDS[i];if(k.t==='A'){res.steal=(res.steal||0)+1;res['st'+Math.min(r.j,3)]=(res['st'+Math.min(r.j,3)]||0)+1;R.scored.push(mk(i));R.sc+=k.p;out.push([u,'steal'])}else if(/[SU]/.test(k.t)&&CST[i].t!=null&&R.cr-CST[i].t>=1){res.trash=(res.trash||0)+1;R.cr-=CST[i].t;out.push([u,'trash'])}else res['seen'+k.t]=(res['seen'+k.t]||0)+1}r.st='done';r.res=out;corpProc(C,r);R.run=null};
+  while(!win&&t<60){t++;HS.bot=0;botIncome(C);C.cl=3;if(!C.stack.length){win='r:deck';break}C.hand.push(C.stack.shift());let guard=0;while(C.cl>0&&guard++<20)botCorpStep(C);botScore(C);botDiscard(C,5);if(C.sc>=7){win='c:score';break}
+   HS.bot=1;botIncome(R);R.cl=4;const st={runs:0};guard=0;while(R.cl>0&&guard++<20&&!win){const x=botRunnerStep(R,st);if(x==='run')run()}if(win)break;botDiscard(R,Math.max(0,5-R.bd));if(5-R.bd<0)win='c:brain';if(R.sc>=7)win='r:score'}
+  res.rcr+=R.cr;res.rig+=R.rig.length;res.cice+=C.servers.reduce((a,x)=>a+x.ice.length,0);res.ccr+=C.cr;if(!win){res.draw++}else{res[win[0]]++;res.why[win]=(res.why[win]||0)+1}res.turns+=t}
+ HS=saveHS;for(const k of['turns','runs','succ','stop','rcr','rig','cice','ccr'])res[k]=+(res[k]/n).toFixed(1);return res};
 
 function actBar(){const c=S.side==='c';return `<div class="actbar"><button data-act="draw">Τράβηξε (1 click)</button><button data-act="cash">+1 credit (1 click)</button>${c?'<button data-act="purge">Purge (3 clicks)</button><button data-act="trres">Πέτα resource (1 click, 2 credits)</button>':'<button data-act="run">Run (1 click)</button><button data-act="untag">Βγάλε tag (1 click, 2 credits)</button>'}<button data-act="endt">Τέλος γύρου${MODE==='hs'&&HS?' → '+esc(HS.bot!=null?HS.names[HS.bot]:HS.names[1-HS.active]):''}</button><button class="undo" data-act="undo"${UNDO.length?'':' disabled'}>↶ Πάρε πίσω</button><button data-act="logs">Ιστορικό</button><button data-act="more">Περισσότερα</button></div>`}
 function renderTable(){
