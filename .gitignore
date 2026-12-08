@@ -8,3 +8,6 @@
 images/
 !icons/
 !icons/*.png
+desktop/www/
+desktop/*.exe
+desktop/*.syso
