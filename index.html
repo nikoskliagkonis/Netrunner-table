@@ -104,10 +104,11 @@ body.dragice .zone:not(.ices):not(.newice):not(.handbar){opacity:.4}.pm .ices{al
 .pm .playov{display:none;z-index:6;align-items:center;justify-content:center;border:3px dashed var(--gold);border-radius:14px;background:rgba(240,194,75,.16);font:700 22px 'Chakra Petch',sans-serif;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.6);min-height:0;margin:4px}
 body.dragplay .pm .playov{display:flex}body.dragplay .pm .playov.zone{transform:none}body.dragplay .pm .playov.hot{background:rgba(240,194,75,.4)}
 .sc0{font:700 42px 'Chakra Petch',sans-serif;color:rgba(255,255,255,.85);line-height:1;padding:10px 0}
+.pm .hx{width:60px;height:68px;font-size:28px}.crbt{display:flex;gap:10px;justify-content:center;margin-top:4px}.crbt button{min-height:36px;width:46px;padding:0;font-size:20px}
 .pm .side{display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:150px}
 .pm .scb{flex-direction:column;flex-wrap:nowrap}
 .ctrk{display:flex;flex-direction:column;align-items:center;gap:6px}.ctt{border:2px solid rgba(255,255,255,.55);border-radius:999px;padding:2px 12px;font:600 11px "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase}
-.hxs{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:160px}
+.hxs{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:330px}
 .hx{width:34px;height:38px;min-height:0;padding:0;border:0;display:flex;align-items:center;justify-content:center;font:700 15px "Chakra Petch",sans-serif;color:var(--ink);background:rgba(255,255,255,.55);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);position:relative}
 .hx::before{content:'';position:absolute;inset:2px;background:#0d1114;clip-path:inherit;z-index:-1}.hx{isolation:isolate}
 .hx.on{background:var(--gold);color:#1a1400}.hx.on::before{background:var(--gold)}
@@ -4667,7 +4668,7 @@ const CONS=new Set('01006 01024 01041 02002 02048 02064 03036 04042 04085 05037 
 const BL=t=>`<span class="bl">${t}</span>`;
 function hexes(n,cur,own){let h='';for(let k=0;k<=n;k++)h+=`<${own?'button':'span'} class="hx${k===cur?' on':''}"${own?` data-act="setv" data-k="cl" data-v="${k}" aria-label="Clicks ${k}"`:''}>${k}</${own?'button':'span'}>`;return `<div class="ctrk"><div class="ctt">Click tracker</div><div class="hxs">${h}</div></div>`}
 const sub2=(own,k,l,v)=>`<div class="sub2"><span>${l}</span>${own?`<button data-act="inc" data-k="${k}" data-v="-1" aria-label="${l} −1">−</button>`:''}<b>${N(v)}</b>${own?`<button data-act="inc" data-k="${k}" data-v="1" aria-label="${l} +1">+</button>`:''}</div>`;
-function credBox(own,cr,sub,st){return `<div class="box crb"${st}>${BL('Credits')}<div class="crv">${own?`<button data-act="inc" data-k="cr" data-v="-1" aria-label="Credits −1">−</button>`:''}<b>${N(cr)}</b>${own?`<button data-act="inc" data-k="cr" data-v="1" aria-label="Credits +1">+</button>`:''}</div>${sub||''}</div>`}
+function credBox(own,cr,sub,st){return `<div class="box crb"${st}>${BL('Credits')}<div class="crv"><b>${N(cr)}</b></div>${own?`<div class="crbt"><button data-act="inc" data-k="cr" data-v="-1" aria-label="Credits −1">−</button><button data-act="inc" data-k="cr" data-v="1" aria-label="Credits +1">+</button></div>`:''}${sub||''}</div>`}
 function trk(k,lab,cur,own){let h='';for(let v=0;v<=8;v++)h+=`<${own?'button':'span'} class="ci${v===cur?' on':''}"${own?` data-act="setv" data-k="${k}" data-v="${v}"`:''}>${v}</${own?'button':'span'}>`;return `<div class="trk"><span class="tl2">${lab}</span>${h}</div>`}
 const helpB=s=>`<button class="helpb" data-act="help" data-s="${s}">Help</button>`;
 const playBox=(own,lp)=>`<div class="box playz${own?' zone':''}"${own?' data-drop="play"':''}>${BL('Play')}${lp!=null&&CI(lp)>=0?`<span data-act="peek" data-i="${CI(lp)}">${face(CI(lp))}</span>`:`<span class="pzt">${own?'Παίξε εδώ event / operation':'—'}</span>`}</div>`;
@@ -4678,15 +4679,15 @@ function corpMat(o){const rem=o.sv.filter(s=>s.j>2),R=rem.length,rI=o.flip?2:1,r
  rem.forEach((s,k)=>{h+=ic(s,1+k)+`<div class="rcol${RUNH&&RUNH.j===s.j?' tgt':''}"${P(rR,1+k)}><span class="sn">${esc(s.n)}${o.own&&!s.iceN&&!s.rootN?` <button data-act="rmsrv" data-k="${s.j}" class="rmb">×</button>`:''}</span><div class="roots${o.own?' zone':''}"${o.own?` data-drop="root:${s.j}"`:''}>${s.root}</div></div>`});
  h+=o.own?`<div class="newsrv zone newice" data-drop="newice"${P(rI,R+1)}>+ ice σε νέο remote</div><div class="newsrv zone" data-drop="new"${P(rR,R+1)}>Σύρε εδώ για νέο remote</div>`:`<div${P(rR,R+1)}></div>`;
  ['Headquarters','R&amp;D','Archives'].forEach((n,k)=>{const s=o.sv.find(x=>x.j===k)||{j:k,ice:'',root:''};const cc=R+2+k;h+=ic(s,cc)+`<div class="box cen${o.own?' zone':''}${RUNH&&RUNH.j===k?' tgt':''}"${o.own?` data-drop="root:${k}"`:''}${P(rR,cc)}>${BL(n)}${o.cen[k]}${s.root}<span class="rootl">▼ root ▼</span></div>`});
- h+=`<div class="side cside" style="grid-row:1/3;grid-column:${side}">${o.name?`<div class="pname">${esc(o.name)}</div>`:''}<div class="cs2"><div class="box scb${o.own?' zone':''}"${o.own?' data-drop="score" data-act="list" data-v="scored"':' data-act="olist" data-v="scd"'}>${BL('Score area')}${o.score}</div>${credBox(o.own,o.cr,o.sub,'')}</div>${hexes(3,o.cl,o.own)}${helpB('c')}</div>`;
+ h+=`<div class="side cside" style="grid-row:1/3;grid-column:${side}">${o.name?`<div class="pname">${esc(o.name)}</div>`:''}${hexes(3,o.cl,o.own)}<div class="cs2"><div class="box scb${o.own?' zone':''}"${o.own?' data-drop="score" data-act="list" data-v="scored"':' data-act="olist" data-v="scd"'}>${BL('Score area')}${o.score}</div>${credBox(o.own,o.cr,o.sub,'')}</div>${helpB('c')}</div>`;
  if(o.own)h+=`<div class="playz zone playov" data-drop="play"${P(rI,1,R+5)}>▶ Άφησε εδώ για να παίξεις το operation</div>`;
  return `<div class="pm corp" style="grid-template-columns:repeat(${R+4},auto) minmax(0,1fr) auto">${h}</div>`}
 /* o: own, flip, id, con, prog, hw, res, heap, stack, score, cl, cr, mu, lk, sub */
 function runMat(o){const r=x=>o.flip?5-x:x,P=(x,c,c2)=>` style="grid-row:${r(x)};grid-column:${c}${c2?'/'+c2:''}"`,Z=(d,on)=>o.own&&on!==false?` zone" data-drop="${d}`:'';
  return `<div class="pm run">
  <div class="rigt"${P(1,2,5)}><b>RIG</b>${trk('mu','MU',o.mu,o.own)}${trk('lk','Link',o.lk,o.own)}</div>
- <div class="side"${P(2,1)}>${o.name?`<div class="pname">${esc(o.name)}</div>`:''}<div class="box scb${o.own?' zone':''}"${o.own?' data-drop="score" data-act="list" data-v="scored"':' data-act="olist" data-v="scd"'}>${BL('Score area')}${o.score}</div></div>
- <div class="side"${P(3,1)}>${hexes(4,o.cl,o.own)}${helpB('r')}</div>${o.own?`<div class="playz zone playov" data-drop="play" style="grid-row:2/4;grid-column:2/5">▶ Άφησε εδώ για να παίξεις το event</div>`:''}
+ <div class="side"${P(2,1)}>${o.name?`<div class="pname">${esc(o.name)}</div>`:''}${hexes(4,o.cl,o.own)}<div class="box scb${o.own?' zone':''}"${o.own?' data-drop="score" data-act="list" data-v="scored"':' data-act="olist" data-v="scd"'}>${BL('Score area')}${o.score}</div></div>
+ <div class="side"${P(3,1)}>${helpB('r')}</div>${o.own?`<div class="playz zone playov" data-drop="play" style="grid-row:2/4;grid-column:2/5">▶ Άφησε εδώ για να παίξεις το event</div>`:''}
  ${credBox(o.own,o.cr,o.sub,P(4,1))}
  <div class="box${o.own?' zone':''}"${P(2,2)}>${BL('Runner ID')}${o.id}</div>
  <div class="box${Z('rig')}"${P(2,3,5)}>${BL('Programs')}${o.prog}</div>
