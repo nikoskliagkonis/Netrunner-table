@@ -103,6 +103,7 @@ body.dragice .zone:not(.ices):not(.newice):not(.handbar){opacity:.4}.pm .ices{al
 .pm .cside .cs2{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:stretch}.pm .cside .ctrk{align-self:center}.pm .cside{min-width:280px}
 .pm .playov{display:none;z-index:6;align-items:center;justify-content:center;border:3px dashed var(--gold);border-radius:14px;background:rgba(240,194,75,.16);font:700 22px 'Chakra Petch',sans-serif;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.6);min-height:0;margin:4px}
 body.dragplay .pm .playov{display:flex}body.dragplay .pm .playov.zone{transform:none}body.dragplay .pm .playov.hot{background:rgba(240,194,75,.4)}
+.sc0{font:700 42px 'Chakra Petch',sans-serif;color:rgba(255,255,255,.85);line-height:1;padding:10px 0}
 .pm .side{display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:150px}
 .pm .scb{flex-direction:column;flex-wrap:nowrap}
 .ctrk{display:flex;flex-direction:column;align-items:center;gap:6px}.ctt{border:2px solid rgba(255,255,255,.55);border-radius:999px;padding:2px 12px;font:600 11px "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase}
@@ -4699,7 +4700,7 @@ function myArea(){const c=S.side==='c';const top=S.disc[S.disc.length-1];
  const cd=(x,isIce)=>face(x.i,{u:x.u,ice:isIce,down:c&&!x.r,own:1,a:x.a,c:x.c,rev:x.v,rc:x.rc,str:isIce&&x.r?iceStr(x,nm(S.idn)):null});
  const back=t=>`<div class="card down"><div class="back">${t}</div></div>`;
  const disc=(top?face(top.i,{down:c&&!top.f,own:1}):back('—'))+cnt(S.disc.length);
- const score=(S.scored.length?face(S.scored[S.scored.length-1].i,{ag:S.scored.reduce((a,c)=>a+(c.ag||0),0)}):back('0'))+sub2(1,'sc','pts',S.sc);
+ const score=S.scored.length?face(S.scored[S.scored.length-1].i,{ag:S.scored.reduce((a,c)=>a+(c.ag||0),0)})+sub2(1,'sc','pts',S.sc):`<span class="sc0">${N(S.sc)}</span>`+sub2(1,'sc','pts',S.sc).replace(/<b>[^<]*<\/b>/,'');
  if(c){const cen=[`<span class="pile" data-act="hq">${face(S.idn,{rc:S.idrc})}${cnt(S.hand.length,'HQ')}</span>`,`<span class="pile" data-act="rdm">${face(-1,{side:'c'})}${cnt(S.stack.length)}</span>`,`<span class="pile" data-act="list" data-v="disc">${disc}</span>`];
   const sv=S.servers.map((s,j)=>({j,n:s.n,iceN:s.ice.length,rootN:s.root.length,ice:s.ice.map((x,k)=>RUNH&&RUNH.j===j&&RUNH.pos===k?`<span class="apr">${cd(x,1)}</span>`:cd(x,1)).reverse().join(''),root:s.root.map(x=>cd(x,0)).join('')}));
   return `<div class="area mine">${corpMat({own:1,lp:S.lastp,name:nick||'Εσύ',sv,cen,score,cl:S.cl,cr:S.cr,sub:sub2(1,'bp','Bad pub.',S.bp)})}</div>`}
@@ -4711,7 +4712,7 @@ function oppArea(){if(!opp)return `<div class="area opp"><div class="empty" styl
  const pk=i=>`<span data-act="peek" data-i="${i}">`;
  const back=t=>`<div class="card down"><div class="back">${t}</div></div>`;
  const dsc=(disc.length?pk(CI(disc[disc.length-1]))+face(CI(disc[disc.length-1]))+'</span>':face(-1,{side:g.side}))+cnt(N(g.dn));
- const score=(scd.length?face(CI(scd[0])):back('0'))+cnt(N(g.sc),'')+`<span class="pc">pts</span>`;
+ const score=scd.length?face(CI(scd[0]))+cnt(N(g.sc),'')+`<span class="pc">pts</span>`:`<span class="sc0">${N(g.sc)}</span><span class="pc">pts</span>`;
  if(c){const cd=(x,isIce)=>{const i=CI(x[0]);return pk(i)+face(i,{ice:isIce,a:x[1],c:x[2],rev:i>=0&&!x[3],side:'c',str:isIce&&x[3]&&i>=0?iceStr({i,a:N(x[1])},nm(CI(g.idn))):null})+'</span>'};
   const sv=L(g.sv).map((s,j)=>({j,n:String(s&&s[0]||'').slice(0,14),ice:L(s&&s[1]).map((x,k)=>RUNH&&RUNH.j===j&&RUNH.pos===k?`<span class="apr">${cd(x,1)}</span>`:cd(x,1)).reverse().join(''),root:L(s&&s[2]).map(x=>cd(x,0)).join('')}));
   const cen=[pk(id)+face(id,{rc:N(g.idrc)})+'</span>'+cnt(N(g.h),'HQ'),face(-1,{side:'c'})+cnt(N(g.d)),`<span class="pile" data-act="olist" data-v="disc">${dsc}</span>`];
