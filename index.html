@@ -86,15 +86,21 @@ body.dragging .zone.hot{border-color:var(--gold);background:rgba(240,194,75,.12)
 .pm{--cw:clamp(50px,min(6.4vw,8.6vh),104px);--ch:calc(var(--cw)*1.4);display:grid;gap:10px 8px;padding:6px 4px;flex:1 0 auto;align-items:stretch;width:100%}
 .pm .card{font-size:calc(var(--cw)*.11)}
 .pm .deco{border:2px solid rgba(255,255,255,.55);border-radius:14px;position:relative;pointer-events:none;min-height:40px}
-.pm .bl{position:absolute;left:4px;top:10px;writing-mode:vertical-rl;transform:rotate(180deg);font:600 11px "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.85);white-space:nowrap;pointer-events:none}
-.pm .box{position:relative;border:2px solid rgba(255,255,255,.55);border-radius:14px;padding:8px 8px 8px 24px;min-height:calc(var(--ch) + 20px);display:flex;flex-wrap:wrap;gap:6px;align-items:center;align-content:center;min-width:calc(var(--cw) + 34px)}
-.pm .ices,.pm .rcol,.pm .newsrv{margin:8px 2px;z-index:1}.pm .ices{align-self:center;justify-content:center}
+.pm .bl{position:absolute;left:10px;top:4px;writing-mode:horizontal-tb;transform:none;font:600 11px "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.85);white-space:nowrap;pointer-events:none}
+.pm .box{position:relative;border:2px solid rgba(255,255,255,.55);border-radius:14px;padding:22px 8px 8px 8px;min-height:calc(var(--ch) + 20px);display:flex;flex-wrap:wrap;gap:6px;align-items:center;align-content:center;min-width:calc(var(--cw) + 34px)}
+.pm .ices,.pm .rcol,.pm .newsrv{margin:24px 6px 8px;z-index:1}.pm .cen{min-width:calc(var(--cw) + 34px)}
+.pm .newice{align-self:center}
+body.dragice .mine .pm .ices.zone{outline:2px dashed var(--gold);outline-offset:2px;background:rgba(240,194,75,.10);border-radius:10px;min-width:calc(var(--ch) + 10px);min-height:calc(var(--cw) + 10px);position:relative}
+body.dragice .mine .pm .ices.zone::after{content:'+ ice';position:absolute;bottom:-18px;left:0;right:0;text-align:center;font:600 11px 'Chakra Petch',sans-serif;color:var(--gold)}
+body.dragice .mine .pm .newice{border:2px dashed var(--gold);color:var(--gold);background:rgba(240,194,75,.10)}
+body.dragice .zone:not(.ices):not(.newice):not(.handbar){opacity:.4}.pm .ices{align-self:center;justify-content:center}
 .pm .rcol{display:flex;flex-direction:column;align-items:center;gap:2px}.pm.corp .rcol .sn{font-size:11px}
 .opp .pm .rcol{flex-direction:column-reverse}
 .pm .rmb{min-height:22px;padding:0 6px}.pm .rdi{display:flex;align-items:stretch;gap:6px;z-index:1}.pm .rdi .newsrv{margin:8px 0}.pm .newsrv{min-width:calc(var(--cw) + 4px);max-width:calc(var(--cw) * 1.5);font-size:11px;padding:4px}.pm .side{min-width:0}.hx{width:30px;height:34px;font-size:14px}
 .pm .cen{flex-direction:column;flex-wrap:nowrap;padding-bottom:18px}.pm .rootl{position:absolute;bottom:2px;left:0;right:0;text-align:center;font:600 10px "Chakra Petch",sans-serif;letter-spacing:.12em;color:rgba(255,255,255,.7);text-transform:uppercase}
 .pm .pile{display:flex;flex-direction:column;align-items:center;gap:2px}
 .pm .pc{font:600 12px "Chakra Petch",sans-serif;color:var(--ink)}
+.pm .cside .cs2{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:stretch}.pm .cside .ctrk{align-self:center}.pm .cside{min-width:280px}
 .pm .side{display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:150px}
 .pm .scb{flex-direction:column;flex-wrap:nowrap}
 .ctrk{display:flex;flex-direction:column;align-items:center;gap:6px}.ctt{border:2px solid rgba(255,255,255,.55);border-radius:999px;padding:2px 12px;font:600 11px "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase}
@@ -4597,7 +4603,7 @@ function tapCard(u){const c=find(u);if(!c)return;const w=where(u),k=CARDS[c.i],c
   if(corp&&k.t==='A')it.push(act('Ο runner την έκλεψε',()=>{take(u);log('Ο runner έκλεψε: '+k.n+' ('+k.p+' π.)')}));
   it.push(show,act(corp?'Στα Archives':'Πέτα στο heap',()=>doDrop(u,'disc')),act('Πάνω στη στοίβα',()=>doDrop(u,'deck')))}
  else if(w==='srv'||w==='rig'){
-  if(corp){const rc=rezCost(S,c);it.push(act(c.r?'Derez':(k.t==='A'?'Rez':'Rez ('+rc+' credits)'),()=>{if(!c.r){if(AUTOCL&&k.t!=='A'){if(S.cr<rc){toast('Χρειάζεσαι '+rc+' credits, διαθέσιμα: '+S.cr+'.');return}S.cr-=rc}c.r=true;if(FX[c.i].l)c.c=FX[c.i].l;log('Rez: '+k.n)}else{c.r=false;log('Derez: '+k.n)}},'pri'),act('Advance +1 (1 click, 1 credit)',()=>{if(k.t==='C'&&idIs(S,'Weyland Consortium: Because')&&(S.idrc||0)>0&&S.cl>=1){S.cl--;S.idrc--;toast('Because We Built It: το credit της ταυτότητας')}else if(!spend(1,1))return;c.a=(c.a||0)+1;log('Advance σε κάρτα ('+c.a+')')}),act('Advance −1',()=>{c.a=Math.max(0,(c.a||0)-1)}));
+  if(corp){const rc=rezCost(S,c);it.push(act(c.r?'Derez':(k.t==='A'?'Rez':'Rez ('+rc+' credits)'),()=>{if(!c.r){if(AUTOCL&&k.t!=='A'){if(S.cr<rc){toast('Χρειάζεσαι '+rc+' credits, διαθέσιμα: '+S.cr+'.');return}S.cr-=rc}c.r=true;if(FX[c.i].l)c.c=FX[c.i].l;log('Rez: '+k.n)}else{c.r=false;log('Derez: '+k.n)}},'pri'),act('Advance +1 (1 click, 1 credit)',()=>{if(k.t==='C'&&idIs(S,'Weyland Consortium: Because')&&(S.idrc||0)>0&&S.cl>=1){S.cl--;S.idrc--;toast('Because We Built It: το credit της ταυτότητας')}else if(!spend(1,1))return;c.a=(c.a||0)+1;log('Advance σε κάρτα ('+c.a+')');setTimeout(()=>{autoScore(c)},50)}),act('Advance −1',()=>{c.a=Math.max(0,(c.a||0)-1)}));
    if(k.t==='A')it.push(act('Σκόρα την',()=>doDrop(u,'score'),'pri'),act('Ο runner την έκλεψε',()=>{take(u);log('Ο runner έκλεψε: '+k.n+' ('+k.p+' π.)')}));
    it.push(act(c.v?'Κρύψε από τον αντίπαλο':'Δείξε στον αντίπαλο',()=>{c.v=!c.v;if(c.v)log('Δείχνει: '+k.n)}))}
   if(FX[c.i].c&&(!corp||c.r))for(const l of FX[c.i].c)it.push(act('⚡ '+fxText(l)+' (1 click)',()=>{if(k.n==='Kati Jones'&&c.kt===S.tn){toast('Kati Jones: μόνο μία φορά τον γύρο.');return}if(spend(1)){if(k.n==='Kati Jones')c.kt=S.tn;runFx(l,c)}},'pri'));
@@ -4663,15 +4669,14 @@ function trk(k,lab,cur,own){let h='';for(let v=0;v<=8;v++)h+=`<${own?'button':'s
 const helpB=s=>`<button class="helpb" data-act="help" data-s="${s}">Help</button>`;
 const playBox=(own,lp)=>`<div class="box playz${own?' zone':''}"${own?' data-drop="play"':''}>${BL('Play')}${lp!=null&&CI(lp)>=0?`<span data-act="peek" data-i="${CI(lp)}">${face(CI(lp))}</span>`:`<span class="pzt">${own?'Παίξε εδώ event / operation':'—'}</span>`}</div>`;
 /* o: own, flip, sv:[{j,n,ice,root}], cen:[hq,rd,ar] extra html, score, cl, cr, sub, rm(j) */
-function corpMat(o){const rem=o.sv.filter(s=>s.j>2),R=rem.length,rI=o.flip?2:1,rR=o.flip?1:2,side=R+8,P=(r,c,c2)=>` style="grid-row:${r};grid-column:${c}${c2?'/'+c2:''}"`;
+function corpMat(o){const rem=o.sv.filter(s=>s.j>2),R=rem.length,rI=o.flip?2:1,rR=o.flip?1:2,side=R+6,P=(r,c,c2)=>` style="grid-row:${r};grid-column:${c}${c2?'/'+c2:''}"`;
  const ic=(s,c)=>`<div class="ices${o.own?' zone':''}${RUNH&&RUNH.j===s.j?' tgt':''}"${o.own?` data-drop="ice:${s.j}"`:''}${P(rI,c)}>${s.ice}</div>`;
- let h=`<div class="deco"${P(rI,1,side)}>${BL('Ice')}</div><div class="deco"${P(rR,1,R+3)}>${BL('Remote servers')}</div>`;
- rem.forEach((s,k)=>{h+=ic(s,2+k)+`<div class="rcol${RUNH&&RUNH.j===s.j?' tgt':''}"${P(rR,2+k)}><span class="sn">${esc(s.n)}${o.own&&!s.iceN&&!s.rootN?` <button data-act="rmsrv" data-k="${s.j}" class="rmb">×</button>`:''}</span><div class="roots${o.own?' zone':''}"${o.own?` data-drop="root:${s.j}"`:''}>${s.root}</div></div>`});
- h+=o.own?`<div class="newsrv zone" data-drop="new"${P(rR,R+2)}>Σύρε εδώ για νέο remote</div>`:`<div${P(rR,R+2)}></div>`;
- ['Headquarters','R&amp;D','Archives'].forEach((n,k)=>{const s=o.sv.find(x=>x.j===k)||{j:k,ice:'',root:''};const cc=R+3+(k===2?3:k);h+=ic(s,cc)+(k===1&&o.own?`<div class="newsrv zone" data-drop="newice"${P(rI,cc+1)}>Σύρε εδώ ice για νέο remote</div>`:'')+`<div class="box cen${o.own?' zone':''}${RUNH&&RUNH.j===k?' tgt':''}"${o.own?` data-drop="root:${k}"`:''}${P(rR,cc,k===1?cc+2:0)}>${BL(n)}${o.cen[k]}${s.root}<span class="rootl">▼ root ▼</span></div>`});
- h+=`<div class="side"${P(rI,side)}>${o.name?`<div class="pname">${esc(o.name)}</div>`:''}<div class="box scb${o.own?' zone':''}"${o.own?' data-drop="score" data-act="list" data-v="scored"':' data-act="olist" data-v="scd"'}>${BL('Score area')}${o.score}</div>${hexes(3,o.cl,o.own)}${helpB('c')}${playBox(o.own,o.lp)}</div>`;
- h+=credBox(o.own,o.cr,o.sub,P(rR,side));
- return `<div class="pm corp" style="grid-template-columns:22px repeat(${R+5},auto) minmax(0,1fr) auto">${h}</div>`}
+ let h=`<div class="deco"${P(rI,1,side)}>${BL('Ice')}</div><div class="deco"${P(rR,1,R+2)}>${BL('Remote servers')}</div>`;
+ rem.forEach((s,k)=>{h+=ic(s,1+k)+`<div class="rcol${RUNH&&RUNH.j===s.j?' tgt':''}"${P(rR,1+k)}><span class="sn">${esc(s.n)}${o.own&&!s.iceN&&!s.rootN?` <button data-act="rmsrv" data-k="${s.j}" class="rmb">×</button>`:''}</span><div class="roots${o.own?' zone':''}"${o.own?` data-drop="root:${s.j}"`:''}>${s.root}</div></div>`});
+ h+=o.own?`<div class="newsrv zone newice" data-drop="newice"${P(rI,R+1)}>+ ice σε νέο remote</div><div class="newsrv zone" data-drop="new"${P(rR,R+1)}>Σύρε εδώ για νέο remote</div>`:`<div${P(rR,R+1)}></div>`;
+ ['Headquarters','R&amp;D','Archives'].forEach((n,k)=>{const s=o.sv.find(x=>x.j===k)||{j:k,ice:'',root:''};const cc=R+2+k;h+=ic(s,cc)+`<div class="box cen${o.own?' zone':''}${RUNH&&RUNH.j===k?' tgt':''}"${o.own?` data-drop="root:${k}"`:''}${P(rR,cc)}>${BL(n)}${o.cen[k]}${s.root}<span class="rootl">▼ root ▼</span></div>`});
+ h+=`<div class="side cside" style="grid-row:1/3;grid-column:${side}">${o.name?`<div class="pname">${esc(o.name)}</div>`:''}<div class="cs2"><div class="box scb${o.own?' zone':''}"${o.own?' data-drop="score" data-act="list" data-v="scored"':' data-act="olist" data-v="scd"'}>${BL('Score area')}${o.score}</div>${credBox(o.own,o.cr,o.sub,'')}</div><div class="cs2">${hexes(3,o.cl,o.own)}${playBox(o.own,o.lp)}</div>${helpB('c')}</div>`;
+ return `<div class="pm corp" style="grid-template-columns:repeat(${R+4},auto) minmax(0,1fr) auto">${h}</div>`}
 /* o: own, flip, id, con, prog, hw, res, heap, stack, score, cl, cr, mu, lk, sub */
 function runMat(o){const r=x=>o.flip?5-x:x,P=(x,c,c2)=>` style="grid-row:${r(x)};grid-column:${c}${c2?'/'+c2:''}"`,Z=(d,on)=>o.own&&on!==false?` zone" data-drop="${d}`:'';
  return `<div class="pm run">
@@ -8957,6 +8962,7 @@ function moreCardActs(){if(!S)return[];const L=[];
   if(n==='Project Vitruvius')L.push(['⚡ Project Vitruvius: φέρε κάρτα από τα Archives ('+c.ag+')',()=>{sheet('Από τα Archives στο HQ',S.disc.map(d=>[nm(d.i)+(d.f?'':' (κλειστή)'),()=>{const q=S.disc.indexOf(d);if(q<0)return;S.disc.splice(q,1);reset(d);S.hand.push(d);c.ag--;log('Project Vitruvius: '+nm(d.i)+' στο HQ');close();changed()}]))},'pri']);
   if(n==='Project Atlas')L.push(['⚡ Project Atlas: ψάξε κάρτα στο R&D ('+c.ag+')',()=>{sheet('Από το R&D στο HQ',[...S.stack].sort((x,y)=>nm(x.i).localeCompare(nm(y.i))).map(d=>[nm(d.i),()=>{const q=S.stack.indexOf(d);if(q<0)return;S.stack.splice(q,1);S.hand.push(d);shuffle(S.stack);c.ag--;log('Project Atlas: μια κάρτα στο HQ');close();changed()}]))},'pri'])}
  return L}
+function autoScore(c){if(!S||S.side!=='c'||!c||CARDS[c.i].t!=='A')return false;if((c.a||0)<(CST[c.i].a||99))return false;if(okObj(opp&&opp.run)&&opp.run.st!=='done')return false;toast('Έφτασαν τα advance: σκοράρεις '+nm(c.i)+'!');doDrop(c.u,'score');return true}
 function runEndFx(){const r=S.run;if(!r)return;if(r.stim){const left=Math.max(0,S.cr-(r.crb||0));if(left){S.cr-=Math.min(left,9);log('Stimhack: χάνεις τα credits που περίσσεψαν')}applyFx(S,'brain',1);toast('Stimhack: 1 brain damage')}}
 function runEventPlay(name){const g=corpOpp();if(!g)return false;
  if(name==='Account Siphon'){runBegin(0,{ev:'Account Siphon'});return true}
@@ -11191,11 +11197,11 @@ let drag=null;
 function zoneAt(x,y){const t=document.elementFromPoint(x,y);return t&&t.closest('[data-drop]')}
 document.addEventListener('pointerdown',e=>{if(e.button>0)return;if(e.pointerType!=='mouse'&&advU&&!e.target.closest('#advpop')&&!e.target.closest(`.mine .card[data-u="${CSS.escape(advU)}"]`)){advU=null;advPlace()}const el=e.target.closest('.mine .card[data-u]');if(!el)return;drag={el,u:el.dataset.u,x:e.clientX,y:e.clientY,on:false,z:null,pt:e.pointerType}});
 document.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
- if(!drag.on){if(dx*dx+dy*dy<64)return;drag.on=true;const r=drag.el.getBoundingClientRect();drag.ox=drag.x-r.left;drag.oy=drag.y-r.top;const g=drag.el.cloneNode(true);g.classList.add('ghost');g.style.width=r.width+'px';g.style.height=r.height+'px';g.style.rotate='0deg';g.style.translate='0 0';g.style.margin='0';document.body.appendChild(g);drag.g=g;advU=null;advPlace();drag.el.classList.add('lifted');document.body.classList.add('dragging');{const c=find(drag.u);if(c&&/[OE]/.test(CARDS[c.i].t)&&drag.el.closest('.handbar'))document.body.classList.add('dragplay')}}
+ if(!drag.on){if(dx*dx+dy*dy<64)return;drag.on=true;const r=drag.el.getBoundingClientRect();drag.ox=drag.x-r.left;drag.oy=drag.y-r.top;const g=drag.el.cloneNode(true);g.classList.add('ghost');g.style.width=r.width+'px';g.style.height=r.height+'px';g.style.rotate='0deg';g.style.translate='0 0';g.style.margin='0';document.body.appendChild(g);drag.g=g;advU=null;advPlace();drag.el.classList.add('lifted');document.body.classList.add('dragging');{const c=find(drag.u);if(c&&/[OE]/.test(CARDS[c.i].t)&&drag.el.closest('.handbar'))document.body.classList.add('dragplay');if(c&&CARDS[c.i].t==='C')document.body.classList.add('dragice')}}
  drag.g.style.transform=`translate(${e.clientX-drag.ox}px,${e.clientY-drag.oy}px) rotate(3deg)`;if(e.clientY<70)scrollBy(0,-14);else if(e.clientY>innerHeight-70)scrollBy(0,14);
  const z=zoneAt(e.clientX,e.clientY);if(z!==drag.z){if(drag.z)drag.z.classList.remove('hot');if(z)z.classList.add('hot');drag.z=z}e.preventDefault()},{passive:false});
 function endDrag(cancel){if(!drag)return;const d=drag;drag=null;
- if(d.on){d.g.remove();d.el.classList.remove('lifted');document.body.classList.remove('dragging','dragplay');if(d.z)d.z.classList.remove('hot');if(!cancel&&d.z)doDrop(d.u,d.z.dataset.drop);suppress=true;setTimeout(()=>{suppress=false},0)}
+ if(d.on){d.g.remove();d.el.classList.remove('lifted');document.body.classList.remove('dragging','dragplay','dragice');if(d.z)d.z.classList.remove('hot');if(!cancel&&d.z)doDrop(d.u,d.z.dataset.drop);suppress=true;setTimeout(()=>{suppress=false},0)}
  else if(!cancel){suppress=true;setTimeout(()=>{suppress=false},0);if(d.pt!=='mouse'&&advU!==d.u&&(remoteOf(d.el)>=0||tokOf(d.el))){advU=d.u;advPlace();return}if(advU===d.u){advU=null;advPlace()}tapCard(d.u)}}
 let suppress=false;
 document.addEventListener('pointerup',()=>endDrag(false));document.addEventListener('pointercancel',()=>endDrag(true));
@@ -11344,7 +11350,7 @@ document.addEventListener('click',e=>{if(suppress)return;const b=e.target.closes
  else if(a==='solo'){const dk=getDeck(gdeck);if(G){const g=G;G=null;opp=null;oppL=null;g.leave().catch(()=>{})}MODE='solo';ls.set('mode','solo');S=mkState(dk);opp=null;changed();startTurn();tab('table')}
  else if(a==='advmenu'&&advU){const u=advU;advU=null;advPlace();tapCard(u)}
  else if(a==='tokc'&&advU&&S){const c=find(advU);if(c){const k=TOKK[c.i];c.c=Math.max(0,(c.c||0)+ +b.dataset.v);log(TOKN[k]+' σε '+CARDS[c.i].n+': '+c.c);changed();advPlace()}}
- else if(a==='adv'&&advU&&S){const c=find(advU);if(c){if(+b.dataset.v>0&&!spend(1,1))return;c.a=Math.max(0,(c.a||0)+ +b.dataset.v);log('Advance σε κάρτα ('+c.a+')');changed();advPlace()}}
+ else if(a==='adv'&&advU&&S){const c=find(advU);if(c){if(+b.dataset.v>0&&!spend(1,1))return;c.a=Math.max(0,(c.a||0)+ +b.dataset.v);log('Advance σε κάρτα ('+c.a+')');changed();if(+b.dataset.v>0&&autoScore(c)){advU=null}advPlace()}}
  else if(a==='install'&&instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;$('installb').hidden=true})}
  else if(a==='hsnew'){const go=()=>{close();if(MODE!=='hs'){MODE='hs';ls.set('mode','hs');if(G){const g=G;G=null;g.leave().catch(()=>{})}}hsNew();tab('table')};if(HS)sheet('Νέα παρτίδα για δύο;',[['Ναι, ξεκίνα',go,'pri']]);else go()}
  else if(a==='pass'&&HS){HS.active=1-HS.active;ls.set('hs',HS);hsSync();cover();renderTable()}
@@ -11554,7 +11560,7 @@ const EN=[
 ["Έτοιμος με αυτό το deck","Ready with this deck"],
 ["Μια κάρτα πίσω στο χέρι","A card back to hand"],
 ["Συνδέομαι στο τραπέζι «","Connecting to table “"],
-["Σύρε εδώ ice για νέο remote","Drag ice here for a new remote"],
+["Σύρε εδώ ice για νέο remote","Drag ice here for a new remote"],["+ ice σε νέο remote","+ ice on a new remote"],
 ["Σύρε εδώ για νέο remote","Drag here for a new remote"],
 ["Το influence ξεπερνά το","Influence is over"],
 ["κάρτα της άλλης πλευράς","card from the other side"],
@@ -11744,7 +11750,7 @@ const EN=[
 ["Τελείωσαν τα clicks σου για αυτόν τον γύρο.","You've used all your clicks this turn."],
 ["Δεν υπάρχει κίνηση για να πάρεις πίσω.","There's no move to take back."],
 [" σε "," on "],["Επιλογές","Options"],
-["Δεν φτάνει η μνήμη (MU): χρειάζεται","Not enough memory (MU): needs"],["ελεύθερη","free"],["Kate: −1 credit στην εγκατάσταση","Kate: −1 credit on this install"],
+["Δεν φτάνει η μνήμη (MU): χρειάζεται","Not enough memory (MU): needs"],["ελεύθερη","free"],["Έφτασαν τα advance: σκοράρεις","Enough advancements: you score"],["Kate: −1 credit στην εγκατάσταση","Kate: −1 credit on this install"],
 ["Engineering the Future: +1 credit","Engineering the Future: +1 credit"],["Building a Better World: +1 credit","Building a Better World: +1 credit"],["Gabriel Santiago: +2 credits","Gabriel Santiago: +2 credits"],
 ["Datasucker: +1 virus counter","Datasucker: +1 virus counter"],["Replicating Perfection: πρώτα run σε HQ, R&D ή Archives.","Replicating Perfection: run HQ, R&D or Archives first."],
 ["Μπήκε virus program. Η Corp πετάει την πάνω κάρτα του R&amp;D στα Archives.","A virus program was installed. The Corp trashes the top card of R&amp;D."],["Πέτα την πάνω κάρτα του R&D","Trash the top card of R&D"],["Όχι τώρα","Not now"],
