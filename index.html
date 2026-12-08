@@ -4673,12 +4673,12 @@ const playBox=(own,lp)=>`<div class="box playz${own?' zone':''}"${own?' data-dro
 /* o: own, flip, sv:[{j,n,ice,root}], cen:[hq,rd,ar] extra html, score, cl, cr, sub, rm(j) */
 function corpMat(o){const rem=o.sv.filter(s=>s.j>2),R=rem.length,rI=o.flip?2:1,rR=o.flip?1:2,side=R+6,P=(r,c,c2)=>` style="grid-row:${r};grid-column:${c}${c2?'/'+c2:''}"`;
  const ic=(s,c)=>`<div class="ices${o.own?' zone':''}${RUNH&&RUNH.j===s.j?' tgt':''}"${o.own?` data-drop="ice:${s.j}"`:''}${P(rI,c)}>${s.ice}</div>`;
- let h=`<div class="deco"${P(rI,1,side)}>${BL('Ice')}</div><div class="deco"${P(rR,1,R+2)}>${BL('Remote servers')}</div>`;
+ let h=`<div class="deco"${P(rI,1,R+5)}>${BL('Ice')}</div><div class="deco"${P(rR,1,R+2)}>${BL('Remote servers')}</div>`;
  rem.forEach((s,k)=>{h+=ic(s,1+k)+`<div class="rcol${RUNH&&RUNH.j===s.j?' tgt':''}"${P(rR,1+k)}><span class="sn">${esc(s.n)}${o.own&&!s.iceN&&!s.rootN?` <button data-act="rmsrv" data-k="${s.j}" class="rmb">×</button>`:''}</span><div class="roots${o.own?' zone':''}"${o.own?` data-drop="root:${s.j}"`:''}>${s.root}</div></div>`});
  h+=o.own?`<div class="newsrv zone newice" data-drop="newice"${P(rI,R+1)}>+ ice σε νέο remote</div><div class="newsrv zone" data-drop="new"${P(rR,R+1)}>Σύρε εδώ για νέο remote</div>`:`<div${P(rR,R+1)}></div>`;
  ['Headquarters','R&amp;D','Archives'].forEach((n,k)=>{const s=o.sv.find(x=>x.j===k)||{j:k,ice:'',root:''};const cc=R+2+k;h+=ic(s,cc)+`<div class="box cen${o.own?' zone':''}${RUNH&&RUNH.j===k?' tgt':''}"${o.own?` data-drop="root:${k}"`:''}${P(rR,cc)}>${BL(n)}${o.cen[k]}${s.root}<span class="rootl">▼ root ▼</span></div>`});
  h+=`<div class="side cside" style="grid-row:1/3;grid-column:${side}">${o.name?`<div class="pname">${esc(o.name)}</div>`:''}<div class="cs2"><div class="box scb${o.own?' zone':''}"${o.own?' data-drop="score" data-act="list" data-v="scored"':' data-act="olist" data-v="scd"'}>${BL('Score area')}${o.score}</div>${credBox(o.own,o.cr,o.sub,'')}</div>${hexes(3,o.cl,o.own)}${helpB('c')}</div>`;
- if(o.own)h+=`<div class="playz zone playov" data-drop="play"${P(rI,1,side)}>▶ Άφησε εδώ για να παίξεις το operation</div>`;
+ if(o.own)h+=`<div class="playz zone playov" data-drop="play"${P(rI,1,R+5)}>▶ Άφησε εδώ για να παίξεις το operation</div>`;
  return `<div class="pm corp" style="grid-template-columns:repeat(${R+4},auto) minmax(0,1fr) auto">${h}</div>`}
 /* o: own, flip, id, con, prog, hw, res, heap, stack, score, cl, cr, mu, lk, sub */
 function runMat(o){const r=x=>o.flip?5-x:x,P=(x,c,c2)=>` style="grid-row:${r(x)};grid-column:${c}${c2?'/'+c2:''}"`,Z=(d,on)=>o.own&&on!==false?` zone" data-drop="${d}`:'';
