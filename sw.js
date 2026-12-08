@@ -1,6 +1,6 @@
 // Netrunner Τραπέζι: λειτουργία χωρίς ίντερνετ.
 // Η σελίδα φορτώνεται πρώτα από το δίκτυο (για να έρχονται οι ενημερώσεις) και αλλιώς από την cache.
-const CACHE = 'nrt-v7';
+const CACHE = 'nrt-v8';
 const CORE = ['./', 'index.html', 'jszip.min.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 

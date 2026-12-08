@@ -122,7 +122,14 @@ body.dragging .zone.hot{border-color:var(--gold);background:rgba(240,194,75,.12)
 .rsec{background:var(--mat2);border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin-bottom:12px;scroll-margin-top:64px;line-height:1.5}.rsec h3{margin:4px 0 6px;font-family:"Chakra Petch",sans-serif}.rsec ul,.rsec ol{padding-left:22px}.rules mark{background:var(--gold);color:#1a1400;border-radius:3px;padding:0 2px}
 @media(max-width:760px){.rgrid{grid-template-columns:1fr}.rtoc{position:static;max-height:none}}
 .playz{flex:1;max-width:520px;text-align:center;padding:8px;font-size:13px;color:var(--mut)}
-body:not(.dragging) .playz{display:none}body.dragging .actbar,body.dragging .matb{display:none}.playz{align-self:stretch;display:flex;align-items:center;justify-content:center}
+.playz{align-self:stretch;display:flex;align-items:center;justify-content:center;flex:0 1 240px;min-height:52px;border:2px dashed rgba(255,255,255,.35);border-radius:12px;gap:6px;transition:all .2s}
+.playz::before{content:'▶';font-size:16px;opacity:.7}
+body.dragging:not(.dragplay) .playz{opacity:.35}
+body.dragplay .playz{flex-basis:420px;min-height:96px;border:3px solid var(--gold);background:rgba(240,194,75,.18);color:#fff;font-size:16px;font-weight:600;box-shadow:0 0 0 4px rgba(240,194,75,.25),0 0 28px rgba(240,194,75,.55);animation:pz 1s ease-in-out infinite}
+body.dragplay .playz.hot{background:rgba(240,194,75,.38)}
+@keyframes pz{50%{box-shadow:0 0 0 7px rgba(240,194,75,.15),0 0 40px rgba(240,194,75,.8)}}
+body.dragplay .zone:not(.playz):not(.handbar){opacity:.45}
+.hand .card.playable{box-shadow:0 0 0 2px var(--gold)}
 .srv{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:calc(var(--ch) + 10px)}
 .opp .srv{flex-direction:column-reverse}
 .srv .sn{font:600 12px "Chakra Petch",sans-serif;color:var(--mut);white-space:nowrap}
@@ -4536,7 +4543,9 @@ const reset=c=>{c.r=false;c.a=0;c.c=0;c.v=false};
 /* ---------- clicks & undo ---------- */
 let UNDO=[],PREV=null,UOBJ=null,NOUNDO=false,AUTOCL=ls.get('autocl',true);
 function undoTrack(){if(!S){UOBJ=null;return}const cur=JSON.stringify(S);if(S!==UOBJ){UOBJ=S;UNDO=[];PREV=cur;return}if(!NOUNDO&&PREV&&PREV!==cur){UNDO.push(PREV);if(UNDO.length>40)UNDO.shift()}PREV=cur}
-let toastT=null;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;e.classList.remove('go');void e.offsetWidth;e.classList.add('go');clearTimeout(toastT);toastT=setTimeout(()=>{e.hidden=true},3200)}
+let toastT=null,TQ=[],TBUSY=false;const SPD=()=>({slow:1.8,normal:1,fast:.5})[ls.get('speed','slow')]||1.8;
+function toast(t){if(!t)return;if(TQ[TQ.length-1]===t)return;TQ.push(t);if(TQ.length>6)TQ.shift();if(!TBUSY)toastNext()}
+function toastNext(){const e=$('toast');const t=TQ.shift();if(t==null){TBUSY=false;e.hidden=true;return}TBUSY=true;e.textContent=t;e.hidden=false;e.classList.remove('go');void e.offsetWidth;e.classList.add('go');clearTimeout(toastT);toastT=setTimeout(toastNext,Math.round((TQ.length?1600:3000)*Math.max(1,SPD())))}
 function spend(n,cr){if(!S)return false;if(!AUTOCL){S.cr=Math.max(0,S.cr-(cr||0));return true}
  if(S.cl<n){toast(S.cl?`Χρειάζεσαι ${n} clicks, διαθέσιμα: ${S.cl}.`:'Δεν έχεις άλλα clicks. Πάτα «Τέλος γύρου».');return false}
  if(cr&&S.cr<cr){toast(`Χρειάζεσαι ${cr} credits, διαθέσιμα: ${S.cr}.`);return false}
@@ -8902,7 +8911,7 @@ let BOTBUSY=false,BOTWIN=false;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const botOn=()=>MODE==='hs'&&HS&&HS.bot!=null;
 const BOTX=()=>HS.players[HS.bot],HUMX=()=>HS.players[1-HS.bot];
-function blog(X,t){X.log.push([t.slice(0,80),Date.now()]);X.log=X.log.slice(-8)}
+function blog(X,t){X.log.push([t.slice(0,80),Date.now()]);X.log=X.log.slice(-8);if(botOn()&&X===BOTX()&&!/^(Αρχή γύρου|Τέλος γύρου)$/.test(t))toast('Bot: '+t)}
 function brefresh(){if(!botOn())return;ls.set('hs',HS);hsSync();renderTable();botWinCheck()}
 function botWinCheck(){if(!botOn()||BOTWIN)return;for(const [k,X] of HS.players.entries())if(X.sc>=7){BOTWIN=true;const me=k!==HS.bot;sheet(me?'Κέρδισες!':'Κέρδισε το bot',[['Νέα παρτίδα με bot',()=>{close();botNew()},'pri']],`<p>${me?'Έφτασες':'Το bot έφτασε'} ${X.sc} πόντους agenda.</p>`)}}
 async function waitFor(fn,ms=600000){const t0=Date.now();while(Date.now()-t0<ms){if(!botOn())return false;if(fn())return true;await sleep(300)}return false}
@@ -8990,7 +8999,7 @@ async function botDoRun(X){const cs=HUMX();
    if(b&&X.cr>=b[1]){X.cr-=b[1];blog(X,'Σπάει '+CARDS[ice.i].n+' με '+CARDS[b[0].i].n+' (−'+b[1]+')')}
    else{const sl=(FX[ice.i].s||[]).filter(Boolean);for(const l of sl)for(const e of l){const n=fxN(e);if(e[0]==='g')cs.cr+=n;else if(e[0]==='t')applyFx(X,'tag',n);else if(e[0]==='n')applyFx(X,'net',n);else if(e[0]==='m')applyFx(X,'meat',n);else if(e[0]==='b')applyFx(X,'brain',n);else if(e[0]==='l')applyFx(X,'crl',n);else if(e[0]==='p')cs.bp++}
    blog(X,'Δεν σπάει '+CARDS[ice.i].n+'. Το run σταμάτησε');toast('Το bot δεν σπάει το '+CARDS[ice.i].n+(sl.length?': '+sl.map(fxText).join(' · '):'')+'.');X.run=null;brefresh();return}}
-  r.pos--;blog(X,'Περνάει ice');brefresh();await sleep(800)}
+  r.pos--;blog(X,'Περνάει ice');brefresh();await sleep(1800*SPD())}
  if(!X.run||X.run.st!=='acc')return;const id=X.run.id;
  if(!await waitFor(()=>okObj(cs.acc)&&cs.acc.id===id,8000)){X.run=null;brefresh();return}
  const res=[];for(const[u,i0]of cs.acc.cards){const i=CI(i0);if(i<0)continue;const k=CARDS[i];
@@ -9000,12 +9009,12 @@ async function botDoRun(X){const cs=HUMX();
  await waitFor(()=>cs.ack===id,8000);X.run=null;brefresh()}
 function botIncome(X){let g=0;const L=X.side==='c'?X.servers.flatMap(s=>s.root).filter(c=>c.r):X.rig;for(const c of L){const f=FX[c.i];if(f.b)g+=f.b;if(f.k&&c.c){const v=Math.min(f.k,c.c);c.c-=v;g+=v}}if(g){X.cr+=g;blog(X,'+'+g+' credits από κάρτες')}}
 async function botTurn(){if(!botOn()||BOTBUSY||HS.active!==HS.bot)return;BOTBUSY=true;try{const X=BOTX();
- botIncome(X);if(X.side==='c'){X.cl=3;blog(X,'Αρχή γύρου');if(!X.stack.length){toast('Το R&D του bot άδειασε. Κέρδισες!');return}X.hand.push(X.stack.shift());brefresh();await sleep(900);
-  while(botOn()&&X.cl>0&&HS.active===HS.bot){botCorpStep(X);brefresh();await sleep(800)}
-  if(botOn()&&botScore(X)){brefresh();await sleep(500)}
+ botIncome(X);if(X.side==='c'){X.cl=3;blog(X,'Αρχή γύρου');if(!X.stack.length){toast('Το R&D του bot άδειασε. Κέρδισες!');return}X.hand.push(X.stack.shift());brefresh();await sleep(1800*SPD());
+  while(botOn()&&X.cl>0&&HS.active===HS.bot){botCorpStep(X);brefresh();await sleep(1800*SPD())}
+  if(botOn()&&botScore(X)){brefresh();await sleep(900*SPD())}
   botDiscard(X,5)}
- else{X.cl=4;blog(X,'Αρχή γύρου');brefresh();await sleep(900);const st={runs:0};
-  while(botOn()&&X.cl>0&&HS.active===HS.bot){const r=botRunnerStep(X,st);brefresh();if(r==='run')await botDoRun(X);await sleep(800)}
+ else{X.cl=4;blog(X,'Αρχή γύρου');brefresh();await sleep(1800*SPD());const st={runs:0};
+  while(botOn()&&X.cl>0&&HS.active===HS.bot){const r=botRunnerStep(X,st);brefresh();if(r==='run')await botDoRun(X);await sleep(1800*SPD())}
   botDiscard(X,Math.max(0,5-(X.bd||0)))}
  if(!botOn())return;X.cl=0;blog(X,'Τέλος γύρου');HS.active=1-HS.bot;brefresh();startTurn()}finally{BOTBUSY=false}}
 function botNew(){const me=getDeck(gdeck),ms=BY[me.idn]&&BY[me.idn].s;const pool=PRE.filter(p=>BY[p.idn]&&BY[p.idn].s!==ms);const bd=pool[Math.floor(Math.random()*pool.length)];
@@ -9030,7 +9039,7 @@ function renderTable(){
  RUNH=runInfo();let f;
  if(!S)f=`<div class="field"><div class="empty" style="margin:auto;font-size:15px">Διάλεξε deck αριστερά και πάτα «Νέα παρτίδα».</div></div>`;
  else{const rv=opp&&Array.isArray(opp.rev)?opp.rev.slice(0,3):[];
-  f=`<div class="field">${matLayers()}${oppArea()}<div class="mid">${rv.length?`<span class="lbl">Σου δείχνει:</span>${rv.map(i=>`<span data-act="peek" data-i="${CI(i)}">${face(CI(i),{rev:1})}</span>`).join('')}`:''}<div class="playz zone" data-drop="play">Άφησε εδώ για να παίξεις event / operation</div>${runBar()}${actBar()}<button class="matb" data-act="mat">Playmat</button></div>${myArea()}
+  f=`<div class="field">${matLayers()}${oppArea()}<div class="mid">${rv.length?`<span class="lbl">Σου δείχνει:</span>${rv.map(i=>`<span data-act="peek" data-i="${CI(i)}">${face(CI(i),{rev:1})}</span>`).join('')}`:''}<div class="playz zone" data-drop="play">Παίξε εδώ event / operation</div>${runBar()}${actBar()}<button class="matb" data-act="mat">Playmat</button></div>${myArea()}
   <div class="handbar zone mine" data-drop="hand"><div class="hand">${S.hand.map(x=>face(x.i,{u:x.u,own:1,rev:S.rev.includes(x.i)})).join('')||'<span class="empty">Άδειο χέρι</span>'}</div></div></div>`}
  const ae=document.activeElement,fk=ae&&ae.dataset&&ae.dataset.act&&ae.matches('input')?[ae.dataset.act,ae.value,ae.selectionStart]:null;const rs=document.querySelector('.rail');const rsc=rs?rs.scrollTop:0;
  setTimeout(runSync,0);$('v-table').innerHTML=`<div class="mat${RAIL?'':' norail'}"><aside class="rail">${railHTML()}</aside>${f}</div>`;const r2=document.querySelector('.rail');if(r2)r2.scrollTop=rsc;if(fk){const n=document.querySelector(`#v-table input[data-act="${fk[0]}"]`);if(n){n.value=fk[1];n.focus();try{n.setSelectionRange(fk[2],fk[2])}catch(e){}}}fitHand()}
@@ -9067,11 +9076,11 @@ let drag=null;
 function zoneAt(x,y){const t=document.elementFromPoint(x,y);return t&&t.closest('[data-drop]')}
 document.addEventListener('pointerdown',e=>{if(e.button>0)return;if(e.pointerType!=='mouse'&&advU&&!e.target.closest('#advpop')&&!e.target.closest(`.mine .card[data-u="${CSS.escape(advU)}"]`)){advU=null;advPlace()}const el=e.target.closest('.mine .card[data-u]');if(!el)return;drag={el,u:el.dataset.u,x:e.clientX,y:e.clientY,on:false,z:null,pt:e.pointerType}});
 document.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
- if(!drag.on){if(dx*dx+dy*dy<64)return;drag.on=true;const r=drag.el.getBoundingClientRect();drag.ox=drag.x-r.left;drag.oy=drag.y-r.top;const g=drag.el.cloneNode(true);g.classList.add('ghost');g.style.width=r.width+'px';g.style.height=r.height+'px';g.style.rotate='0deg';g.style.translate='0 0';g.style.margin='0';document.body.appendChild(g);drag.g=g;advU=null;advPlace();drag.el.classList.add('lifted');document.body.classList.add('dragging')}
+ if(!drag.on){if(dx*dx+dy*dy<64)return;drag.on=true;const r=drag.el.getBoundingClientRect();drag.ox=drag.x-r.left;drag.oy=drag.y-r.top;const g=drag.el.cloneNode(true);g.classList.add('ghost');g.style.width=r.width+'px';g.style.height=r.height+'px';g.style.rotate='0deg';g.style.translate='0 0';g.style.margin='0';document.body.appendChild(g);drag.g=g;advU=null;advPlace();drag.el.classList.add('lifted');document.body.classList.add('dragging');{const c=find(drag.u);if(c&&/[OE]/.test(CARDS[c.i].t)&&drag.el.closest('.handbar'))document.body.classList.add('dragplay')}}
  drag.g.style.transform=`translate(${e.clientX-drag.ox}px,${e.clientY-drag.oy}px) rotate(3deg)`;if(e.clientY<70)scrollBy(0,-14);else if(e.clientY>innerHeight-70)scrollBy(0,14);
  const z=zoneAt(e.clientX,e.clientY);if(z!==drag.z){if(drag.z)drag.z.classList.remove('hot');if(z)z.classList.add('hot');drag.z=z}e.preventDefault()},{passive:false});
 function endDrag(cancel){if(!drag)return;const d=drag;drag=null;
- if(d.on){d.g.remove();d.el.classList.remove('lifted');document.body.classList.remove('dragging');if(d.z)d.z.classList.remove('hot');if(!cancel&&d.z)doDrop(d.u,d.z.dataset.drop);suppress=true;setTimeout(()=>{suppress=false},0)}
+ if(d.on){d.g.remove();d.el.classList.remove('lifted');document.body.classList.remove('dragging','dragplay');if(d.z)d.z.classList.remove('hot');if(!cancel&&d.z)doDrop(d.u,d.z.dataset.drop);suppress=true;setTimeout(()=>{suppress=false},0)}
  else if(!cancel){suppress=true;setTimeout(()=>{suppress=false},0);if(d.pt!=='mouse'&&advU!==d.u&&(remoteOf(d.el)>=0||tokOf(d.el))){advU=d.u;advPlace();return}if(advU===d.u){advU=null;advPlace()}tapCard(d.u)}}
 let suppress=false;
 document.addEventListener('pointerup',()=>endDrag(false));document.addEventListener('pointercancel',()=>endDrag(true));
@@ -9266,7 +9275,7 @@ document.addEventListener('click',e=>{if(suppress)return;const b=e.target.closes
  else if(a==='setv'){const k=b.dataset.k;if(S){S[k]=+b.dataset.v;changed()}}
  else if(a==='matp')setMat(b.dataset.s,+b.dataset.v?'p:'+b.dataset.v:'');
  else if(a==='matuok'){const i=document.querySelector(`[data-act=matu][data-s="${b.dataset.s}"]`);const u=(i&&i.value||'').trim();if(!u)setMat(b.dataset.s,'');else if(okUrl(u))setMat(b.dataset.s,'u:'+u);else{matMsg='Αυτή δεν είναι διεύθυνση εικόνας. Πρέπει να ξεκινά με https://';matSheet()}}
- else if(a==='more')sheet('Περισσότερα',[['Playmat',()=>matSheet()],...(botOn()?(BOTX().side==='r'?[['Bot: +1 tag',()=>{close();botGive('tag')}],['Bot: 1 damage (τυχαία απόρριψη)',()=>{close();botGive('dmg')}],['Bot: −1 credit',()=>{close();botGive('cr')}]]:[['Bot: +1 bad publicity',()=>{close();botGive('bp')}],['Bot: −1 credit',()=>{close();botGive('cr')}]]):[]),...(S.side==='c'?[['R&D access (πάνω κάρτα)',()=>{if(S.stack.length)accessSheet(S.stack[0],'R&D')}],['HQ access (τυχαία κάρτα)',()=>{if(S.hand.length)accessSheet(S.hand[Math.floor(Math.random()*S.hand.length)],'HQ')}]]:[act('Τυχαία απόρριψη (damage)',()=>{if(!S.hand.length)return;const c=S.hand.splice(Math.floor(Math.random()*S.hand.length),1)[0];S.disc.push(c);log('Τυχαία απόρριψη: '+cn(c))})]),[RAIL?'Κρύψε το πλαϊνό μενού':'Δείξε το πλαϊνό μενού',()=>{RAIL=!RAIL;ls.set('rail',RAIL);close();renderTable()}],[AUTOCL?'Αυτόματα clicks: ναι (πάτα για όχι)':'Αυτόματα clicks: όχι (πάτα για ναι)',()=>{AUTOCL=!AUTOCL;ls.set('autocl',AUTOCL);close();toast(AUTOCL?'Οι κινήσεις χρεώνουν clicks.':'Οι κινήσεις δεν χρεώνουν clicks.')}],['Ψάξε στη στοίβα',()=>listSheet('Στοίβα (αλφαβητικά)',[...S.stack].sort((x,y)=>cn(x).localeCompare(cn(y))))],act('Ανακάτεμα στοίβας',()=>{shuffle(S.stack);log('Ανακατεύει')}),act('Mulligan (νέο χέρι 5 καρτών)',()=>{S.stack.push(...S.hand);S.hand=[];shuffle(S.stack);draw(5);log('Mulligan')}),act('Κρύψε όσα δείχνεις',()=>{S.rev=[]}),act('Τέλος γύρου (μηδένισε clicks)',()=>{S.cl=0;log('Τέλος γύρου')})]);
+ else if(a==='more')sheet('Περισσότερα',[['Playmat',()=>matSheet()],['Ταχύτητα: '+({slow:'αργή',normal:'κανονική',fast:'γρήγορη'})[ls.get('speed','slow')]+' (πάτα για αλλαγή)',()=>{const o=['slow','normal','fast'],v=o[(o.indexOf(ls.get('speed','slow'))+1)%3];ls.set('speed',v);close();toast('Ταχύτητα: '+({slow:'αργή',normal:'κανονική',fast:'γρήγορη'})[v])}],...(botOn()?(BOTX().side==='r'?[['Bot: +1 tag',()=>{close();botGive('tag')}],['Bot: 1 damage (τυχαία απόρριψη)',()=>{close();botGive('dmg')}],['Bot: −1 credit',()=>{close();botGive('cr')}]]:[['Bot: +1 bad publicity',()=>{close();botGive('bp')}],['Bot: −1 credit',()=>{close();botGive('cr')}]]):[]),...(S.side==='c'?[['R&D access (πάνω κάρτα)',()=>{if(S.stack.length)accessSheet(S.stack[0],'R&D')}],['HQ access (τυχαία κάρτα)',()=>{if(S.hand.length)accessSheet(S.hand[Math.floor(Math.random()*S.hand.length)],'HQ')}]]:[act('Τυχαία απόρριψη (damage)',()=>{if(!S.hand.length)return;const c=S.hand.splice(Math.floor(Math.random()*S.hand.length),1)[0];S.disc.push(c);log('Τυχαία απόρριψη: '+cn(c))})]),[RAIL?'Κρύψε το πλαϊνό μενού':'Δείξε το πλαϊνό μενού',()=>{RAIL=!RAIL;ls.set('rail',RAIL);close();renderTable()}],[AUTOCL?'Αυτόματα clicks: ναι (πάτα για όχι)':'Αυτόματα clicks: όχι (πάτα για ναι)',()=>{AUTOCL=!AUTOCL;ls.set('autocl',AUTOCL);close();toast(AUTOCL?'Οι κινήσεις χρεώνουν clicks.':'Οι κινήσεις δεν χρεώνουν clicks.')}],['Ψάξε στη στοίβα',()=>listSheet('Στοίβα (αλφαβητικά)',[...S.stack].sort((x,y)=>cn(x).localeCompare(cn(y))))],act('Ανακάτεμα στοίβας',()=>{shuffle(S.stack);log('Ανακατεύει')}),act('Mulligan (νέο χέρι 5 καρτών)',()=>{S.stack.push(...S.hand);S.hand=[];shuffle(S.stack);draw(5);log('Mulligan')}),act('Κρύψε όσα δείχνεις',()=>{S.rev=[]}),act('Τέλος γύρου (μηδένισε clicks)',()=>{S.cl=0;log('Τέλος γύρου')})]);
  else if(a==='rmsrv'){S.servers.splice(+b.dataset.k,1);changed()}
 });
 $('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))close()});
@@ -9375,7 +9384,7 @@ const EN=[
 ["Το Custom Biotics δεν επιτρέπει κάρτες Jinteki","Custom Biotics doesn't allow Jinteki cards"],
 ["Διάλεξε deck αριστερά και πάτα «Νέα παρτίδα».","Pick a deck on the left and press “New game”."],
 ["δεν αναγνωρίστηκαν: διάλεξέ τες από τη λίστα.","weren't recognised: pick them from the list."],
-["Άφησε εδώ για να παίξεις event / operation","Drop here to play an event / operation"],
+["Άφησε εδώ για να παίξεις event / operation","Drop here to play an event / operation"],["Παίξε εδώ event / operation","Play events / operations here"],
 ["Ο ένας πρέπει να παίξει την άλλη πλευρά.","One of you must play the other side."],
 ["Αποσυμπίεσέ το και διάλεξε τις εικόνες.","Unzip it and choose the images."],
 ["Μπες σε τραπέζι για να παίξεις με φίλο.","Join a table to play with a friend."],
@@ -9612,6 +9621,8 @@ const EN=[
 ["Τελείωσαν τα clicks σου για αυτόν τον γύρο.","You've used all your clicks this turn."],
 ["Δεν υπάρχει κίνηση για να πάρεις πίσω.","There's no move to take back."],
 [" σε "," on "],["Επιλογές","Options"],
+["(πάτα για αλλαγή)","(tap to change)"],["Ταχύτητα:","Speed:"],["κανονική","normal"],["γρήγορη","fast"],["αργή","slow"],
+
 ["Το trash cost αφαιρείται αυτόματα από τα credits σου.","The trash cost is taken from your credits automatically."],["Δεν φτάνουν τα credits για να πετάξεις το","Not enough credits to trash"],
 ["Η Corp χρειάζεται","The Corp needs"],["credits για rez, έχει","credits to rez, it has"],["Δεν υπάρχει αντίπαλος για:","No opponent for:"],
 ["Flatline! Ο runner έχασε, κερδίζει η Corp.","Flatline! The Runner lost, the Corp wins."],["Το R&D σου άδειασε. Κερδίζει ο runner.","Your R&D is empty. The Runner wins."],
