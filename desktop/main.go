@@ -25,9 +25,10 @@ import (
 var embedded embed.FS
 
 const (
-	remote = "https://nikoskliagkonis.github.io/netrunner-table/"
 	addr   = "127.0.0.1:47815"
 )
+
+var remotes = []string{"https://nikoskliagkonis.github.io/Netrunner-table/", "https://nikoskliagkonis.github.io/netrunner-table/"}
 
 var files = []string{"index.html", "jszip.min.js", "manifest.webmanifest",
 	"icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png",
@@ -53,6 +54,19 @@ func appDir() string {
 // update κατεβάζει τα αρχεία της τελευταίας έκδοσης στο cache (ατομικά ανά αρχείο).
 func update(cache string) {
 	cl := &http.Client{Timeout: 6 * time.Second}
+	remote := ""
+	for _, u := range remotes {
+		if r, err := cl.Head(u + "index.html"); err == nil {
+			r.Body.Close()
+			if r.StatusCode == 200 {
+				remote = u
+				break
+			}
+		}
+	}
+	if remote == "" {
+		return
+	}
 	var wg sync.WaitGroup
 	for _, f := range files {
 		wg.Add(1)
