@@ -110,8 +110,10 @@ body.dragging .zone.hot{border-color:var(--gold);background:rgba(240,194,75,.12)
 .pm.run{grid-template-columns:auto auto auto minmax(0,1fr)}
 .area.opp,.area.mine{padding:0;overflow-x:auto}
 .help details{margin:8px 0}.help summary{font:600 15px "Chakra Petch",sans-serif;cursor:pointer}.help h4{margin:10px 0 2px}.help ol{margin:2px 0;padding-left:22px}.help li{margin:2px 0}.hl{padding-left:18px}
-#toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:90;background:#3a1416;border:1px solid var(--acc);color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:90vw;text-align:center}
-#toast.go{animation:tin .18s ease-out}@keyframes tin{from{opacity:0;transform:translate(-50%,-8px)}}
+#toast{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);z-index:90;background:rgba(6,9,12,.82);border:1px solid rgba(255,255,255,.25);color:#fff;padding:16px 26px;border-radius:14px;font:600 22px/1.35 "Chakra Petch",sans-serif;letter-spacing:.01em;box-shadow:0 12px 40px rgba(0,0,0,.6);width:max-content;max-width:80vw;text-align:center;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+#toast.go{animation:tin .22s ease-out}@keyframes tin{from{opacity:0;transform:translate(-50%,-40%) scale(.96)}}
+.actbar .av{border-color:rgba(255,255,255,.7);color:#fff;font-weight:600;background:rgba(255,255,255,.08)}.actbar .na{opacity:.32;filter:grayscale(1)}
+.actbar .endnow{background:var(--gold)!important;border-color:var(--gold)!important;color:#1a1400!important;font-weight:700;box-shadow:0 0 0 3px rgba(240,194,75,.3),0 0 22px rgba(240,194,75,.6);animation:pz 1.2s ease-in-out infinite}
 .actbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;flex:1}.actbar button{min-height:32px;font-size:13px;padding:2px 10px}.actbar .pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}.actbar .undo{border-color:var(--gold);color:var(--gold)}
 .runbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;width:100%;padding:6px 10px;border:2px solid var(--acc);border-radius:12px;background:rgba(229,72,77,.12);font-size:14px}.runbar .subs{display:flex;flex-wrap:wrap;gap:4px}.runbar .subs button{background:#2a1a3a;border-color:#8650c0;font-size:12px}
 .runbar .rezb{background:var(--corp);border-color:var(--corp);color:#fff;font-weight:600}.runbar.corp{border-color:var(--corp);background:rgba(58,155,209,.12)}.runbar button{min-height:32px;font-size:13px}.runbar .pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
@@ -121,12 +123,11 @@ body.dragging .zone.hot{border-color:var(--gold);background:rgba(240,194,75,.12)
 .rgrid{display:grid;grid-template-columns:260px minmax(0,1fr);gap:18px;align-items:start}.rtoc{position:sticky;top:64px;max-height:calc(100vh - 140px);overflow:auto;background:var(--mat2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.rtoc h3{margin:0 0 6px}.rtoc ol{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px}.rtoc a{color:var(--ink);text-decoration:none}.rtoc a:hover{color:var(--gold)}
 .rsec{background:var(--mat2);border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin-bottom:12px;scroll-margin-top:64px;line-height:1.5}.rsec h3{margin:4px 0 6px;font-family:"Chakra Petch",sans-serif}.rsec ul,.rsec ol{padding-left:22px}.rules mark{background:var(--gold);color:#1a1400;border-radius:3px;padding:0 2px}
 @media(max-width:760px){.rgrid{grid-template-columns:1fr}.rtoc{position:static;max-height:none}}
-.playz{flex:1;max-width:520px;text-align:center;padding:8px;font-size:13px;color:var(--mut)}
-.playz{align-self:stretch;display:flex;align-items:center;justify-content:center;flex:0 1 240px;min-height:52px;border:2px dashed rgba(255,255,255,.35);border-radius:12px;gap:6px;transition:all .2s}
-.playz::before{content:'▶';font-size:16px;opacity:.7}
-body.dragging:not(.dragplay) .playz{opacity:.35}
-body.dragplay .playz{flex-basis:420px;min-height:96px;border:3px solid var(--gold);background:rgba(240,194,75,.18);color:#fff;font-size:16px;font-weight:600;box-shadow:0 0 0 4px rgba(240,194,75,.25),0 0 28px rgba(240,194,75,.55);animation:pz 1s ease-in-out infinite}
-body.dragplay .playz.hot{background:rgba(240,194,75,.38)}
+.pm .playz{flex-direction:column;flex-wrap:nowrap;min-height:calc(var(--ch) + 18px);border-style:dashed;transition:all .2s}.pm .playz .pzt{font-size:11px;color:var(--mut);text-align:center}
+.pm .playz.zone .pzt::before{content:'▶ ';color:var(--gold)}
+body.dragging:not(.dragplay) .playz.zone{opacity:.35}
+body.dragplay .playz.zone{transform:scale(1.08);border:3px solid var(--gold)!important;background:rgba(240,194,75,.18);color:#fff;font-size:16px;font-weight:600;box-shadow:0 0 0 4px rgba(240,194,75,.25),0 0 28px rgba(240,194,75,.55);animation:pz 1s ease-in-out infinite}
+body.dragplay .playz.zone.hot{background:rgba(240,194,75,.38)}
 @keyframes pz{50%{box-shadow:0 0 0 7px rgba(240,194,75,.15),0 0 40px rgba(240,194,75,.8)}}
 body.dragplay .zone:not(.playz):not(.handbar){opacity:.45}
 .hand .card.playable{box-shadow:0 0 0 2px var(--gold)}
@@ -4555,7 +4556,7 @@ function changed(){undoTrack();if(MODE==='solo'){ls.set('game',S);renderTable();
 function pubObj(st,nk){st=st||S;nk=nk==null?nick:nk;const pc=c=>[(c.r||c.v)?c.i:-1,c.a||0,c.c||0,c.r?1:0];
  return{mu:st.mu??4,lk:st.lk??0,mat:st===S?myMatUrl():'',nick:String(nk).slice(0,20),side:st.side,idn:st.idn,cr:st.cr,cl:st.cl,tg:st.tg,bd:st.bd,bp:st.bp,sc:st.sc,h:st.hand.length,d:st.stack.length,
  sv:st.side==='c'?st.servers.map(s=>[s.n.slice(0,14),s.ice.map(pc),s.root.map(pc)]):[],rig:st.rig.map(c=>[c.i,c.c||0]),
- disc:st.disc.slice(-30).map(c=>(st.side==='r'||c.f)?c.i:-1),dn:st.disc.length,scd:st.scored.map(c=>c.i),rev:st.rev.slice(-3),log:st.log.slice(-5),chat:st===S?CH.slice(-4):[],run:okObj(st.run)?{id:st.run.id,j:st.run.j,n:st.run.n,pos:st.run.pos,st:st.run.st,res:st.run.res||null}:null,acc:okObj(st.acc)?st.acc:null,ack:st.ack||null,rz:okObj(st.rz)?st.rz:null,fx:Array.isArray(st.fx)?st.fx.slice(-10):[]}}
+ disc:st.disc.slice(-30).map(c=>(st.side==='r'||c.f)?c.i:-1),dn:st.disc.length,scd:st.scored.map(c=>c.i),rev:st.rev.slice(-3),log:st.log.slice(-5),chat:st===S?CH.slice(-4):[],run:okObj(st.run)?{id:st.run.id,j:st.run.j,n:st.run.n,pos:st.run.pos,st:st.run.st,res:st.run.res||null}:null,acc:okObj(st.acc)?st.acc:null,ack:st.ack||null,rz:okObj(st.rz)?st.rz:null,lastp:st.lastp==null?null:st.lastp,fx:Array.isArray(st.fx)?st.fx.slice(-10):[]}}
 function myLobby(){const d=getDeck(gdeck),c=BY[d.idn];return{nick:nick.slice(0,20),deck:d.name.slice(0,40),idn:c?c.x:-1,side:c?c.s:'',ready:RDY,ok:!stats(d).err.length,inGame:MODE==='online'&&!!S}}
 function pub(){if(!G)return;try{G.presence({g:S&&MODE==='online'?pubObj():null,lobby:myLobby()}).catch(()=>{})}catch(e){}}
 
@@ -4564,7 +4565,7 @@ function doDrop(u,t){const c=find(u);if(!c||!t)return;const k=CARDS[c.i],from=wh
  if(from==='hand'&&(k.t==='O'||k.t==='E')&&t!=='disc'&&t!=='deck'&&t!=='hand')t='play';
  if(from==='hand'&&(t==='play'||(t==='rig'&&!corp)||(corp&&(t==='new'||t==='newice'||/^(ice|root):\d+$/.test(t))))){if(k.t==='I')return;if(t.includes(':')&&!S.servers[+t.split(':')[1]])return;let cost=0;if(t==='play'||t==='rig')cost=CST[c.i].c||0;else if(/^ice:/.test(t))cost=S.servers[+t.split(':')[1]].ice.length;if(!spend(1,cost))return}
  if(t==='hand'){if(from==='hand')return;take(u);reset(c);S.hand.push(c);log('Μια κάρτα πίσω στο χέρι')}
- else if(t==='play'){if(from!=='hand')return;take(u);reset(c);c.f=1;S.disc.push(c);log('Παίζει: '+k.n);if(FX[c.i].p){runFx(FX[c.i].p);toast(k.n+': '+fxText(FX[c.i].p))}}
+ else if(t==='play'){if(from!=='hand')return;take(u);reset(c);c.f=1;S.disc.push(c);S.lastp=c.i;log('Παίζει: '+k.n);if(FX[c.i].p){runFx(FX[c.i].p);toast(k.n+': '+fxText(FX[c.i].p))}}
  else if(t==='disc'){if(from==='disc')return;const open=!corp||c.r||from==='scored';take(u);reset(c);c.f=open?1:0;S.disc.push(c);log(open?'Στα πεταμένα: '+k.n:'Μια κλειστή κάρτα στα Archives')}
  else if(t==='deck'){take(u);reset(c);S.stack.unshift(c);log('Μια κάρτα πάνω στη στοίβα')}
  else if(t==='score'){if(k.t!=='A'||from==='scored')return;take(u);reset(c);S.scored.push(c);S.sc+=k.p;log((corp?'Σκοράρει: ':'Κλέβει: ')+k.n)}
@@ -4649,6 +4650,7 @@ const sub2=(own,k,l,v)=>`<div class="sub2"><span>${l}</span>${own?`<button data-
 function credBox(own,cr,sub,st){return `<div class="box crb"${st}>${BL('Credits')}<div class="crv">${own?`<button data-act="inc" data-k="cr" data-v="-1" aria-label="Credits −1">−</button>`:''}<b>${N(cr)}</b>${own?`<button data-act="inc" data-k="cr" data-v="1" aria-label="Credits +1">+</button>`:''}</div>${sub||''}</div>`}
 function trk(k,lab,cur,own){let h='';for(let v=0;v<=8;v++)h+=`<${own?'button':'span'} class="ci${v===cur?' on':''}"${own?` data-act="setv" data-k="${k}" data-v="${v}"`:''}>${v}</${own?'button':'span'}>`;return `<div class="trk"><span class="tl2">${lab}</span>${h}</div>`}
 const helpB=s=>`<button class="helpb" data-act="help" data-s="${s}">Help</button>`;
+const playBox=(own,lp)=>`<div class="box playz${own?' zone':''}"${own?' data-drop="play"':''}>${BL('Play')}${lp!=null&&CI(lp)>=0?`<span data-act="peek" data-i="${CI(lp)}">${face(CI(lp))}</span>`:`<span class="pzt">${own?'Παίξε εδώ event / operation':'—'}</span>`}</div>`;
 /* o: own, flip, sv:[{j,n,ice,root}], cen:[hq,rd,ar] extra html, score, cl, cr, sub, rm(j) */
 function corpMat(o){const rem=o.sv.filter(s=>s.j>2),R=rem.length,rI=o.flip?2:1,rR=o.flip?1:2,side=R+8,P=(r,c,c2)=>` style="grid-row:${r};grid-column:${c}${c2?'/'+c2:''}"`;
  const ic=(s,c)=>`<div class="ices${o.own?' zone':''}${RUNH&&RUNH.j===s.j?' tgt':''}"${o.own?` data-drop="ice:${s.j}"`:''}${P(rI,c)}>${s.ice}</div>`;
@@ -4656,7 +4658,7 @@ function corpMat(o){const rem=o.sv.filter(s=>s.j>2),R=rem.length,rI=o.flip?2:1,r
  rem.forEach((s,k)=>{h+=ic(s,2+k)+`<div class="rcol${RUNH&&RUNH.j===s.j?' tgt':''}"${P(rR,2+k)}><span class="sn">${esc(s.n)}${o.own&&!s.iceN&&!s.rootN?` <button data-act="rmsrv" data-k="${s.j}" class="rmb">×</button>`:''}</span><div class="roots${o.own?' zone':''}"${o.own?` data-drop="root:${s.j}"`:''}>${s.root}</div></div>`});
  h+=o.own?`<div class="newsrv zone" data-drop="new"${P(rR,R+2)}>Σύρε εδώ για νέο remote</div>`:`<div${P(rR,R+2)}></div>`;
  ['Headquarters','R&amp;D','Archives'].forEach((n,k)=>{const s=o.sv.find(x=>x.j===k)||{j:k,ice:'',root:''};const cc=R+3+(k===2?3:k);h+=ic(s,cc)+(k===1&&o.own?`<div class="newsrv zone" data-drop="newice"${P(rI,cc+1)}>Σύρε εδώ ice για νέο remote</div>`:'')+`<div class="box cen${o.own?' zone':''}${RUNH&&RUNH.j===k?' tgt':''}"${o.own?` data-drop="root:${k}"`:''}${P(rR,cc,k===1?cc+2:0)}>${BL(n)}${o.cen[k]}${s.root}<span class="rootl">▼ root ▼</span></div>`});
- h+=`<div class="side"${P(rI,side)}>${o.name?`<div class="pname">${esc(o.name)}</div>`:''}<div class="box scb${o.own?' zone':''}"${o.own?' data-drop="score" data-act="list" data-v="scored"':' data-act="olist" data-v="scd"'}>${BL('Score area')}${o.score}</div>${hexes(3,o.cl,o.own)}${helpB('c')}</div>`;
+ h+=`<div class="side"${P(rI,side)}>${o.name?`<div class="pname">${esc(o.name)}</div>`:''}<div class="box scb${o.own?' zone':''}"${o.own?' data-drop="score" data-act="list" data-v="scored"':' data-act="olist" data-v="scd"'}>${BL('Score area')}${o.score}</div>${hexes(3,o.cl,o.own)}${helpB('c')}${playBox(o.own,o.lp)}</div>`;
  h+=credBox(o.own,o.cr,o.sub,P(rR,side));
  return `<div class="pm corp" style="grid-template-columns:22px repeat(${R+5},auto) minmax(0,1fr) auto">${h}</div>`}
 /* o: own, flip, id, con, prog, hw, res, heap, stack, score, cl, cr, mu, lk, sub */
@@ -4664,7 +4666,7 @@ function runMat(o){const r=x=>o.flip?5-x:x,P=(x,c,c2)=>` style="grid-row:${r(x)}
  return `<div class="pm run">
  <div class="rigt"${P(1,2,5)}><b>RIG</b>${trk('mu','MU',o.mu,o.own)}${trk('lk','Link',o.lk,o.own)}</div>
  <div class="side"${P(2,1)}>${o.name?`<div class="pname">${esc(o.name)}</div>`:''}<div class="box scb${o.own?' zone':''}"${o.own?' data-drop="score" data-act="list" data-v="scored"':' data-act="olist" data-v="scd"'}>${BL('Score area')}${o.score}</div></div>
- <div class="side"${P(3,1)}>${hexes(4,o.cl,o.own)}${helpB('r')}</div>
+ <div class="side"${P(3,1)}>${hexes(4,o.cl,o.own)}${helpB('r')}${playBox(o.own,o.lp)}</div>
  ${credBox(o.own,o.cr,o.sub,P(4,1))}
  <div class="box${o.own?' zone':''}"${P(2,2)}>${BL('Runner ID')}${o.id}</div>
  <div class="box${Z('rig')}"${P(2,3,5)}>${BL('Programs')}${o.prog}</div>
@@ -4681,9 +4683,9 @@ function myArea(){const c=S.side==='c';const top=S.disc[S.disc.length-1];
  const score=(S.scored.length?face(S.scored[S.scored.length-1].i):back('0'))+sub2(1,'sc','pts',S.sc);
  if(c){const cen=[`<span class="pile" data-act="hq">${face(S.idn)}${cnt(S.hand.length,'HQ')}</span>`,`<span class="pile" data-act="rdm">${face(-1,{side:'c'})}${cnt(S.stack.length)}</span>`,`<span class="pile" data-act="list" data-v="disc">${disc}</span>`];
   const sv=S.servers.map((s,j)=>({j,n:s.n,iceN:s.ice.length,rootN:s.root.length,ice:s.ice.map((x,k)=>RUNH&&RUNH.j===j&&RUNH.pos===k?`<span class="apr">${cd(x,1)}</span>`:cd(x,1)).reverse().join(''),root:s.root.map(x=>cd(x,0)).join('')}));
-  return `<div class="area mine">${corpMat({own:1,name:nick||'Εσύ',sv,cen,score,cl:S.cl,cr:S.cr,sub:sub2(1,'bp','Bad pub.',S.bp)})}</div>`}
+  return `<div class="area mine">${corpMat({own:1,lp:S.lastp,name:nick||'Εσύ',sv,cen,score,cl:S.cl,cr:S.cr,sub:sub2(1,'bp','Bad pub.',S.bp)})}</div>`}
  const rg=f=>S.rig.filter(x=>f(x.i)).map(x=>cd(x,0)).join('');
- return `<div class="area mine">${runMat({own:1,name:nick||'Εσύ',id:`<span data-act="peek" data-i="${S.idn}">${face(S.idn)}</span>`,con:rg(i=>CONS.has(i)),prog:rg(i=>CARDS[i].t==='P'),hw:rg(i=>CARDS[i].t==='H'&&!CONS.has(i)),res:rg(i=>CARDS[i].t==='R'),
+ return `<div class="area mine">${runMat({own:1,lp:S.lastp,name:nick||'Εσύ',id:`<span data-act="peek" data-i="${S.idn}">${face(S.idn)}</span>`,con:rg(i=>CONS.has(i)),prog:rg(i=>CARDS[i].t==='P'),hw:rg(i=>CARDS[i].t==='H'&&!CONS.has(i)),res:rg(i=>CARDS[i].t==='R'),
   heap:disc,stack:face(-1,{side:'r'})+cnt(S.stack.length),score,cl:S.cl,cr:S.cr,mu:S.mu??4,lk:S.lk??0,sub:sub2(1,'tg','Tags',S.tg)+sub2(1,'bd','Brain',S.bd)})}</div>`}
 function oppArea(){if(!opp)return `<div class="area opp"><div class="empty" style="margin:auto">Ο αντίπαλος θα εμφανιστεί εδώ.</div></div>`;
  const g=opp,c=g.side==='c',L=a=>Array.isArray(a)?a.slice(0,60):[];const id=CI(g.idn);const disc=L(g.disc),scd=L(g.scd);
@@ -4694,9 +4696,9 @@ function oppArea(){if(!opp)return `<div class="area opp"><div class="empty" styl
  if(c){const cd=(x,isIce)=>{const i=CI(x[0]);return pk(i)+face(i,{ice:isIce,a:x[1],c:x[2],rev:i>=0&&!x[3],side:'c'})+'</span>'};
   const sv=L(g.sv).map((s,j)=>({j,n:String(s&&s[0]||'').slice(0,14),ice:L(s&&s[1]).map((x,k)=>RUNH&&RUNH.j===j&&RUNH.pos===k?`<span class="apr">${cd(x,1)}</span>`:cd(x,1)).reverse().join(''),root:L(s&&s[2]).map(x=>cd(x,0)).join('')}));
   const cen=[pk(id)+face(id)+'</span>'+cnt(N(g.h),'HQ'),face(-1,{side:'c'})+cnt(N(g.d)),`<span class="pile" data-act="olist" data-v="disc">${dsc}</span>`];
-  return `<div class="area opp">${corpMat({own:0,flip:1,name:String(g.nick||'Αντίπαλος').slice(0,20),sv,cen,score,cl:N(g.cl),cr:g.cr,sub:sub2(0,'bp','Bad pub.',g.bp)})}</div>`}
+  return `<div class="area opp">${corpMat({own:0,flip:1,lp:g.lastp,name:String(g.nick||'Αντίπαλος').slice(0,20),sv,cen,score,cl:N(g.cl),cr:g.cr,sub:sub2(0,'bp','Bad pub.',g.bp)})}</div>`}
  const rig=L(g.rig),rg=f=>rig.filter(x=>{const i=CI(x[0]);return i>=0&&f(i)}).map(x=>pk(CI(x[0]))+face(CI(x[0]),{c:x[1]})+'</span>').join('');
- return `<div class="area opp">${runMat({own:0,flip:1,name:String(g.nick||'Αντίπαλος').slice(0,20),id:pk(id)+face(id)+'</span>'+cnt(N(g.h),'Χέρι'),con:rg(i=>CONS.has(i)),prog:rg(i=>CARDS[i].t==='P'),hw:rg(i=>CARDS[i].t==='H'&&!CONS.has(i)),res:rg(i=>CARDS[i].t==='R'),
+ return `<div class="area opp">${runMat({own:0,flip:1,lp:g.lastp,name:String(g.nick||'Αντίπαλος').slice(0,20),id:pk(id)+face(id)+'</span>'+cnt(N(g.h),'Χέρι'),con:rg(i=>CONS.has(i)),prog:rg(i=>CARDS[i].t==='P'),hw:rg(i=>CARDS[i].t==='H'&&!CONS.has(i)),res:rg(i=>CARDS[i].t==='R'),
   heap:dsc,stack:face(-1,{side:'r'})+cnt(N(g.d)),score,cl:N(g.cl),cr:g.cr,mu:g.mu==null?4:N(g.mu),lk:N(g.lk),sub:sub2(0,'tg','Tags',g.tg)+sub2(0,'bd','Brain',g.bd)})}</div>`}
 /* ---------- rules reference (Help) ---------- */
 const HELP={
@@ -8929,7 +8931,7 @@ const isEcon=i=>{const f=FX[i];return !!(f&&(f.l||f.k||f.b||(f.c&&f.c.some(l=>l.
 function botFxApply(X,list,card){const H=HUMX();for(const e of list){const n=fxN(e);switch(e[0]){case'g':X.cr+=n;break;case'd':for(let q=0;q<n&&X.stack.length;q++)X.hand.push(X.stack.shift());break;case'k':X.cl+=n;break;
  case't':applyFx(H,'tag',n);break;case'T':X.tg+=n;break;case'r':X.tg=Math.max(0,X.tg-n);break;case'n':applyFx(H,'net',n);break;case'm':applyFx(H,'meat',n);break;case'b':applyFx(H,'brain',n);break;
  case'l':applyFx(H,'crl',n);break;case'L':applyFx(H,'crl',n);break;case'x':if(card){const v=Math.min(n,card.c||0);card.c-=v;X.cr+=v}break;case'y':if(card)card.c=(card.c||0)+n;break}}}
-function botPlay(X,c,why){X.hand.splice(X.hand.indexOf(c),1);X.cr-=CST[c.i].c||0;c.f=1;X.disc.push(c);X.cl--;const f=FX[c.i];if(f.p)botFxApply(X,f.p);blog(X,'Παίζει: '+CARDS[c.i].n+(f.p?' ('+fxText(f.p)+')':''))}
+function botPlay(X,c,why){X.lastp=c.i;X.hand.splice(X.hand.indexOf(c),1);X.cr-=CST[c.i].c||0;c.f=1;X.disc.push(c);X.cl--;const f=FX[c.i];if(f.p)botFxApply(X,f.p);blog(X,'Παίζει: '+CARDS[c.i].n+(f.p?' ('+fxText(f.p)+')':''))}
 const BOTLV={novice:{n:'Novice',mist:.45,runs:1,rez:.5,adv:0,smart:0,rnd:.6,agIce:1},normal:{n:'Normal',mist:.3,runs:2,rez:.75,adv:1,smart:0,rnd:.45,agIce:1},intermediate:{n:'Intermediate',mist:.05,runs:3,rez:1,adv:1,smart:0,rnd:0,agIce:2},master:{n:'Master',mist:0,runs:3,rez:1,adv:1,smart:1,rnd:0,agIce:2}};
 if(/selfplay/.test(location.search))window.__BOTLV=BOTLV;
 const LV=X=>BOTLV[X.lv]||BOTLV[ls.get('botlv','normal')]||BOTLV.normal;
@@ -9034,12 +9036,13 @@ if(/selfplay/.test(location.search))window.__selfplay=function(n,opt){const res=
   res.rcr+=R.cr;res.rig+=R.rig.length;res.cice+=C.servers.reduce((a,x)=>a+x.ice.length,0);res.ccr+=C.cr;if(!win){res.draw++}else{res[win[0]]++;res.why[win]=(res.why[win]||0)+1}res.turns+=t}
  HS=saveHS;for(const k of['turns','runs','succ','stop','rcr','rig','cice','ccr'])res[k]=+(res[k]/n).toFixed(1);return res};
 
-function actBar(){const c=S.side==='c';return `<div class="actbar"><button data-act="draw">Τράβηξε (1 click)</button><button data-act="cash">+1 credit (1 click)</button>${c?'<button data-act="purge">Purge (3 clicks)</button><button data-act="trres">Πέτα resource (1 click, 2 credits)</button>':'<button data-act="run">Run (1 click)</button><button data-act="untag">Βγάλε tag (1 click, 2 credits)</button>'}<button data-act="endt">Τέλος γύρου${MODE==='hs'&&HS?' → '+esc(HS.bot!=null?HS.names[HS.bot]:HS.names[1-HS.active]):''}</button><button class="undo" data-act="undo"${UNDO.length?'':' disabled'}>↶ Πάρε πίσω</button><button data-act="logs">Ιστορικό</button><button data-act="more">Περισσότερα</button></div>`}
+function actBar(){const c=S.side==='c',A=!AUTOCL,cl=S.cl,cr=S.cr,inRun=okObj(S.run)&&S.run.st!=='done';const on=x=>A||x?' class="av"':' class="na"';const oppTag=opp&&N(opp.tg)>0;
+ return `<div class="actbar"><button data-act="draw"${on(cl>=1&&S.stack.length)}>Τράβηξε (1 click)</button><button data-act="cash"${on(cl>=1)}>+1 credit (1 click)</button>${c?`<button data-act="purge"${on(cl>=3)}>Purge (3 clicks)</button><button data-act="trres"${on(cl>=1&&cr>=2&&(oppTag||!opp))}>Πέτα resource (1 click, 2 credits)</button>`:`<button data-act="run"${on(cl>=1&&!inRun)}>Run (1 click)</button><button data-act="untag"${on(cl>=1&&cr>=2&&S.tg>0)}>Βγάλε tag (1 click, 2 credits)</button>`}<button data-act="endt" class="${cl<=0&&S.myTurn===true?'endnow':''}">Τέλος γύρου${MODE==='hs'&&HS?' → '+esc(HS.bot!=null?HS.names[HS.bot]:HS.names[1-HS.active]):''}</button><button class="undo" data-act="undo"${UNDO.length?'':' disabled'}>↶ Πάρε πίσω</button><button data-act="logs">Ιστορικό</button><button data-act="more">Περισσότερα</button></div>`}
 function renderTable(){
  RUNH=runInfo();let f;
  if(!S)f=`<div class="field"><div class="empty" style="margin:auto;font-size:15px">Διάλεξε deck αριστερά και πάτα «Νέα παρτίδα».</div></div>`;
  else{const rv=opp&&Array.isArray(opp.rev)?opp.rev.slice(0,3):[];
-  f=`<div class="field">${matLayers()}${oppArea()}<div class="mid">${rv.length?`<span class="lbl">Σου δείχνει:</span>${rv.map(i=>`<span data-act="peek" data-i="${CI(i)}">${face(CI(i),{rev:1})}</span>`).join('')}`:''}<div class="playz zone" data-drop="play">Παίξε εδώ event / operation</div>${runBar()}${actBar()}<button class="matb" data-act="mat">Playmat</button></div>${myArea()}
+  f=`<div class="field">${matLayers()}${oppArea()}<div class="mid">${rv.length?`<span class="lbl">Σου δείχνει:</span>${rv.map(i=>`<span data-act="peek" data-i="${CI(i)}">${face(CI(i),{rev:1})}</span>`).join('')}`:''}${runBar()}${actBar()}<button class="matb" data-act="mat">Playmat</button></div>${myArea()}
   <div class="handbar zone mine" data-drop="hand"><div class="hand">${S.hand.map(x=>face(x.i,{u:x.u,own:1,rev:S.rev.includes(x.i)})).join('')||'<span class="empty">Άδειο χέρι</span>'}</div></div></div>`}
  const ae=document.activeElement,fk=ae&&ae.dataset&&ae.dataset.act&&ae.matches('input')?[ae.dataset.act,ae.value,ae.selectionStart]:null;const rs=document.querySelector('.rail');const rsc=rs?rs.scrollTop:0;
  setTimeout(runSync,0);$('v-table').innerHTML=`<div class="mat${RAIL?'':' norail'}"><aside class="rail">${railHTML()}</aside>${f}</div>`;const r2=document.querySelector('.rail');if(r2)r2.scrollTop=rsc;if(fk){const n=document.querySelector(`#v-table input[data-act="${fk[0]}"]`);if(n){n.value=fk[1];n.focus();try{n.setSelectionRange(fk[2],fk[2])}catch(e){}}}fitHand()}
