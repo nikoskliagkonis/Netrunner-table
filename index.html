@@ -129,7 +129,7 @@ body.dragplay .pm .playov{display:flex}body.dragplay .pm .playov.zone{transform:
 .runbar .rezb{background:var(--corp);border-color:var(--corp);color:#fff;font-weight:600}.runbar.corp{border-color:var(--corp);background:rgba(58,155,209,.12)}.runbar button{min-height:32px;font-size:13px}.runbar .pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
 .mid{flex-wrap:wrap}.pm .tgt{box-shadow:0 0 0 3px var(--acc),0 0 22px rgba(229,72,77,.45);border-radius:12px}.apr .card{box-shadow:0 0 0 3px var(--gold),0 0 18px rgba(240,194,75,.7)}
 .accl{display:flex;flex-wrap:wrap;gap:12px}.acci{display:flex;flex-direction:column;align-items:center;gap:6px}.acci .card{--cw:120px;font-size:13px}.accb{display:flex;flex-direction:column;gap:4px;width:100%}.accb button{min-height:32px;font-size:13px}.accb button.on{background:var(--gold);color:#1a1400;border-color:var(--gold);font-weight:600}
-.rules{max-width:1100px;margin:0 auto}.rbar{position:sticky;top:0;z-index:3;display:flex;gap:10px;align-items:center;background:var(--mat);padding:8px 0}.rbar input{flex:1;font-size:17px}
+.rules{max-width:1100px;margin:0 auto}.coll{max-width:1100px;margin:0 auto}.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:10px}.cgrp{background:var(--mat2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}.cgrp.full{border-color:var(--gold)}.cgh{display:flex;align-items:center;gap:8px;margin-bottom:4px}.cgh b{flex:1;font-family:"Chakra Petch",sans-serif}.cgh button{min-height:30px;padding:2px 10px;font-size:13px}.cpk{display:flex;align-items:center;gap:10px;padding:6px 4px;border-radius:8px;cursor:pointer}.cpk:hover{background:rgba(255,255,255,.05)}.cpk input{width:22px;height:22px;min-height:auto;accent-color:var(--gold);flex:none}.cpk span{flex:1;display:flex;flex-direction:column}.cpk small{opacity:.6;font-size:12px}.cpk.on span{font-weight:600}.cpk select{min-height:32px;padding:2px 6px}.rbar{position:sticky;top:0;z-index:3;display:flex;gap:10px;align-items:center;background:var(--mat);padding:8px 0}.rbar input{flex:1;font-size:17px}
 .rgrid{display:grid;grid-template-columns:260px minmax(0,1fr);gap:18px;align-items:start}.rtoc{position:sticky;top:64px;max-height:calc(100vh - 140px);overflow:auto;background:var(--mat2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.rtoc h3{margin:0 0 6px}.rtoc ol{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px}.rtoc a{color:var(--ink);text-decoration:none}.rtoc a:hover{color:var(--gold)}
 .rsec{background:var(--mat2);border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin-bottom:12px;scroll-margin-top:64px;line-height:1.5}.rsec h3{margin:4px 0 6px;font-family:"Chakra Petch",sans-serif}.rsec ul,.rsec ol{padding-left:22px}.rules mark{background:var(--gold);color:#1a1400;border-radius:3px;padding:0 2px}
 @media(max-width:760px){.rgrid{grid-template-columns:1fr}.rtoc{position:static;max-height:none}}
@@ -233,10 +233,11 @@ textarea{width:100%;min-height:220px}
 </style>
 </head>
 <body>
-<header class="top"><h1>Netrunner Τραπέζι</h1><nav class="tabs"><button data-act="lang" id="langb" aria-label="English">EN</button><button data-act="install" id="installb" hidden>Εγκατάσταση</button><button data-act="imgs">Εικόνες</button><button data-act="tab" data-v="home" id="t-home">Αρχική</button><button data-act="tab" data-v="table" id="t-table">Τραπέζι</button><button data-act="tab" data-v="decks" id="t-decks">Decks</button><button data-act="tab" data-v="rules" id="t-rules">Κανόνες</button></nav></header>
+<header class="top"><h1>Netrunner Τραπέζι</h1><nav class="tabs"><button data-act="lang" id="langb" aria-label="English">EN</button><button data-act="install" id="installb" hidden>Εγκατάσταση</button><button data-act="imgs">Εικόνες</button><button data-act="tab" data-v="home" id="t-home">Αρχική</button><button data-act="tab" data-v="table" id="t-table">Τραπέζι</button><button data-act="tab" data-v="decks" id="t-decks">Decks</button><button data-act="tab" data-v="coll" id="t-coll">Συλλογή</button><button data-act="tab" data-v="rules" id="t-rules">Κανόνες</button></nav></header>
 <main>
   <section id="v-home" class="band" hidden></section>
   <section id="v-decks" class="band" hidden></section>
+  <section id="v-coll" class="band" hidden></section>
   <section id="v-rules" class="band" hidden></section>
   <section id="v-table"></section>
 </main>
@@ -4422,7 +4423,7 @@ function renderDecks(){const d=getDeck(cur),st=stats(d),ro=!!d.pre,id=st.id;
  <div class="hh"><h2><a href="${nrdb(id.n)}" target="_blank" rel="noopener">${esc(id.n)}</a></h2><span class="note">${FN[id.f]} · ${id.s==='c'?'Corp':'Runner'}</span></div>
  <div class="read"><div class="rd${st.tot<st.min?' bad':''}"><b>${st.tot}/${st.min}</b><small>κάρτες</small></div><div class="rd${st.inf>idInf(id.n)?' bad':''}"><b>${st.inf}/${idInf(id.n)}</b><small>influence</small></div>${id.s==='c'?`<div class="rd${st.pts<st.need||st.pts>st.need+1?' bad':''}"><b>${st.pts}</b><small>πόντοι (θέλει ${st.need}–${st.need+1})</small></div>`:''}</div>
  ${st.err.length?`<ul>${st.err.map(e=>`<li class="err">${esc(e)}</li>`).join('')}</ul>`:'<p class="ok">Το deck είναι έτοιμο για παιχνίδι.</p>'}
- <details><summary>Η συλλογή μου (${PACKS.filter(p=>+COLL[p[0]]>0).length} σετ)</summary>${[...new Set(PACKS.map(p=>p[2]))].map(cy=>`<div class="lbl" style="margin-top:8px;font-weight:600">${esc(cy)}</div><div class="bar" style="margin:4px 0">${PACKS.filter(p=>p[2]===cy).map(p=>`<label class="note" style="display:flex;align-items:center;gap:4px">${esc(p[1])} <select data-act="coll" data-k="${p[0]}" style="min-height:34px;padding:2px 6px">${[0,1,2,3].map(n=>`<option${(+COLL[p[0]]||0)==n?' selected':''}>${n}</option>`).join('')}</select></label>`).join('')}</div>`).join('')}<p class="note">Τα αντίτυπα του Core είναι ελεγμένα από το PDF του ProxyNexus που ανέβασες. Για το κείμενο μιας κάρτας, πάτα το όνομά της (ανοίγει το NetrunnerDB).</p></details>
+ <p class="note">Η συλλογή μου: ${PACKS.filter(p=>+COLL[p[0]]>0).length} σετ · <button data-act="tab" data-v="coll" style="min-height:32px;padding:2px 12px">Άλλαξέ τη</button></p>
  <div class="bar"><input data-act="q" placeholder="Αναζήτηση κάρτας" value="${esc(fq)}" aria-label="Αναζήτηση"><select data-act="ft" aria-label="Τύπος"><option value="">Όλοι οι τύποι</option>${types.map(t=>`<option value="${t}"${ft===t?' selected':''}>${TN[t]}</option>`).join('')}</select><label><input type="checkbox" data-act="fin"${fin?' checked':''} style="min-height:auto"> μόνο στο deck</label><label><input type="checkbox" data-act="fown"${fown?' checked':''} style="min-height:auto"> μόνο όσα έχω</label></div>
  <div class="rows">${pool.map(c=>{const k=d.cards[c.n]||0;const off=!neutral(c.f)&&c.f!==id.f;return `<div class="row f-${c.f}${k?' in':''}"><div><a href="${nrdb(c.n)}" target="_blank" rel="noopener">${esc(c.n)}</a><small>${TN[c.t]}${c.t==='A'?' · '+c.p+' π.':''} · ${FN[c.f]}${off?' · '+'●'.repeat(c.i):''}</small></div><span class="own">έχεις ${owned(c)}</span>${ro?'':`<button data-act="sub" data-n="${esc(c.n)}" aria-label="Αφαίρεση">−</button>`}<span class="n">${k||''}</span>${ro?'':`<button data-act="add" data-n="${esc(c.n)}" aria-label="Προσθήκη">+</button>`}</div>`}).join('')||'<p class="note">Καμία κάρτα.</p>'}</div>`;}
 
@@ -11334,9 +11335,21 @@ function renderRules(){const v=$('v-rules');if(!v)return;const R=RULES[LANG==='e
  <div class="rgrid"><nav class="rtoc"><h3>${LANG==='en'?'Index':'Ευρετήριο'}</h3><ol>${toc||'<li>—</li>'}</ol></nav><div class="rbody">${body||`<p class="note">${LANG==='en'?'Nothing found.':'Δεν βρέθηκε τίποτα.'}</p>`}<p class="note">${LANG==='en'?'Summary of the Android: Netrunner rules, written for this app. For full details see the official rules (NISEI / Null Signal Games).':'Περίληψη των κανόνων του Android: Netrunner, γραμμένη για την εφαρμογή. Για όλες τις λεπτομέρειες δες τους επίσημους κανόνες (NISEI / Null Signal Games).'}</p></div></div></div>`;
  if(cur!=null){const i=$('rq');i.focus();try{i.setSelectionRange(cur,cur)}catch(e){}}}
 
-function tab(v){if(v==='rules')renderRules();for(const k of['home','table','decks','rules']){$('v-'+k).hidden=v!==k;$('t-'+k).setAttribute('aria-pressed',v===k)}ls.set('tab',v);if(v==='table')fitHand();if(v==='home')renderHome()}
+/* ---------- collection tab: tick the sets and data packs you own ---------- */
+const COLX=new Set(['sc19','napd','tdc']),COLM=new Set(['core','core2','sg','su21','sm','elev']);
+function saveColl(){ls.set('coll',COLL);renderColl();renderDecks()}
+function renderColl(){const v=$('v-coll');if(!v)return;const en=LANG==='en';
+ const cnt={};for(const c of CARDS)for(const k in c.pk)cnt[k]=(cnt[k]||0)+1;
+ const ps=PACKS.filter(p=>!COLX.has(p[0])),have=ps.filter(p=>+COLL[p[0]]>0);
+ const titles=CARDS.filter(c=>owned(c)>0).length;let phys=0;for(const c of CARDS)phys+=owned(c);
+ const cys=[...new Set(ps.map(p=>p[2]))];
+ v.innerHTML=`<div class="coll"><div class="hh"><h2>${en?'My collection':'Η συλλογή μου'}</h2><span class="note">${have.length}/${ps.length} ${en?'products':'σετ'} · ${titles} ${en?'different cards':'διαφορετικές κάρτες'} · ${phys} ${en?'cards in total':'κάρτες συνολικά'}</span></div>
+ <p class="note">${en?'Tick what you own. Deck checks and «only what I own» in Decks update automatically. For core sets choose how many you have.':'Βάλε τικ σε ό,τι έχεις. Ο έλεγχος των decks και το «μόνο όσα έχω» στα Decks ενημερώνονται αυτόματα. Στα βασικά κουτιά διάλεξε και πόσα έχεις.'}</p>
+ <div class="cgrid">${cys.map(cy=>{const g=ps.filter(p=>p[2]===cy),n=g.filter(p=>+COLL[p[0]]>0).length;return `<div class="cgrp${n===g.length?' full':''}"><div class="cgh"><b>${esc(cy)}</b><span class="note">${n}/${g.length}</span>${g.length>1?`<button data-act="collall" data-v="${esc(cy)}">${n===g.length?(en?'None':'Κανένα'):(en?'All':'Όλα')}</button>`:''}</div>${g.map(p=>{const q=+COLL[p[0]]||0;return `<label class="cpk${q?' on':''}"><input type="checkbox" data-act="collck" data-k="${p[0]}"${q?' checked':''}><span>${esc(p[1])}<small>${cnt[p[0]]||0} ${en?'cards':'κάρτες'}</small></span>${COLM.has(p[0])&&q?`<select data-act="coll" data-k="${p[0]}" aria-label="${en?'How many':'Πόσα'}">${[1,2,3].map(k=>`<option value="${k}"${q===k?' selected':''}>×${k}</option>`).join('')}</select>`:''}</label>`}).join('')}</div>`}).join('')}</div></div>`}
+function tab(v){if(v==='rules')renderRules();if(v==='coll')renderColl();for(const k of['home','table','decks','coll','rules']){$('v-'+k).hidden=v!==k;$('t-'+k).setAttribute('aria-pressed',v===k)}ls.set('tab',v);if(v==='table')fitHand();if(v==='home')renderHome()}
 document.addEventListener('click',e=>{if(suppress)return;const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,d=getDeck(cur);
  if(a==='tab')tab(b.dataset.v);
+ else if(a==='collall'){const ps=PACKS.filter(p=>p[2]===b.dataset.v&&!COLX.has(p[0])),on=ps.some(p=>!(+COLL[p[0]]>0));for(const p of ps)COLL[p[0]]=on?Math.max(1,+COLL[p[0]]||0):0;saveColl()}
  else if(a==='new'){const n={id:'d'+Date.now(),name:'Νέο deck',idn:d.idn,cards:{}};MY.push(n);cur=n.id;saveDecks();renderDecks()}
  else if(a==='copy'){const n={id:'d'+Date.now(),name:d.name+' (αντίγραφο)',idn:d.idn,cards:Object.assign({},d.cards)};MY.push(n);cur=n.id;saveDecks();renderDecks()}
  else if(a==='del')sheet('Διαγραφή «'+d.name+'»;',[['Ναι, διάγραψέ το',()=>{MY=MY.filter(x=>x.id!==d.id);cur='p0';saveDecks();close();renderDecks()},'pri']]);
@@ -11419,7 +11432,8 @@ document.addEventListener('change',e=>{const b=e.target.closest('[data-act]');if
  if(a==='pick'){cur=b.value;ls.set('cur',cur);renderDecks()}
  else if(a==='idn'&&!d.pre){const old=BY[d.idn];d.idn=b.value;if(BY[d.idn].s!==old.s)d.cards={};saveDecks();renderDecks()}
  else if(a==='rename'&&!d.pre){d.name=b.value.slice(0,60)||'Deck';saveDecks();renderDecks()}
- else if(a==='coll'){COLL[b.dataset.k]=+b.value;ls.set('coll',COLL);renderDecks()}
+ else if(a==='coll'){COLL[b.dataset.k]=+b.value;saveColl()}
+ else if(a==='collck'){COLL[b.dataset.k]=b.checked?Math.max(1,+COLL[b.dataset.k]||0):0;saveColl()}
  else if(a==='ft'){ft=b.value;renderDecks()}
  else if(a==='fin'){fin=b.checked;renderDecks()}
  else if(a==='fown'){fown=b.checked;ls.set('fown',fown);renderDecks()}
@@ -11787,6 +11801,8 @@ const EN=[
 ["Το bot κάνει run στο","The bot runs on"],["Το bot έκλεψε:","The bot stole:"],["Το bot σκόραρε:","The bot scored:"],["Το bot παίζει:","The bot plays:"],
 ["Δεν σπάει","Doesn't break"],["Το run σταμάτησε","The run ended"],["Σπάει","Breaks"],[" με "," with "],["Εγκαθιστά ice στο","Installs ice on"],["Εγκαθιστά:","Installs:"],["Σκοράρει:","Scores:"],["Απορρίπτει μια κάρτα","Discards a card"],["Damage: πετάει","Damage: discards"],
 ["Κανόνες","Rules"],
+["Συλλογή","Collection"],
+["Άλλαξέ τη","Change"],
 ["Rez! Πλήρωσε το rez cost με − στα credits της Corp.","Rez! Pay the rez cost with − on the Corp's credits."],["Η Corp δεν έκανε rez.","The Corp didn't rez."],["Η Corp αποφασίζει για rez…","The Corp is deciding whether to rez…"],["Χωρίς rez","No rez"],["Corp, κάνεις rez αυτό το ice;","Corp, do you rez this ice?"],
 
 ["Το trash cost το πληρώνεις με − στα credits.","Pay the trash cost with − on your credits."],["Δεν υπάρχει κάρτα για access.","There's no card to access."],
@@ -11837,7 +11853,7 @@ function trTree(root){if(LANG!=='en')return;const w=document.createTreeWalker(ro
  if(root.querySelectorAll)for(const el of [root,...root.querySelectorAll('[placeholder],[aria-label],[title],input[value]')]){if(!el.getAttribute)continue;for(const a of TRA){const v=el.getAttribute(a);if(v&&GR.test(v))el.setAttribute(a,trS(v))}if(el.tagName==='INPUT'&&/^Παίκτης \d$/.test(el.value))el.value=trS(el.value)}}
 const trObs=new MutationObserver(ms=>{if(LANG!=='en')return;for(const m of ms){if(m.type==='characterData'){const v=m.target.nodeValue;if(GR.test(v)){const t=trS(v);if(t!==v)m.target.nodeValue=t}}else for(const n of m.addedNodes){if(n.nodeType===3){const v=n.nodeValue;if(GR.test(v)){const t=trS(v);if(t!==v)n.nodeValue=t}}else if(n.nodeType===1)trTree(n)}}});
 trObs.observe(document.body,{childList:true,subtree:true,characterData:true});
-function setLang(l){LANG=l;ls.set('lang',l);document.documentElement.lang=l;document.title=l==='en'?'Netrunner Table':'Netrunner Τραπέζι';$('langb').textContent=l==='en'?'ΕΛ':'EN';$('langb').setAttribute('aria-label',l==='en'?'Ελληνικά':'English');if(l==='en'){renderRules();trTree(document.body)}else{renderDecks();renderTable();renderHome();renderRules();$('t-rules').textContent='Κανόνες';$('t-home').textContent='Αρχική';$('t-table').textContent='Τραπέζι';$('t-decks').textContent='Decks';document.querySelector('[data-act=imgs]').textContent='Εικόνες';$('installb').textContent='Εγκατάσταση'}}
+function setLang(l){LANG=l;ls.set('lang',l);document.documentElement.lang=l;document.title=l==='en'?'Netrunner Table':'Netrunner Τραπέζι';$('langb').textContent=l==='en'?'ΕΛ':'EN';$('langb').setAttribute('aria-label',l==='en'?'Ελληνικά':'English');if(l==='en'){renderRules();renderColl();trTree(document.body)}else{renderDecks();renderTable();renderHome();renderRules();renderColl();$('t-rules').textContent='Κανόνες';$('t-coll').textContent='Συλλογή';$('t-home').textContent='Αρχική';$('t-table').textContent='Τραπέζι';$('t-decks').textContent='Decks';document.querySelector('[data-act=imgs]').textContent='Εικόνες';$('installb').textContent='Εγκατάσταση'}}
 
 /* installable app (GitHub Pages / any https host, not inside claude.ai) */
 let instEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('installb').hidden=false});
